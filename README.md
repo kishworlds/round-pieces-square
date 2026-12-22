@@ -18,6 +18,7 @@ desired (Conjecture 2 of their paper); this is what the paper proves. It also gi
 | 68 | 1.299329217 | `partitions/cert_68.json` |
 
 - Author: Kish.
+- Hexagon record: [hexagon:2612.06099v1](https://hexagonmath.org/2612.06099v1)
 - Paper: [`paper/optimal-aspect-ratio-square.pdf`](paper/optimal-aspect-ratio-square.pdf) (TeX source:
   [`paper/optimal-aspect-ratio-square.tex`](paper/optimal-aspect-ratio-square.tex))
 - Which program gives which number of the paper: [`numbers.md`](numbers.md)
