@@ -1,0 +1,36 @@
+G1 house 6 sides, ratio ≤ 1.263228
+G1 row 3 x=0 6 sides, ratio ≤ 1.248639
+G1 row 3 x=1 5 sides, ratio ≤ 1.262114
+G1 row 4 x=1/2 6 sides, ratio ≤ 1.263207
+G1 row 4 x=3/2 6 sides, ratio ≤ 1.263207
+G1 row 5 x=0 6 sides, ratio ≤ 1.2632
+G1 row 5 x=1 6 sides, ratio ≤ 1.261557
+G1 row 6 6 sides, ratio ≤ 1.154701
+G1 row 7 6 sides, ratio ≤ 1.154701
+G1 maximum ≤ 1.263228
+G1 cells with unmatched edges: ['house'] ['row 5 x=0', 'row 5 x=1', 'row 6', 'row 7'] (rows 6 and 7 are listed only in part)
+G1 difference of areas (doubled, unit 10^-30) 0
+G2, far cells (ρ≥12, e=9/10)
+  distortion lemma, house ρ=12 η≤0.007514 ratio≤1.280364 convex:True margin 0.2698>0.0603
+  distortion lemma, row 3 x=0 ρ=12 η≤0.002305 ratio≤1.257678 convex:True margin 0.2422>0.0078
+  distortion lemma, row 3 x=1 ρ=12 η≤0.001200 ratio≤1.268675 convex:True margin 0.3187>0.0032
+  distortion lemma, row 4 x=1/2 ρ=12 η≤0.001764 ratio≤1.271220 convex:True margin 0.2476>0.0056
+  distortion lemma, row 4 x=3/2 ρ=12 η≤0.001764 ratio≤1.271220 convex:True margin 0.2476>0.0056
+  distortion lemma, row 5 x=0 ρ=12 η≤0.001730 ratio≤1.271133 convex:True margin 0.2287>0.0051
+  distortion lemma, row 5 x=1 ρ=12 η≤0.001809 ratio≤1.269659 convex:True margin 0.2678>0.0053
+  distortion lemma, row 6 ρ=12 η≤0.001466 ratio≤1.161039 convex:True margin 0.2887>0.0034
+  distortion lemma, row 7 ρ=12 η≤0.001466 ratio≤1.161039 convex:True margin 0.2887>0.0034
+G2 far cells, maximum ≤ 1.280364
+G3 apex ≤ 1.109917
+G3 neighbours ≤ 1.16182
+  distortion lemma, regular hexagon, distance √3 ρ=4330127018922193233818615853762180917357/2500000000000000000000000000000000000000 η≤0.021875 ratio≤1.253280 convex:True margin 0.2887>0.0524
+G3 far cells ≤ 1.25328
+cells not decided by the bounds for the distance of the centre, with |a+b*omega|^2: [((12, 12), 144)]
+G2 near cells 127 (with a tabulated vertex: 40 ) maximum ≤ 1.272721 (7, 4)
+tabulated vertices used 67 / 67
+vertices 279 with all their cells 231 edges 751 wall edges 12 outer edges 47
+outer boundary: 59 points, possible crossings 0 difference of areas 0.0
+corner vertex -0.21686423346541409 -0.2984880101386356 feet [1.609424, 3.445516, 5.142722, 6.812596, 8.427694, 10.008881] bend (degrees) 9.2823
+G2 all cells ≤ 1.280364
+far cells by type {'house': 38, 'row 3 x=1': 34, 'row 3 x=0': 34, 'row 4 x=3/2': 68, 'row 5 x=0': 34, 'row 5 x=1': 34, 'row 7': 1705} largest ratio computed directly ≤ 1.26399
+ALL OK

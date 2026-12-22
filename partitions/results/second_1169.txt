@@ -1,0 +1,1 @@
+OK pieces=1169 vertices=2324 gamma=1289093509/1000000000 largest ratio (computed)=1.289093508195

@@ -1,0 +1,1953 @@
+\documentclass[11pt]{amsart}
+% Version 2 (2026-12-23).
+% Programs, certificates and outputs: the repository \codeurl.
+% Every number in this paper that comes from a computation is traced to the program that prints it in the file
+% numbers.md of the repository. Compile with tectonic or pdfLaTeX.
+\usepackage[T1]{fontenc}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The optimal aspect ratio of convex partitions of a square},pdfauthor={Kish.}}
+\emergencystretch=1.5em
+\raggedbottom
+\urlstyle{same}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\renewcommand{\H}{\mathbb{H}}
+\newcommand{\cH}{\overline{\mathbb{H}}}
+\newcommand{\gs}{{\gamma^*}}
+\newcommand{\ts}{{\theta^*}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\hB}{\widehat B}
+\newcommand{\tB}{\widetilde B}
+\newcommand{\tp}{\tilde p}
+\newcommand{\tQ}{\widetilde Q}
+\newcommand{\tJ}{\widetilde J}
+\newcommand{\codeurl}{\url{https://github.com/kishworlds/round-pieces-square}}
+
+\title[Convex partitions of a square]{The optimal aspect ratio of convex partitions of a square}
+\author{Kish.}
+\address{Independent. ORCID: \href{https://orcid.org/0009-0000-6582-2054}{0009-0000-6582-2054}}
+\date{December 23, 2026}
+\subjclass[2020]{Primary 52C20; Secondary 30C35, 30F45, 68U05}
+\keywords{convex partition, aspect ratio, circumscribed circle, inscribed circle, conformal mapping, flat surface, computer-assisted proof}
+
+\begin{document}
+
+\begin{abstract}
+The aspect ratio of a convex polygon is the radius of its smallest enclosing circle divided by the radius of its
+largest inscribed circle. Damian and O'Rourke (2003) asked how close to $1$ the aspect ratios of all pieces can be
+made when a square is partitioned into finitely many convex polygons. They showed that the largest ratio always
+exceeds a constant $\gs=1.28868\ldots$, and conjectured that $\gs$ can be
+approached as closely as desired. We prove this conjecture: the infimum over all finite convex partitions of
+the square is exactly $\gs$, and it is not attained. The pieces along the boundary are built so that the
+region they leave has only corners of angle $108^\circ$; this region is filled by the image of a hexagonal mesh on a
+flat surface with cone points of angle $420^\circ$, modified near its boundary and at the cone points by three explicit
+gadgets that are checked in exact arithmetic. We also give explicit partitions into $1169$, $92$ and $68$ convex pieces with ratios at most
+$1.289093509$, $1.295724179$ and $1.299329217$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a convex polygon $P$ let $R(P)$ be the radius of the smallest circle enclosing $P$, let $r(P)$ be the radius of the
+largest disk contained in $P$, and let $\gamma_1(P)=R(P)/r(P)$ be its \emph{aspect ratio}. A \emph{convex partition} of
+a square $S$ is a finite set of convex polygons with pairwise disjoint interiors and union $S$; a vertex of one piece
+may lie in the interior of a side of another. The ratio of a partition is the largest aspect ratio of its pieces.
+Damian and O'Rourke \cite{DO} studied, for regular polygons, how small this ratio can be. They solved the problem for
+all regular polygons except the square.
+
+To state their result for the square, put
+\[
+F(\theta)=\tfrac14+\csc^2\theta ,\qquad 0<\theta\le 90^\circ .
+\]
+On $(0,90^\circ]$ the function $F$ is decreasing and $(1+\tan(\theta/2))/\sqrt2$ is increasing, so there is exactly one
+angle $\ts$ with
+\begin{equation}\label{eq:gs}
+\frac{1+\tan(\ts/2)}{\sqrt2}=F(\ts)=:\gs .
+\end{equation}
+Numerically $\ts=78.8728\ldots^\circ$, $\tan(\ts/2)=0.822475043\ldots$ and $\gs=1.2886844618\ldots$. By \cite[Theorem~12
+and Lemma~15]{DO} every convex partition of a square has ratio greater than $\gs$ (there $\gs$ is given as $1.28868$),
+and \cite[Figure~16]{DO} is a partition into $92$ pieces with ratio $1.29950$. An evolutionary search
+by Obermaier and Wagner \cite{OW} did not improve on this partition. The question is Problem~59 of The Open Problems Project \cite{TOPP}. Conjecture~2 of \cite{DO} says
+that no finite partition is optimal and that the lower bound can be approached as closely as desired. We
+prove it.
+
+\begin{theorem}\label{thm:main}
+\textup{(i)} Every convex partition of a square has ratio greater than $\gs$.
+\textup{(ii)} For every $\eps>0$ there is a convex partition of the square with ratio less than $\gs+\eps$.
+\end{theorem}
+
+So the infimum of the ratio is $\gs$, and it is not attained by any finite partition. This closes the gap of Problem~1 in
+\cite[Section~6]{DO} and answers Problem~2 there: an optimal partition cannot have finitely many pieces. Part (i) is the result of Damian and O'Rourke. The argument in
+\cite{DO} is written for the position in which the inscribed circles touch the side of the square and the
+neighbouring edges; in Section~\ref{sec:lower} we include a proof that does not use this assumption and so covers the
+case in which the inscribed circle does not touch the side of the square.
+
+\subsection*{Related work}
+That the boundary of the square alone can be covered with ratios close to $\gs$ was already observed by Damian and O'Rourke. In \cite[Section~5.3, Figures~20 and~21]{DO} they show convex pieces with
+ratio $1.28898$ that cover the boundary, with base angles that increase slowly from $78.9^\circ$ to $90^\circ$ along a side, and they explain that in this way the lower bound can be approached as the number of pieces goes to
+infinity, ``but only covering the square boundary'', while it becomes less clear how to fill the interior with the same ratio.
+
+When the proof was complete we learned of a draft by Kriebel \cite{Kr}, made public on GitHub on October 13, 2026. It is
+AI-assisted and, as it says itself, has not been reviewed by human referees; it calls the problem unresolved. It contains, among other things, the following.
+\begin{itemize}
+\item Partitions of the square into $92$, $100$, $121$ and $121$ convex pieces with ratios less than $1.298322$, $1.296046$,
+$1.295864$ and $1.295516$. We ran our two checkers (Section~\ref{sec:explicit}) on these four certificates, and they accept them.
+\item A proof of (i) that does not assume that the inscribed circles touch the side or the neighbouring edges, and a quantitative form of
+(i): every partition into at most $N$ pieces has ratio greater than $\gs+1/(192\cdot25^{N+2})$.
+\item A proof that for every $\eps>0$ finitely many convex polygons in the square, with disjoint interiors and ratios
+at most $\gs+\eps$, cover the boundary of the square. The interior is left open.
+\item An explicit cover of the boundary by $56$ convex polygons with ratios less than $1.28878$, with an exact certificate, and an extension of it by $80$ hexagons towards the interior with the same bound. These $136$ polygons
+cover about $32\%$ of the area of the square, and a convex partition of the square with ratio less than $\sqrt2$ that contains all of them has at least $446$ pieces. Whether there is such a partition with ratio near $\gs$ is left open.
+\end{itemize}
+We have read the proofs of the last three items but have not verified them, and we do not use them. Our Section~\ref{sec:lower} and the chain of boundary pieces in
+Section~\ref{sec:chain} overlap with \cite{Kr}. We wrote them before we knew of that draft, but they are not the first of their kind, and the idea of the chain is already in \cite{DO}. In Section~\ref{sec:chain} we need more than a cover of the
+boundary, namely that the region left open has a smooth boundary with corners of one fixed angle. New in this paper are the filling of the interior, which proves
+Conjecture~2, and the partition into $1169$ pieces in the next theorem.
+
+\subsection*{Explicit partitions}
+The proof of (ii) gives no useful bound for the number of pieces. As a second result we record explicit partitions
+found by a numerical search and verified in exact arithmetic.
+
+\begin{theorem}\label{thm:explicit}
+There are convex partitions of the unit square into $1169$, $92$ and $68$ pieces with ratios at most
+\[
+1.289093509,\qquad 1.295724179,\qquad 1.299329217,
+\]
+respectively.
+\end{theorem}
+
+The first value is within $4.1\cdot10^{-4}$ of $\gs$ and is smaller than all the ratios quoted above. The ratio of the $92$ pieces is smaller than those of
+the partitions into $92$ and $100$ pieces in \cite{DO} and \cite{Kr}, but larger than the ratio $1.295516$ of the $121$ pieces in \cite{Kr}.
+The number $68$ is the smallest number of pieces for which our search found a ratio below $1.29950$; we do not know whether fewer pieces suffice.
+The partitions are shown in Figures~\ref{fig:small} and~\ref{fig:big}. We do not claim that
+any of these ratios is optimal for its number of pieces.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.006600cm,y=0.006600cm,line width=0.35pt,line join=round,line cap=round]
+\draw (768,343)--(738,376)--(636,364)--(500,500)--(636,636)--(738,624)--(778,591)--(809,560)--(835,515)--(878,537)
+--(907,500)--(1000,500)--(1000,633)--(1000,826)--(1000,1000)--(826,1000)--(633,1000)--(500,1000)--(367,1000)
+--(174,1000)--(0,1000)--(0,826)--(0,633)--(0,500)--(0,367)--(0,174)--(0,0)--(174,0)--(367,0)--(500,0)--(633,0)
+--(826,0)--(1000,0)--(1000,174)--(1000,367)--(1000,500);\draw (768,343)--(796,355)--(804,380)--(778,409)--(809,440)
+--(835,485)--(878,463)--(907,500);\draw (768,343)--(766,306)--(741,259)--(768,232)--(751,188)--(707,189)--(667,173)
+--(645,204)--(620,196)--(591,222)--(560,191)--(515,165)--(537,122)--(500,93)--(500,0);\draw (766,306)--(811,293)
+--(812,249)--(768,232);\draw (707,811)--(751,812)--(768,768)--(741,741)--(694,766)--(657,768)--(624,738)--(636,636);
+\draw (707,811)--(667,827)--(645,796)--(620,804)--(591,778)--(560,809)--(515,835)--(537,878)--(500,907)--(500,1000);
+\draw (707,811)--(694,766);\draw (415,837)--(428,873)--(463,878)--(500,907);\draw (415,837)--(440,809)--(485,835)
+--(463,878);\draw (415,837)--(388,828)--(380,804)--(409,778)--(440,809);\draw (388,828)--(362,851)--(380,894)
+--(367,1000);\draw (191,440)--(165,485)--(122,463)--(93,500)--(0,500);\draw (191,440)--(222,409)--(196,380)--(204,355)
+--(173,333)--(149,362)--(106,380)--(0,367);\draw (191,440)--(163,415)--(127,428)--(122,463);\draw (165,485)--(165,515)
+--(122,537)--(93,500);\draw (485,835)--(515,835);\draw (620,804)--(612,828)--(585,837)--(560,809);\draw (612,828)
+--(638,851)--(620,894)--(633,1000);\draw (188,249)--(232,232)--(259,259)--(306,234)--(343,232)--(376,262)--(364,364)
+--(500,500)--(364,636)--(376,738)--(409,778);\draw (188,249)--(189,293)--(173,333);\draw (188,249)--(137,199)--(0,174)
+;\draw (137,199)--(199,137)--(174,0);\draw (667,827)--(638,851);\draw (636,364)--(624,262)--(591,222);\draw (624,262)
+--(657,232)--(645,204);\draw (738,376)--(778,409);\draw (362,851)--(333,827)--(355,796)--(380,804);\draw (812,751)
+--(768,768);\draw (812,751)--(811,707)--(827,667)--(796,645)--(804,620)--(778,591);\draw (812,751)--(863,801)
+--(1000,826);\draw (811,707)--(766,694)--(741,741);\draw (259,259)--(234,306)--(232,343)--(262,376)--(364,364);\draw 
+(234,306)--(189,293);\draw (199,137)--(249,188)--(232,232);\draw (106,620)--(0,633);\draw (106,620)--(127,572)
+--(122,537);\draw (106,620)--(149,638)--(173,667)--(204,645)--(196,620)--(222,591)--(191,560)--(165,515);\draw 
+(127,572)--(163,585)--(191,560);\draw (620,196)--(612,172)--(585,163)--(572,127)--(537,122);\draw (127,428)--(106,380)
+;\draw (196,620)--(172,612)--(163,585);\draw (204,645)--(232,657)--(262,624)--(364,636);\draw (863,801)--(801,863)
+--(826,1000);\draw (333,827)--(293,811)--(249,812)--(232,768)--(259,741)--(234,694)--(232,657);\draw (293,811)
+--(306,766)--(259,741);\draw (809,440)--(837,415)--(873,428)--(878,463);\draw (835,485)--(835,515);\draw (172,388)
+--(163,415);\draw (172,388)--(196,380);\draw (172,388)--(149,362);\draw (768,657)--(738,624);\draw (768,657)
+--(796,645);\draw (768,657)--(766,694);\draw (878,537)--(873,572)--(894,620)--(1000,633);\draw (873,572)--(837,585)
+--(809,560);\draw (232,343)--(204,355);\draw (343,232)--(355,204)--(380,196)--(409,222)--(440,191)--(485,165)
+--(463,122)--(500,93);\draw (306,234)--(293,189)--(249,188);\draw (537,878)--(572,873)--(620,894);\draw (572,873)
+--(585,837);\draw (222,409)--(262,376);\draw (804,620)--(828,612)--(837,585);\draw (633,0)--(620,106)--(572,127);
+\draw (428,873)--(380,894);\draw (796,355)--(827,333)--(851,362)--(894,380)--(1000,367);\draw (620,106)--(638,149)
+--(667,173);\draw (638,149)--(612,172);\draw (262,624)--(222,591);\draw (306,766)--(343,768)--(376,738);\draw 
+(249,812)--(199,863)--(174,1000);\draw (173,667)--(189,707)--(188,751)--(232,768);\draw (199,863)--(137,801)--(0,826);
+\draw (801,863)--(751,812);\draw (707,189)--(694,234)--(741,259);\draw (827,333)--(811,293);\draw (751,188)--(801,137)
+--(826,0);\draw (801,137)--(863,199)--(1000,174);\draw (560,191)--(585,163);\draw (812,249)--(863,199);\draw (188,751)
+--(137,801);\draw (376,262)--(409,222);\draw (234,694)--(189,707);\draw (657,232)--(694,234);\draw (515,165)
+--(485,165);\draw (355,796)--(343,768);\draw (894,620)--(851,638)--(827,667);\draw (828,612)--(851,638);\draw 
+(333,173)--(355,204);\draw (333,173)--(362,149)--(380,106)--(367,0);\draw (333,173)--(293,189);\draw (894,380)
+--(873,428);\draw (851,362)--(828,388)--(837,415);\draw (172,612)--(149,638);\draw (645,796)--(657,768);\draw 
+(362,149)--(388,172)--(415,163)--(440,191);\draw (388,172)--(380,196);\draw (428,127)--(463,122);\draw (428,127)
+--(380,106);\draw (428,127)--(415,163);\draw (828,388)--(804,380);\draw (591,778)--(624,738);
+\end{tikzpicture}
+\hfil
+\begin{tikzpicture}[x=0.006600cm,y=0.006600cm,line width=0.35pt,line join=round,line cap=round]
+\draw (694,536)--(500,500)--(536,306)--(600,267)--(581,224)--(622,186)--(580,138)--(591,0)--(403,0)--(190,0)--(0,0)
+--(0,191)--(0,409)--(0,597)--(0,810)--(0,1000)--(191,1000)--(409,1000)--(597,1000)--(810,1000)--(1000,1000)
+--(1000,809)--(1000,591)--(1000,403)--(1000,190)--(1000,0)--(809,0)--(591,0);\draw (694,536)--(733,600)--(776,581)
+--(814,622)--(862,580)--(1000,591);\draw (694,536)--(722,506)--(739,452)--(749,402)--(791,410)--(821,376)--(868,414)
+--(1000,403);\draw (733,600)--(733,650)--(701,709)--(743,747)--(793,730)--(794,662)--(814,622);\draw (821,376)
+--(800,337)--(797,273)--(747,257)--(730,207)--(662,206)--(622,186);\draw (791,410)--(799,441)--(833,453)--(868,414);
+\draw (862,580)--(831,534)--(789,546)--(776,581);\draw (831,534)--(825,495)--(833,453);\draw (132,586)--(0,597);\draw 
+(132,586)--(179,624)--(209,590)--(201,559)--(167,547)--(132,586);\draw (179,624)--(200,663)--(203,727)--(253,743)
+--(270,793)--(338,794)--(378,814)--(420,862)--(409,1000);\draw (547,833)--(586,868)--(597,1000);\draw (547,833)
+--(559,799)--(590,791)--(624,821)--(586,868);\draw (547,833)--(505,825)--(466,831)--(420,862);\draw (505,825)
+--(510,788)--(483,770)--(454,789)--(466,831);\draw (167,547)--(175,505)--(169,466)--(138,420)--(0,409);\draw (207,270)
+--(257,253)--(299,291)--(267,350)--(206,338)--(207,270)--(152,217)--(0,191);\draw (152,217)--(217,151)--(190,0);\draw 
+(662,206)--(650,267)--(709,299)--(747,257);\draw (650,267)--(600,267);\draw (770,517)--(789,546);\draw (770,517)
+--(722,506);\draw (770,517)--(788,490)--(780,462)--(799,441);\draw (788,490)--(825,495);\draw (464,694)--(500,500)
+--(306,464)--(267,400)--(224,419)--(186,378)--(138,420);\draw (464,694)--(400,733)--(419,776)--(378,814);\draw 
+(464,694)--(494,722)--(548,739)--(598,749)--(590,791);\draw (749,402)--(745,350)--(709,299);\draw (0,810)--(151,783)
+--(203,727);\draw (270,793)--(217,848)--(191,1000);\draw (338,794)--(350,733)--(291,701)--(253,743);\draw (217,848)
+--(151,783);\draw (376,179)--(414,132)--(403,0);\draw (376,179)--(410,209)--(441,201)--(453,167)--(414,132);\draw 
+(376,179)--(337,200)--(273,203)--(257,253);\draw (337,200)--(350,255)--(402,251)--(410,209);\draw (797,273)--(849,217)
+--(1000,190);\draw (849,217)--(783,152)--(809,0);\draw (291,701)--(255,650)--(251,598)--(209,590);\draw (350,733)
+--(400,733);\draw (793,730)--(848,783)--(1000,809);\draw (848,783)--(783,849)--(810,1000);\draw (780,462)--(739,452);
+\draw (201,559)--(220,538)--(261,548)--(251,598);\draw (224,419)--(211,454)--(169,466);\draw (267,400)--(267,350);
+\draw (255,650)--(200,663);\draw (783,152)--(730,207);\draw (624,821)--(663,800)--(727,797)--(743,747);\draw (663,800)
+--(650,745)--(598,749);\draw (273,203)--(217,151);\draw (783,849)--(727,797);\draw (536,306)--(506,278)--(452,261)
+--(402,251);\draw (230,483)--(211,454);\draw (230,483)--(278,494)--(306,464);\draw (230,483)--(212,510)--(220,538);
+\draw (278,494)--(261,548);\draw (350,255)--(299,291);\draw (745,350)--(800,337);\draw (650,745)--(701,709);\draw 
+(517,230)--(546,211)--(534,169)--(580,138);\draw (517,230)--(506,278);\draw (517,230)--(490,212)--(462,220)--(441,201)
+;\draw (490,212)--(495,175)--(534,169);\draw (206,338)--(186,378);\draw (581,224)--(546,211);\draw (462,220)
+--(452,261);\draw (548,739)--(538,780)--(559,799);\draw (494,722)--(483,770);\draw (453,167)--(495,175);\draw 
+(538,780)--(510,788);\draw (419,776)--(454,789);\draw (175,505)--(212,510);\draw (733,650)--(794,662);
+\end{tikzpicture}
+\caption{Convex partitions of the square into $92$ pieces with ratio at most $1.295724179$ (left) and into $68$ pieces
+with ratio at most $1.299329217$ (right).}\label{fig:small}
+\end{figure}
+
+\subsection*{Outline of the proof of (ii)}
+Only the pieces that meet the boundary of the square have to come close to $\gs$. In Section~\ref{sec:chain} we build
+a chain of such pieces around the boundary. The base angles increase slowly from $\ts$ to $90^\circ$ along each half
+side. Each piece lies between a disk and a circle whose radii have ratio close to $\gs$, and this leaves enough freedom
+to make its outer side smooth and to make all the angles between consecutive pieces equal to
+$108^\circ$. The remaining region $Q$ thus has a smooth boundary except at $m$ corners of angle
+$108^\circ$. In Section~\ref{sec:flat} we construct a flat surface, tiled by small equilateral triangles, which is a disk
+with $m$ corners of angle $120^\circ$ and $m-6$ interior cone points of angle $420^\circ$ and which has
+nearly the same conformal shape as $Q$. A nearly conformal map to $Q$ carries the hexagonal
+mesh of this surface to a partition of $Q$. The mesh has to be changed near the straight walls, near the corners and at the cone
+points, and this is what the three gadgets of Section~\ref{sec:gadgets} do. All cells
+of the gadgets have ratio at most $1.28037<1.2886<\gs$, so in the limit of a fine mesh all pieces inside $Q$ have ratio
+less than $1.2886$. The pieces are put together in Section~\ref{sec:assembly}.
+
+\subsection*{How this proof was found}
+The construction, the proofs, the programs and most of the text were produced by the AI system Claude (Anthropic),
+working under the author's direction. The paper has not been checked by a human expert.
+
+\subsection*{Computations}
+The proof of Theorem~\ref{thm:main} uses a finite computation: the $127$ cells of the corner gadget near the corner,
+and a few other polygons, are checked in exact rational arithmetic to be strictly convex and to have the stated ratios
+(Section~\ref{sec:gadgets}). The check takes about a second. A second program, written separately, from the text of the proof and the
+certificate and without reading the first, repeats it with integer arithmetic and explicit error bounds. The inequalities
+between explicit numbers in Sections~\ref{sec:lower} and~\ref{sec:chain} are checked by a third program with exact fractions, square roots and tangents being
+replaced by rational bounds. In these three programs floating-point numbers serve only to propose circles and approximate roots, which are then verified exactly, to print values, and in a numerical test of the chains that is not part of the proof.
+Theorem~\ref{thm:explicit} rests on three certificates with rational coordinates, each checked by two programs that work in different ways
+(Section~\ref{sec:explicit}). All these programs were written by the same AI system, so their agreement is not an independent confirmation. Programs, certificates, outputs, and a table giving for each number of this paper the
+program that prints it: \codeurl. The software used is listed in the Software Declaration at the end.
+
+\section{The lower bound}\label{sec:lower}
+
+In this section we prove Theorem~\ref{thm:main}(i). We write $s=\sin\theta$, $c=\cos\theta$ and $t=\tan(\theta/2)$, and
+use
+\begin{equation}\label{eq:trig}
+\frac1s=\frac12\Bigl(t+\frac1t\Bigr),\qquad \cot\theta=\frac12\Bigl(\frac1t-t\Bigr),\qquad \frac{1-c}s=t,\qquad \frac{1+c}s=\frac1t .
+\end{equation}
+From \eqref{eq:gs}, evaluated at two rational points, one gets $0.8224<\tan(\ts/2)<0.8225$ and $1.2886<\gs<1.2887$.
+
+\begin{lemma}[one angle]\label{lem:angle}
+If a convex polygon $P$ has an interior angle $\alpha$, then $\gamma_1(P)\ge\frac12(1+\csc(\alpha/2))$.
+\end{lemma}
+
+\begin{proof}
+This is \cite[Lemma~2]{DO}. Let the largest inscribed disk have radius $1$ and centre $i$, and let $v$ be the vertex with angle $\alpha$. The
+disk lies in the angle, so $|v-i|\ge\csc(\alpha/2)$. An enclosing disk contains $v$ and the point of the inscribed disk farthest from
+$v$, so its diameter is at least $|v-i|+1$.
+\end{proof}
+
+\begin{lemma}[corner piece]\label{lem:corner}
+Let $P$ be a convex polygon with a right angle at a vertex $o$, and let $b$, $b'$ be the neighbours of $o$, with interior
+angles $\pi-\theta$ and $\pi-\theta'$. If $\varphi=\min(\theta,\theta')>45^\circ$, then
+$\gamma_1(P)\ge(1+\tan(\varphi/2))/\sqrt2$.
+\end{lemma}
+
+\begin{proof}
+Let $o=(0,0)$, $b=(\beta,0)$, $b'=(0,\beta')$, and let the largest inscribed disk have radius $1$ and centre $(x,y)$, so $x,y\ge1$.
+The centre is at distance at least $1$ from the line through $b$ in the direction $(\cos\theta,\sin\theta)$ and lies
+to its left, so $\beta\ge x+(1-y\cos\theta)/\sin\theta$. The derivative of the right side with respect to $\theta$ is
+$(y-\cos\theta)/\sin^2\theta\ge0$, so we may replace $\theta$ by $\varphi$. The same holds for $\beta'$. Adding,
+\[
+\beta+\beta'\ \ge\ (x+y)(1-\cot\varphi)+2\csc\varphi\ \ge\ 2(1-\cot\varphi+\csc\varphi)=2(1+\tan(\varphi/2)),
+\]
+where $\varphi>45^\circ$ gives $1-\cot\varphi>0$. Finally $2R(P)\ge|b-b'|\ge(\beta+\beta')/\sqrt2$.
+\end{proof}
+
+\begin{lemma}[side piece]\label{lem:side}
+Let $P$ be a convex polygon with a side whose interior angles are $\theta$ and $\pi-\theta''$, where $\theta''\ge\theta$ and
+$2\arctan0.8196\le\theta\le\ts$. Then $\gamma_1(P)>F(\theta)$.
+\end{lemma}
+
+\begin{proof}
+Let the side be $[b,c_1]$ with $b=(0,0)$, $c_1=(w,0)$ and $P$ above it. Let the largest inscribed disk have radius $1$ and centre
+$i=(x,y)$, so $y\ge1$; we do not assume $y=1$. Let the smallest enclosing circle have centre $o=(\xi,k)$ and radius $R$. The distance to the
+edge line at $b$ gives $x\ge(1+yc)/s$, and the distance to the edge line at $c_1$ gives, by the same monotonicity as in
+Lemma~\ref{lem:corner}, $w\ge x+(1-yc)/s$. Hence $w\ge2/s$. Put
+\[
+Y=\csc^2\theta-\tfrac14,\qquad R_0=Y+\tfrac12=F(\theta),\qquad q=R_0-1=Y-\tfrac12 .
+\]
+Expanding, one finds
+\[
+(1/s)^2+Y^2=R_0^2,\qquad \cot^2\theta+(1-Y)^2=q^2,\qquad R_0(1-Y)+Yq=\tfrac12 .
+\]
+So $(\pm1/s,Y)/R_0$ and $(\cot\theta,1-Y)/q$ are unit vectors when $q>0$. The enclosing circle contains $b$, $c_1$ and the inscribed disk;
+hence
+\begin{align}
+R&\ge|o-b|\ge\bigl(\xi/s+kY\bigr)/R_0,\label{eq:i}\\
+R&\ge|o-c_1|\ge\bigl((w-\xi)/s+kY\bigr)/R_0,\label{eq:ii}\\
+R-1&\ge|i-o|\ge\bigl((x-\xi)\cot\theta+(y-k)(1-Y)\bigr)/q.\label{eq:iii}
+\end{align}
+Let $\mu=2Yq=Y(2Y-1)$, and define $\lambda_1,\lambda_2$ by $\lambda_1+\lambda_2=1-\mu$ and $\lambda_1-\lambda_2=Y(2Y+1)c$. For
+$0.8196\le t\le\tan(\ts/2)$ one has $\frac12<Y<1$ and $\lambda_2>0$, hence also $q,\mu,\lambda_1>0$. (On this interval $Y$ and $c$ are decreasing in $t$, and it is
+enough to compare the largest value of $Y(2Y+1)c$ with the smallest value of $1-\mu$, at rational end points.) In the combination
+$\lambda_1\cdot\eqref{eq:i}+\lambda_2\cdot\eqref{eq:ii}+\mu\cdot\eqref{eq:iii}$ the coefficients of $k$ and $\xi$ vanish:
+\[
+\frac{(1-\mu)Y}{R_0}=\frac{\mu(1-Y)}q,\qquad \frac{\lambda_1-\lambda_2}{sR_0}=\frac{\mu\cot\theta}q .
+\]
+What remains is
+\[
+R\ \ge\ \mu+\frac{\lambda_2w}{sR_0}+\frac{\mu}{q}\bigl(x\cot\theta+y(1-Y)\bigr).
+\]
+The right side is increasing in $w$, $x$ and $y$, so we may insert $w=2/s$, $x=(1+c)/s$, $y=1$. For these values and
+$\xi=1/s$, $k=Y$, $R=R_0$ all of \eqref{eq:i}--\eqref{eq:iii} are equalities, so the right side equals $R_0$. Hence $R\ge
+F(\theta)$.
+
+If $R=F(\theta)$, then \eqref{eq:iii} is an equality because $\mu>0$, so the inscribed disk touches the enclosing circle at a point
+$z$. A point of $P$ on an enclosing circle is an extreme point of $P$, that is, a vertex; but a vertex does not lie in a disk contained in $P$.
+This contradiction shows $R>F(\theta)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(i)}]
+Suppose that a convex partition has ratio at most $\gs$. If an angle of the square is shared by two or more pieces, one of
+them has an angle at most $45^\circ$ there and ratio at least $\frac12(1+\csc22.5^\circ)>1.8$ by Lemma~\ref{lem:angle}. So the
+lower left angle belongs to one piece $P_0$. Let $\pi-\theta$, $\pi-\theta'$ be the interior angles of $P_0$ at
+its neighbouring vertices on the bottom and left sides. By Lemma~\ref{lem:corner} and monotonicity $\min(\theta,\theta')\le\ts$. By symmetry we may assume that this holds for
+the bottom side: the right end of $P_0\cap(\text{bottom side})$ has interior angle $\pi-\theta_0'$ with $\theta_0'\le\ts$. This
+angle is obtuse, so $P_0$ does not contain the whole bottom side.
+
+Let $P_0,P_1,\dots,P_N$, $N\ge1$, be the pieces that meet the bottom side in a segment, from left to right. Let $\theta_i$ be the left base angle of
+$P_i$ and $\pi-\theta_i'$ the right one. At the common point of $P_i$ and $P_{i+1}$ the angles add up to at most $\pi$, so
+$\theta_{i+1}\le\theta_i'$. We claim that $\theta_i'\le\ts$ implies $\theta_{i+1}'<\theta_{i+1}\le\ts$. Indeed
+$\theta_{i+1}\le\theta_i'\le\ts$. If $\tan(\theta_{i+1}/2)<0.8196$, then the ratio of $P_{i+1}$ is greater than $1.2887>\gs$ by
+Lemma~\ref{lem:angle}. Otherwise, if $\theta_{i+1}'\ge\theta_{i+1}$, Lemma~\ref{lem:side} gives a ratio greater than
+$F(\theta_{i+1})\ge F(\ts)=\gs$. Both are excluded. By induction $\theta_N'<\ts<90^\circ$. But $P_N$ contains
+the lower right corner of the square, so its right base angle is at most $90^\circ$ and $\theta_N'\ge90^\circ$, a contradiction.
+\end{proof}
+
+\section{The chain of boundary pieces}\label{sec:chain}
+
+From here on we prove Theorem~\ref{thm:main}(ii). The idea of this section, a row of pieces along each side whose base angles increase slowly from about $\ts$ to $90^\circ$, is that of \cite[Section~5.3]{DO}; a proof that the boundary
+can be covered in this way is also given in \cite{Kr}. We need in addition that the inner boundary of the row is smooth except for corners of angle $108^\circ$.
+
+Fix $\eps\in(0,10^{-3})$ and put $R=\gs+\eps/2$, so $R<1.2892$. In this section
+angles are between $\ts$ and $90^\circ$; we keep the notation $s,c,t$ of \eqref{eq:trig} and put
+\[
+u=u(\theta)=\sqrt{\gs^2\sin^2\theta-1},\qquad \theta\in[\ts,90^\circ].
+\]
+This is real, and increasing in $\theta$, because $\csc^2\theta\le\csc^2\ts=\gs-\frac14<\gs^2$. Moreover $2u\le2\sqrt{\gs^2-1}<1.626$.
+
+\begin{lemma}[disk and circle]\label{lem:circles}
+Let $\theta\in[\ts,90^\circ]$. Let $\ell_0$, $\ell_1$ be the parallel lines through $(0,0)$ and $(w,0)$, $w=t+1/t=2/s$, in the direction
+$(\cos\theta,\sin\theta)$. The unit disk $D$ with centre $(1/t,1)$ touches the $x$-axis, $\ell_0$ and $\ell_1$, the latter two at
+distance $1/t$ from $(0,0)$ and at distance $t$ from $(w,0)$. The circle $C$ of radius $\gs$ through $(0,0)$ and $(w,0)$
+with centre $(1/s,k)$, $k=\sqrt{\gs^2-\csc^2\theta}>0$, encloses $D$, and it cuts from $\ell_1$ and $\ell_0$ chords, starting at $(w,0)$ and $(0,0)$, of lengths
+\[
+2u+t-\frac1t\quad\text{on }\ell_1,\qquad 2u-t+\frac1t\quad\text{on }\ell_0 .
+\]
+\end{lemma}
+
+\begin{proof}
+The statements about $D$ follow from \eqref{eq:trig}. $C$ encloses $D$ if and only if $\cot^2\theta+(1-k)^2\le(\gs-1)^2$, which simplifies to
+$k\ge\gs-\frac12$ and then to $F(\theta)\le\gs$; this holds as $\theta\ge\ts$. The chords have lengths $2(ks\mp\cot\theta)=2u\mp2\cot\theta$.
+\end{proof}
+
+So beyond the points where $D$ touches them, $\ell_1$ and $\ell_0$ stay inside $C$ for lengths $2u-1/t$ and $2u-t$. Put
+\[
+\bar\alpha(\theta)=\arctan(2u-1/t),\qquad \bar\beta(\theta)=\arctan(2u-t).
+\]
+
+\begin{lemma}[valley angle]\label{lem:valley}
+For $\theta\in[\ts,90^\circ]$ we have $\bar\alpha+\bar\beta>54^\circ$, $0<\bar\alpha<33^\circ$ and $\bar\beta<40^\circ$.
+\end{lemma}
+
+\begin{proof}
+Let $\sigma=t+1/t=2/s\ge2>2u$. Since $(2u-1/t)(2u-t)=1-2u(\sigma-2u)$,
+\[
+\tan(\bar\alpha+\bar\beta)=f(u,\sigma)=\frac{4u-\sigma}{2u(\sigma-2u)} .
+\]
+Here $\partial f/\partial\sigma<0$, and the numerator of $\partial f/\partial u$ is $2((\sigma-2u)^2+4u^2)>0$. As $\theta$ increases,
+$u$ increases and $\sigma$ decreases, so $f$ increases. At $\ts$ one has $f>1.3764>\tan54^\circ$. Further, $2u-1/t$ is
+increasing in $\theta$, positive at $\ts$, and at most $2u(90^\circ)-1<0.63<\tan33^\circ$, and
+$2u-t\le2u(90^\circ)-\tan(\ts/2)<0.81<\tan40^\circ$.
+\end{proof}
+
+At $\ts$ one has $2(\bar\alpha+\bar\beta)=108.62\ldots^\circ$ (this opening angle also occurs in \cite{Kr}); this is the reason for the choice of $108^\circ$ below.
+
+\subsection*{Construction}
+Choose $\theta_0>\ts$ with $(1+\tan(\theta_0/2))/\sqrt2<R$, close to $\ts$. The numerical inequalities below that involve
+$\theta_0$ are strict at $\theta_0=\ts$, so they hold for $\theta_0$ close enough to $\ts$. Let $n\ge1$ be large, to be fixed below, and put
+\[
+\eta=(90^\circ-\theta_0)/n,\qquad \theta_i=\theta_0+i\eta,\qquad t_i=\tan(\theta_i/2)\qquad(0\le i\le n),
+\]
+so that $\theta_n=90^\circ$, $t_n=1$. Choose the angles $\alpha_i$, $\beta_i$, $0\le i\le n$, as follows: $\alpha_0=20^\circ$, $\beta_0=34^\circ$;
+$\alpha_n=\beta_n=27^\circ$; and for $1\le i<n$
+\[
+\alpha_i=\bar\alpha(\theta_i)-\delta_i,\quad \beta_i=\bar\beta(\theta_i)-\delta_i,\quad \delta_i=\tfrac12\bigl(\bar\alpha(\theta_i)+\bar\beta(\theta_i)-54^\circ\bigr)>0 .
+\]
+Always $\alpha_i+\beta_i=54^\circ$, and by Lemma~\ref{lem:valley}
+\begin{equation}\label{eq:ab}
+14^\circ<\alpha_i<33^\circ,\qquad 21^\circ<\beta_i<40^\circ\qquad(0\le i\le n).
+\end{equation}
+
+Define $r_0=1$, $b_0=0$, $b_1=1+t_0$ and, for $1\le i\le n$,
+\begin{equation}\label{eq:rec}
+r_{i-1}(t_{i-1}+\tan\alpha_{i-1})=r_i(1/t_{i-1}+\tan\beta_{i-1}),\qquad b_{i+1}=b_i+r_i(1/t_{i-1}+t_i).
+\end{equation}
+We identify $b_i$ with the point $(b_i,0)$. For $1\le i\le n+1$ let $p_i$ be the point at distance $r_{i-1}(t_{i-1}+\tan\alpha_{i-1})$ from $b_i$ in the direction $\theta_{i-1}$. Let $D_0$ be the unit disk with
+centre $(1,1)$, and for $1\le i\le n$ let $D_i$ be the disk of radius $r_i$ and centre $(b_i+r_i/t_{i-1},r_i)$; it touches the $x$-axis, the line
+$b_ip_i$ and the line $b_{i+1}p_{i+1}$. By \eqref{eq:rec}, $p_{i+1}$ lies on the line through $b_{i+1}$ beyond the points where the disks $D_i$ and $D_{i+1}$ touch it, at the distances
+$r_i\tan\alpha_i$ and $r_{i+1}\tan\beta_i$ from these points (Figure~\ref{fig:chain}). Finally let $p'_1$ be the reflection of $p_1$ in the line
+$x=y$, and put
+\[
+\hB_0=\operatorname{conv}(D_0\cup\{b_0,b_1,p_1,p_1',(0,b_1)\}),\qquad \hB_i=\operatorname{conv}(D_i\cup\{b_i,b_{i+1},p_i,p_{i+1}\})\quad(1\le i\le n).
+\]
+
+\begin{figure}[t]
+\centering
+\raisebox{0mm}{\begin{tikzpicture}[scale=0.628,line join=round]
+\fill[black!10] (1.166,2.051)--(1.485,1.875)--(1.509,1.861)--(1.533,1.846)--(1.556,1.831)--(1.579,1.815)--
+(1.602,1.799)--(1.624,1.782)--(1.645,1.764)--(1.667,1.745)--(1.687,1.727)--(1.707,1.707)--(1.727,1.687)--
+(1.745,1.667)--(1.764,1.645)--(1.782,1.624)--(1.799,1.602)--(1.815,1.579)--(1.831,1.556)--(1.846,1.533)--
+(1.861,1.509)--(1.875,1.485)--(2.051,1.166)--(2.468,1.247)--(2.510,1.254)--(2.552,1.258)--(2.595,1.259)--
+(2.638,1.257)--(2.680,1.252)--(2.722,1.245)--(2.763,1.234)--(2.804,1.221)--(2.843,1.205)--(2.882,1.186)--
+(2.919,1.165)--(2.954,1.142)--(2.988,1.116)--(3.020,1.087)--(3.253,0.867)--(3.491,0.997)--(3.531,1.017)--
+(3.573,1.034)--(3.617,1.046)--(3.661,1.055)--(3.706,1.061)--(3.751,1.062)--(3.796,1.060)--(3.841,1.054)--
+(3.885,1.044)--(3.928,1.030)--(3.970,1.012)--(4.010,0.992)--(4.049,0.967)--(4.085,0.940)--(4.293,0.767)--
+(4.503,0.900)--(4.539,0.921)--(4.577,0.938)--(4.616,0.953)--(4.656,0.964)--(4.697,0.971)--(4.738,0.975)--
+(4.780,0.976)--(4.821,0.972)--(4.862,0.966)--(4.902,0.956)--(4.942,0.942)--(4.980,0.926)--(5.016,0.906)--
+(5.051,0.883)--(5.252,0.737)--(5.453,0.883)--(5.488,0.906)--(5.524,0.926)--(5.562,0.942)--(5.601,0.956)--
+(5.642,0.966)--(5.683,0.972)--(5.724,0.976)--(5.766,0.975)--(5.807,0.971)--(5.848,0.964)--(5.888,0.953)--
+(5.927,0.938)--(5.965,0.921)--(6.001,0.900)--(6.211,0.767)--(6.419,0.940)--(6.455,0.967)--(6.493,0.992)--
+(6.533,1.012)--(6.575,1.030)--(6.618,1.044)--(6.662,1.054)--(6.707,1.060)--(6.752,1.062)--(6.798,1.061)--
+(6.843,1.055)--(6.887,1.046)--(6.930,1.034)--(6.972,1.017)--(7.013,0.997)--(7.250,0.867)--(7.484,1.087)--
+(7.516,1.116)--(7.549,1.142)--(7.585,1.165)--(7.622,1.186)--(7.660,1.205)--(7.700,1.221)--(7.740,1.234)--
+(7.782,1.245)--(7.824,1.252)--(7.866,1.257)--(7.909,1.259)--(7.951,1.258)--(7.994,1.254)--(8.036,1.247)--
+(8.453,1.166)--(8.629,1.485)--(8.643,1.509)--(8.658,1.533)--(8.673,1.556)--(8.689,1.579)--(8.705,1.602)--
+(8.722,1.624)--(8.740,1.645)--(8.758,1.667)--(8.777,1.687)--(8.797,1.707)--(8.817,1.727)--(8.837,1.745)--
+(8.858,1.764)--(8.880,1.782)--(8.902,1.799)--(8.924,1.815)--(8.947,1.831)--(8.971,1.846)--(8.995,1.861)--
+(9.019,1.875)--(9.337,2.051)--(9.256,2.468)--(9.249,2.510)--(9.246,2.552)--(9.245,2.595)--(9.247,2.638)--
+(9.251,2.680)--(9.259,2.722)--(9.270,2.763)--(9.283,2.804)--(9.299,2.843)--(9.317,2.882)--(9.338,2.919)--
+(9.362,2.954)--(9.388,2.988)--(9.416,3.020)--(9.636,3.253)--(9.507,3.491)--(9.487,3.531)--(9.470,3.573)--
+(9.457,3.617)--(9.448,3.661)--(9.443,3.706)--(9.441,3.751)--(9.444,3.796)--(9.450,3.841)--(9.460,3.885)--
+(9.474,3.928)--(9.491,3.970)--(9.512,4.010)--(9.536,4.049)--(9.564,4.085)--(9.736,4.293)--(9.604,4.503)--
+(9.583,4.539)--(9.565,4.577)--(9.551,4.616)--(9.540,4.656)--(9.533,4.697)--(9.529,4.738)--(9.528,4.780)--
+(9.531,4.821)--(9.538,4.862)--(9.548,4.902)--(9.561,4.942)--(9.578,4.980)--(9.598,5.016)--(9.621,5.051)--
+(9.767,5.252)--(9.621,5.453)--(9.598,5.488)--(9.578,5.524)--(9.561,5.562)--(9.548,5.601)--(9.538,5.642)--
+(9.531,5.683)--(9.528,5.724)--(9.529,5.766)--(9.533,5.807)--(9.540,5.848)--(9.551,5.888)--(9.565,5.927)--
+(9.583,5.965)--(9.604,6.001)--(9.736,6.211)--(9.564,6.419)--(9.536,6.455)--(9.512,6.493)--(9.491,6.533)--
+(9.474,6.575)--(9.460,6.618)--(9.450,6.662)--(9.444,6.707)--(9.441,6.752)--(9.443,6.798)--(9.448,6.843)--
+(9.457,6.887)--(9.470,6.930)--(9.487,6.972)--(9.507,7.013)--(9.636,7.250)--(9.416,7.484)--(9.388,7.516)--
+(9.362,7.549)--(9.338,7.585)--(9.317,7.622)--(9.299,7.660)--(9.283,7.700)--(9.270,7.740)--(9.259,7.782)--
+(9.251,7.824)--(9.247,7.866)--(9.245,7.909)--(9.246,7.951)--(9.249,7.994)--(9.256,8.036)--(9.337,8.453)--
+(9.019,8.629)--(8.995,8.643)--(8.971,8.658)--(8.947,8.673)--(8.924,8.689)--(8.902,8.705)--(8.880,8.722)--
+(8.858,8.740)--(8.837,8.758)--(8.817,8.777)--(8.797,8.797)--(8.777,8.817)--(8.758,8.837)--(8.740,8.858)--
+(8.722,8.880)--(8.705,8.902)--(8.689,8.924)--(8.673,8.947)--(8.658,8.971)--(8.643,8.995)--(8.629,9.019)--
+(8.453,9.337)--(8.036,9.256)--(7.994,9.249)--(7.951,9.246)--(7.909,9.245)--(7.866,9.247)--(7.824,9.251)--
+(7.782,9.259)--(7.740,9.270)--(7.700,9.283)--(7.660,9.299)--(7.622,9.317)--(7.585,9.338)--(7.549,9.362)--
+(7.516,9.388)--(7.484,9.416)--(7.250,9.636)--(7.013,9.507)--(6.972,9.487)--(6.930,9.470)--(6.887,9.457)--
+(6.843,9.448)--(6.798,9.443)--(6.752,9.441)--(6.707,9.444)--(6.662,9.450)--(6.618,9.460)--(6.575,9.474)--
+(6.533,9.491)--(6.493,9.512)--(6.455,9.536)--(6.419,9.564)--(6.211,9.736)--(6.001,9.604)--(5.965,9.583)--
+(5.927,9.565)--(5.888,9.551)--(5.848,9.540)--(5.807,9.533)--(5.766,9.529)--(5.724,9.528)--(5.683,9.531)--
+(5.642,9.538)--(5.601,9.548)--(5.562,9.561)--(5.524,9.578)--(5.488,9.598)--(5.453,9.621)--(5.252,9.767)--
+(5.051,9.621)--(5.016,9.598)--(4.980,9.578)--(4.942,9.561)--(4.902,9.548)--(4.862,9.538)--(4.821,9.531)--
+(4.780,9.528)--(4.738,9.529)--(4.697,9.533)--(4.656,9.540)--(4.616,9.551)--(4.577,9.565)--(4.539,9.583)--
+(4.503,9.604)--(4.293,9.736)--(4.085,9.564)--(4.049,9.536)--(4.010,9.512)--(3.970,9.491)--(3.928,9.474)--
+(3.885,9.460)--(3.841,9.450)--(3.796,9.444)--(3.751,9.441)--(3.706,9.443)--(3.661,9.448)--(3.617,9.457)--
+(3.573,9.470)--(3.531,9.487)--(3.491,9.507)--(3.253,9.636)--(3.020,9.416)--(2.988,9.388)--(2.954,9.362)--
+(2.919,9.338)--(2.882,9.317)--(2.843,9.299)--(2.804,9.283)--(2.763,9.270)--(2.722,9.259)--(2.680,9.251)--
+(2.638,9.247)--(2.595,9.245)--(2.552,9.246)--(2.510,9.249)--(2.468,9.256)--(2.051,9.337)--(1.875,9.019)--
+(1.861,8.995)--(1.846,8.971)--(1.831,8.947)--(1.815,8.924)--(1.799,8.902)--(1.782,8.880)--(1.764,8.858)--
+(1.745,8.837)--(1.727,8.817)--(1.707,8.797)--(1.687,8.777)--(1.667,8.758)--(1.645,8.740)--(1.624,8.722)--
+(1.602,8.705)--(1.579,8.689)--(1.556,8.673)--(1.533,8.658)--(1.509,8.643)--(1.485,8.629)--(1.166,8.453)--
+(1.247,8.036)--(1.254,7.994)--(1.258,7.951)--(1.259,7.909)--(1.257,7.866)--(1.252,7.824)--(1.245,7.782)--
+(1.234,7.740)--(1.221,7.700)--(1.205,7.660)--(1.186,7.622)--(1.165,7.585)--(1.142,7.549)--(1.116,7.516)--
+(1.087,7.484)--(0.867,7.250)--(0.997,7.013)--(1.017,6.972)--(1.034,6.930)--(1.046,6.887)--(1.055,6.843)--
+(1.061,6.798)--(1.062,6.752)--(1.060,6.707)--(1.054,6.662)--(1.044,6.618)--(1.030,6.575)--(1.012,6.533)--
+(0.992,6.493)--(0.967,6.455)--(0.940,6.419)--(0.767,6.211)--(0.900,6.001)--(0.921,5.965)--(0.938,5.927)--
+(0.953,5.888)--(0.964,5.848)--(0.971,5.807)--(0.975,5.766)--(0.976,5.724)--(0.972,5.683)--(0.966,5.642)--
+(0.956,5.601)--(0.942,5.562)--(0.926,5.524)--(0.906,5.488)--(0.883,5.453)--(0.737,5.252)--(0.883,5.051)--
+(0.906,5.016)--(0.926,4.980)--(0.942,4.942)--(0.956,4.902)--(0.966,4.862)--(0.972,4.821)--(0.976,4.780)--
+(0.975,4.738)--(0.971,4.697)--(0.964,4.656)--(0.953,4.616)--(0.938,4.577)--(0.921,4.539)--(0.900,4.503)--
+(0.767,4.293)--(0.940,4.085)--(0.967,4.049)--(0.992,4.010)--(1.012,3.970)--(1.030,3.928)--(1.044,3.885)--
+(1.054,3.841)--(1.060,3.796)--(1.062,3.751)--(1.061,3.706)--(1.055,3.661)--(1.046,3.617)--(1.034,3.573)--
+(1.017,3.531)--(0.997,3.491)--(0.867,3.253)--(1.087,3.020)--(1.116,2.988)--(1.142,2.954)--(1.165,2.919)--
+(1.186,2.882)--(1.205,2.843)--(1.221,2.804)--(1.234,2.763)--(1.245,2.722)--(1.252,2.680)--(1.257,2.638)--
+(1.259,2.595)--(1.258,2.552)--(1.254,2.510)--(1.247,2.468)--cycle;
+\draw[thick] (1.166,2.051)--(1.485,1.875)--(1.509,1.861)--(1.533,1.846)--(1.556,1.831)--(1.579,1.815)--(1.602,1.799)--
+(1.624,1.782)--(1.645,1.764)--(1.667,1.745)--(1.687,1.727)--(1.707,1.707)--(1.727,1.687)--(1.745,1.667)--
+(1.764,1.645)--(1.782,1.624)--(1.799,1.602)--(1.815,1.579)--(1.831,1.556)--(1.846,1.533)--(1.861,1.509)--
+(1.875,1.485)--(2.051,1.166)--(2.468,1.247)--(2.510,1.254)--(2.552,1.258)--(2.595,1.259)--(2.638,1.257)--
+(2.680,1.252)--(2.722,1.245)--(2.763,1.234)--(2.804,1.221)--(2.843,1.205)--(2.882,1.186)--(2.919,1.165)--
+(2.954,1.142)--(2.988,1.116)--(3.020,1.087)--(3.253,0.867)--(3.491,0.997)--(3.531,1.017)--(3.573,1.034)--
+(3.617,1.046)--(3.661,1.055)--(3.706,1.061)--(3.751,1.062)--(3.796,1.060)--(3.841,1.054)--(3.885,1.044)--
+(3.928,1.030)--(3.970,1.012)--(4.010,0.992)--(4.049,0.967)--(4.085,0.940)--(4.293,0.767)--(4.503,0.900)--
+(4.539,0.921)--(4.577,0.938)--(4.616,0.953)--(4.656,0.964)--(4.697,0.971)--(4.738,0.975)--(4.780,0.976)--
+(4.821,0.972)--(4.862,0.966)--(4.902,0.956)--(4.942,0.942)--(4.980,0.926)--(5.016,0.906)--(5.051,0.883)--
+(5.252,0.737)--(5.453,0.883)--(5.488,0.906)--(5.524,0.926)--(5.562,0.942)--(5.601,0.956)--(5.642,0.966)--
+(5.683,0.972)--(5.724,0.976)--(5.766,0.975)--(5.807,0.971)--(5.848,0.964)--(5.888,0.953)--(5.927,0.938)--
+(5.965,0.921)--(6.001,0.900)--(6.211,0.767)--(6.419,0.940)--(6.455,0.967)--(6.493,0.992)--(6.533,1.012)--
+(6.575,1.030)--(6.618,1.044)--(6.662,1.054)--(6.707,1.060)--(6.752,1.062)--(6.798,1.061)--(6.843,1.055)--
+(6.887,1.046)--(6.930,1.034)--(6.972,1.017)--(7.013,0.997)--(7.250,0.867)--(7.484,1.087)--(7.516,1.116)--
+(7.549,1.142)--(7.585,1.165)--(7.622,1.186)--(7.660,1.205)--(7.700,1.221)--(7.740,1.234)--(7.782,1.245)--
+(7.824,1.252)--(7.866,1.257)--(7.909,1.259)--(7.951,1.258)--(7.994,1.254)--(8.036,1.247)--(8.453,1.166)--
+(8.629,1.485)--(8.643,1.509)--(8.658,1.533)--(8.673,1.556)--(8.689,1.579)--(8.705,1.602)--(8.722,1.624)--
+(8.740,1.645)--(8.758,1.667)--(8.777,1.687)--(8.797,1.707)--(8.817,1.727)--(8.837,1.745)--(8.858,1.764)--
+(8.880,1.782)--(8.902,1.799)--(8.924,1.815)--(8.947,1.831)--(8.971,1.846)--(8.995,1.861)--(9.019,1.875)--
+(9.337,2.051)--(9.256,2.468)--(9.249,2.510)--(9.246,2.552)--(9.245,2.595)--(9.247,2.638)--(9.251,2.680)--
+(9.259,2.722)--(9.270,2.763)--(9.283,2.804)--(9.299,2.843)--(9.317,2.882)--(9.338,2.919)--(9.362,2.954)--
+(9.388,2.988)--(9.416,3.020)--(9.636,3.253)--(9.507,3.491)--(9.487,3.531)--(9.470,3.573)--(9.457,3.617)--
+(9.448,3.661)--(9.443,3.706)--(9.441,3.751)--(9.444,3.796)--(9.450,3.841)--(9.460,3.885)--(9.474,3.928)--
+(9.491,3.970)--(9.512,4.010)--(9.536,4.049)--(9.564,4.085)--(9.736,4.293)--(9.604,4.503)--(9.583,4.539)--
+(9.565,4.577)--(9.551,4.616)--(9.540,4.656)--(9.533,4.697)--(9.529,4.738)--(9.528,4.780)--(9.531,4.821)--
+(9.538,4.862)--(9.548,4.902)--(9.561,4.942)--(9.578,4.980)--(9.598,5.016)--(9.621,5.051)--(9.767,5.252)--
+(9.621,5.453)--(9.598,5.488)--(9.578,5.524)--(9.561,5.562)--(9.548,5.601)--(9.538,5.642)--(9.531,5.683)--
+(9.528,5.724)--(9.529,5.766)--(9.533,5.807)--(9.540,5.848)--(9.551,5.888)--(9.565,5.927)--(9.583,5.965)--
+(9.604,6.001)--(9.736,6.211)--(9.564,6.419)--(9.536,6.455)--(9.512,6.493)--(9.491,6.533)--(9.474,6.575)--
+(9.460,6.618)--(9.450,6.662)--(9.444,6.707)--(9.441,6.752)--(9.443,6.798)--(9.448,6.843)--(9.457,6.887)--
+(9.470,6.930)--(9.487,6.972)--(9.507,7.013)--(9.636,7.250)--(9.416,7.484)--(9.388,7.516)--(9.362,7.549)--
+(9.338,7.585)--(9.317,7.622)--(9.299,7.660)--(9.283,7.700)--(9.270,7.740)--(9.259,7.782)--(9.251,7.824)--
+(9.247,7.866)--(9.245,7.909)--(9.246,7.951)--(9.249,7.994)--(9.256,8.036)--(9.337,8.453)--(9.019,8.629)--
+(8.995,8.643)--(8.971,8.658)--(8.947,8.673)--(8.924,8.689)--(8.902,8.705)--(8.880,8.722)--(8.858,8.740)--
+(8.837,8.758)--(8.817,8.777)--(8.797,8.797)--(8.777,8.817)--(8.758,8.837)--(8.740,8.858)--(8.722,8.880)--
+(8.705,8.902)--(8.689,8.924)--(8.673,8.947)--(8.658,8.971)--(8.643,8.995)--(8.629,9.019)--(8.453,9.337)--
+(8.036,9.256)--(7.994,9.249)--(7.951,9.246)--(7.909,9.245)--(7.866,9.247)--(7.824,9.251)--(7.782,9.259)--
+(7.740,9.270)--(7.700,9.283)--(7.660,9.299)--(7.622,9.317)--(7.585,9.338)--(7.549,9.362)--(7.516,9.388)--
+(7.484,9.416)--(7.250,9.636)--(7.013,9.507)--(6.972,9.487)--(6.930,9.470)--(6.887,9.457)--(6.843,9.448)--
+(6.798,9.443)--(6.752,9.441)--(6.707,9.444)--(6.662,9.450)--(6.618,9.460)--(6.575,9.474)--(6.533,9.491)--
+(6.493,9.512)--(6.455,9.536)--(6.419,9.564)--(6.211,9.736)--(6.001,9.604)--(5.965,9.583)--(5.927,9.565)--
+(5.888,9.551)--(5.848,9.540)--(5.807,9.533)--(5.766,9.529)--(5.724,9.528)--(5.683,9.531)--(5.642,9.538)--
+(5.601,9.548)--(5.562,9.561)--(5.524,9.578)--(5.488,9.598)--(5.453,9.621)--(5.252,9.767)--(5.051,9.621)--
+(5.016,9.598)--(4.980,9.578)--(4.942,9.561)--(4.902,9.548)--(4.862,9.538)--(4.821,9.531)--(4.780,9.528)--
+(4.738,9.529)--(4.697,9.533)--(4.656,9.540)--(4.616,9.551)--(4.577,9.565)--(4.539,9.583)--(4.503,9.604)--
+(4.293,9.736)--(4.085,9.564)--(4.049,9.536)--(4.010,9.512)--(3.970,9.491)--(3.928,9.474)--(3.885,9.460)--
+(3.841,9.450)--(3.796,9.444)--(3.751,9.441)--(3.706,9.443)--(3.661,9.448)--(3.617,9.457)--(3.573,9.470)--
+(3.531,9.487)--(3.491,9.507)--(3.253,9.636)--(3.020,9.416)--(2.988,9.388)--(2.954,9.362)--(2.919,9.338)--
+(2.882,9.317)--(2.843,9.299)--(2.804,9.283)--(2.763,9.270)--(2.722,9.259)--(2.680,9.251)--(2.638,9.247)--
+(2.595,9.245)--(2.552,9.246)--(2.510,9.249)--(2.468,9.256)--(2.051,9.337)--(1.875,9.019)--(1.861,8.995)--
+(1.846,8.971)--(1.831,8.947)--(1.815,8.924)--(1.799,8.902)--(1.782,8.880)--(1.764,8.858)--(1.745,8.837)--
+(1.727,8.817)--(1.707,8.797)--(1.687,8.777)--(1.667,8.758)--(1.645,8.740)--(1.624,8.722)--(1.602,8.705)--
+(1.579,8.689)--(1.556,8.673)--(1.533,8.658)--(1.509,8.643)--(1.485,8.629)--(1.166,8.453)--(1.247,8.036)--
+(1.254,7.994)--(1.258,7.951)--(1.259,7.909)--(1.257,7.866)--(1.252,7.824)--(1.245,7.782)--(1.234,7.740)--
+(1.221,7.700)--(1.205,7.660)--(1.186,7.622)--(1.165,7.585)--(1.142,7.549)--(1.116,7.516)--(1.087,7.484)--
+(0.867,7.250)--(0.997,7.013)--(1.017,6.972)--(1.034,6.930)--(1.046,6.887)--(1.055,6.843)--(1.061,6.798)--
+(1.062,6.752)--(1.060,6.707)--(1.054,6.662)--(1.044,6.618)--(1.030,6.575)--(1.012,6.533)--(0.992,6.493)--
+(0.967,6.455)--(0.940,6.419)--(0.767,6.211)--(0.900,6.001)--(0.921,5.965)--(0.938,5.927)--(0.953,5.888)--
+(0.964,5.848)--(0.971,5.807)--(0.975,5.766)--(0.976,5.724)--(0.972,5.683)--(0.966,5.642)--(0.956,5.601)--
+(0.942,5.562)--(0.926,5.524)--(0.906,5.488)--(0.883,5.453)--(0.737,5.252)--(0.883,5.051)--(0.906,5.016)--
+(0.926,4.980)--(0.942,4.942)--(0.956,4.902)--(0.966,4.862)--(0.972,4.821)--(0.976,4.780)--(0.975,4.738)--
+(0.971,4.697)--(0.964,4.656)--(0.953,4.616)--(0.938,4.577)--(0.921,4.539)--(0.900,4.503)--(0.767,4.293)--
+(0.940,4.085)--(0.967,4.049)--(0.992,4.010)--(1.012,3.970)--(1.030,3.928)--(1.044,3.885)--(1.054,3.841)--
+(1.060,3.796)--(1.062,3.751)--(1.061,3.706)--(1.055,3.661)--(1.046,3.617)--(1.034,3.573)--(1.017,3.531)--
+(0.997,3.491)--(0.867,3.253)--(1.087,3.020)--(1.116,2.988)--(1.142,2.954)--(1.165,2.919)--(1.186,2.882)--
+(1.205,2.843)--(1.221,2.804)--(1.234,2.763)--(1.245,2.722)--(1.252,2.680)--(1.257,2.638)--(1.259,2.595)--
+(1.258,2.552)--(1.254,2.510)--(1.247,2.468)--cycle;
+\draw[thick] (0,0) rectangle (10.504,10.504);
+\draw (1.824,0.000)--(2.051,1.166);
+\draw (8.679,0.000)--(8.453,1.166);
+\draw (3.142,0.000)--(3.253,0.867);
+\draw (7.362,0.000)--(7.250,0.867);
+\draw (4.244,0.000)--(4.293,0.767);
+\draw (6.260,0.000)--(6.211,0.767);
+\draw (5.252,0.000)--(5.252,0.737);
+\draw (10.504,1.824)--(9.337,2.051);
+\draw (10.504,8.679)--(9.337,8.453);
+\draw (10.504,3.142)--(9.636,3.253);
+\draw (10.504,7.362)--(9.636,7.250);
+\draw (10.504,4.244)--(9.736,4.293);
+\draw (10.504,6.260)--(9.736,6.211);
+\draw (10.504,5.252)--(9.767,5.252);
+\draw (8.679,10.504)--(8.453,9.337);
+\draw (1.824,10.504)--(2.051,9.337);
+\draw (7.362,10.504)--(7.250,9.636);
+\draw (3.142,10.504)--(3.253,9.636);
+\draw (6.260,10.504)--(6.211,9.736);
+\draw (4.244,10.504)--(4.293,9.736);
+\draw (5.252,10.504)--(5.252,9.767);
+\draw (0.000,8.679)--(1.166,8.453);
+\draw (0.000,1.824)--(1.166,2.051);
+\draw (0.000,7.362)--(0.867,7.250);
+\draw (0.000,3.142)--(0.867,3.253);
+\draw (0.000,6.260)--(0.767,6.211);
+\draw (0.000,4.244)--(0.767,4.293);
+\draw (0.000,5.252)--(0.737,5.252);
+\draw[black!45,densely dotted] (1.000,1.000) circle (1.000);
+\draw[black!45,densely dotted] (2.588,0.630) circle (0.630);
+\draw[black!45,densely dotted] (3.746,0.531) circle (0.531);
+\draw[black!45,densely dotted] (4.764,0.488) circle (0.488);
+\node at (5.252,5.252) {$Q$};
+\node at (1.000,1.000) {$\widehat B_0$};
+\node at (2.588,0.630) {$\scriptstyle\widehat B_1$};
+\node[below] at (5.252,0.000) {$L$};
+\node[below] at (10.504,0.000) {$2L$};
+\node[below] at (0,0) {$0$};
+\node[below] at (1.824,0) {$b_1$};
+\end{tikzpicture}}
+\hfil
+\raisebox{3mm}{\begin{tikzpicture}[scale=2.35,line join=round]
+\clip (0.35,-0.42) rectangle (3.25,2.05);
+\draw[thick] (0,0)--(4,0);
+\draw[thick] (2.051,1.166)--(1.875,1.485)--(1.861,1.509)--(1.846,1.533)--(1.831,1.556)--(1.815,1.579)--(1.799,1.602)--
+(1.782,1.624)--(1.764,1.645)--(1.745,1.667)--(1.727,1.687)--(1.707,1.707)--(1.687,1.727)--(1.667,1.745)--
+(1.645,1.764)--(1.624,1.782)--(1.602,1.799)--(1.579,1.815)--(1.556,1.831)--(1.533,1.846)--(1.509,1.861)--
+(1.485,1.875);
+\draw[thick] (3.253,0.867)--(3.020,1.087)--(2.988,1.116)--(2.954,1.142)--(2.919,1.165)--(2.882,1.186)--(2.843,1.205)--
+(2.804,1.221)--(2.763,1.234)--(2.722,1.245)--(2.680,1.252)--(2.638,1.257)--(2.595,1.259)--(2.552,1.258)--
+(2.510,1.254)--(2.468,1.247)--(2.051,1.166);
+\draw[thick] (4.293,0.767)--(4.085,0.940)--(4.049,0.967)--(4.010,0.992)--(3.970,1.012)--(3.928,1.030)--(3.885,1.044)--
+(3.841,1.054)--(3.796,1.060)--(3.751,1.062)--(3.706,1.061)--(3.661,1.055)--(3.617,1.046)--(3.573,1.034)--
+(3.531,1.017)--(3.491,0.997)--(3.253,0.867);
+\draw (1.824,0.000)--(2.051,1.166);
+\draw (3.142,0.000)--(3.253,0.867);
+\draw[black!45,densely dotted] (1.000,1.000) circle (1.000);
+\draw[black!45,densely dotted] (2.588,0.630) circle (0.630);
+\draw[black!45,densely dotted] (3.746,0.531) circle (0.531);
+\draw[<->] (1.906,1.429) arc[start angle=119.00,end angle=11.00,radius=0.3];
+\node at (2.271,1.638) {$108^\circ$};
+\draw[densely dashed] (1.000,1.000)--(2.051,1.166);
+\draw[densely dashed] (1.000,1.000)--
+(1.982,0.809);\fill (1.982,0.809) circle (0.8pt);\fill (1.000,1.000) circle (0.8pt);
+\draw (1.412,0.920) arc[start angle=-11.00,end angle=9.00,radius=0.42];
+\node at (1.570,0.990) {$\scriptstyle\alpha_0$};
+\draw[densely dashed] (2.588,0.630)--(2.051,1.166);
+\draw[densely dashed] (2.588,0.630)--
+(1.970,0.750);\fill (1.970,0.750) circle (0.8pt);\fill (2.588,0.630) circle (0.8pt);
+\draw (2.323,0.681) arc[start angle=169.00,end angle=135.00,radius=0.27];
+\node at (2.217,0.827) {$\scriptstyle\beta_0$};
+\fill (2.051,1.166) circle (1.1pt);\node[above] at (2.031,1.166) {};
+\node[below] at (1.824,0) {$b_1$};
+\node[below] at (3.142,0) {$b_2$};
+\node at (2.024,0.12) {$\scriptstyle\theta_0$};
+\node at (2.62,1.12) {$p_1$};\draw[->,black!60] (2.5,1.12)--(2.101,1.156);
+\end{tikzpicture}}
+\caption{Left: the chain of boundary pieces, drawn schematically for $n=3$, and the region $Q$ (grey). Right: the valley at $p_1$. The two
+heads leave $p_1$ along tangents of the disks, and the angle between them is $2(\alpha_0+\beta_0)=108^\circ$.}\label{fig:chain}
+\end{figure}
+
+\begin{lemma}[one piece]\label{lem:piece}
+If $n$ is large, then for $0\le i\le n$:
+\textup{(i)} $\hB_i$ contains a disk of radius $r_i$ and is contained in the interior of a disk of radius $Rr_i$, except possibly for the points $b_0,b_1,(0,b_1)$ and $b_i,b_{i+1}$, which may lie on the circle.
+\textup{(ii)} The boundary of $\hB_i$ consists of the segments $[b_i,b_{i+1}]$, $[b_{i+1},p_{i+1}]$, a curve $h_i$ from $p_{i+1}$ to $p_i$, and $[p_i,b_i]$; for $i=0$
+the curve $h_0$ goes from $p_1$ to $p_1'$, and the last segment is replaced by $[p_1',(0,b_1)]$ and $[(0,b_1),b_0]$. The curve $h_i$ (the \emph{head}) consists of a segment, an arc of the circle $\partial D_i$ and a segment,
+and is $C^{1,1}$.
+\textup{(iii)} The interior angle of $\hB_i$ at $p_{i+1}$ is $180^\circ-2\alpha_i$, and for $i\ge1$ the interior angle at $p_i$ is $180^\circ-2\beta_{i-1}$.
+\end{lemma}
+
+\begin{proof}
+(i) Let first $i\ge1$ and scale by $1/r_i$. As $n\to\infty$ the two lines through $b_i$ and $b_{i+1}$ become parallel, uniformly in $i$, and the
+figure formed by $D_i$, the two lines and the circle $C_i$ of radius $Rr_i$ through $b_i$ and $b_{i+1}$ with centre above the $x$-axis approaches the figure of
+Lemma~\ref{lem:circles} for $\theta=\theta_i$, with $C$ replaced by the larger circle of radius $R>\gs$. In that figure $D$ is in the interior, and the chords are longer than in Lemma~\ref{lem:circles}, by an amount bounded below for
+$\theta\in[\ts,90^\circ]$. Hence for large $n$ the disk $D_i$ is inside $C_i$, and the points of the two lines up to the distances $r_i\tan\bar\alpha(\theta_i)$ and
+$r_i\tan\bar\beta(\theta_{i-1})$ beyond the points where $D_i$ touches them are inside $C_i$. For $1\le i<n$ this covers $p_{i+1}$, and for $2\le i\le n$ it covers $p_i$. For $p_1$ and $i=1$ it is enough
+that $\tan34^\circ<2u(\theta_0)-t_0$, and for $p_{n+1}$ that $\tan27^\circ<2u(90^\circ)-1$. Both hold.
+
+For $i=0$ let $C_0$ be the circle with centre $(\frac{1+t_0}2,\frac{1+t_0}2)$ and radius $(1+t_0)/\sqrt2<R$. It contains $b_0$, $b_1$, $(0,b_1)$. The centres of $D_0$ and $C_0$ have
+distance $(1-t_0)/\sqrt2$, and $1+(1-t_0)/\sqrt2<(1+t_0)/\sqrt2$ since $\sqrt2\,t_0>1$. The line through $b_1$ in the direction $\theta_0$ stays inside $C_0$ for the length
+$(1+t_0)(\sin\theta_0-\cos\theta_0)$, which is $1.436\ldots$ at $\ts$, while $|p_1-b_1|=t_0+\tan20^\circ$ is $1.186\ldots$ there.
+
+(ii), (iii) The disk $D_i$ touches the lines $b_ib_{i+1}$, $b_ip_i$ and $b_{i+1}p_{i+1}$. The two tangents from $p_{i+1}$ to $D_i$ form the angle $180^\circ-2\alpha_i$, because the tangent length is
+$r_i\tan\alpha_i$; in the same way the angle at $p_i$ is $180^\circ-2\beta_{i-1}$. Going around, the exterior angles of $\hB_i$ at $b_i$, $b_{i+1}$, $p_{i+1}$, $p_i$ are $180^\circ-\theta_{i-1}$, $\theta_i$, $2\alpha_i$ and $2\beta_{i-1}$, so the arc of $\partial D_i$ between the two outer tangents has to turn by
+\[
+180^\circ-\eta-2\alpha_i-2\beta_{i-1}>180^\circ-\eta-66^\circ-80^\circ>0 .
+\]
+For $i=0$ the exterior angles are $90^\circ$, twice $\theta_0$ and twice $40^\circ$, and the arc turns by $190^\circ-2\theta_0>0$. So the tangents and
+the arc follow each other in the stated order and bound the convex hull.
+\end{proof}
+
+Let $L=b_{n+1}$, and let $S=[0,2L]^2$. The line $b_{n+1}p_{n+1}$ is $x=L$. Reflect the pieces $\hB_0,\dots,\hB_n$ by the $8$ symmetries of $S$. The piece $\hB_0$ is symmetric in the
+diagonal, so we get $m=4(2n+1)$ pieces, whose bases cover the boundary of $S$ in cyclic order. The images of the $p_i$ are $m$ points, which we call \emph{valley points}.
+Note that $m\ge12$.
+
+\begin{lemma}[arrangement]\label{lem:arr}
+If $n$ is large, the $m$ pieces have pairwise disjoint interiors. Two pieces that are consecutive along the boundary of $S$ meet exactly in their common edge
+$[b,p]$ from a base point $b$ to a valley point $p$; all other pairs of pieces are disjoint.
+\end{lemma}
+
+\begin{proof}
+\emph{Sizes.} For $1\le i<n$,
+\[
+0.40<\frac{r_{i+1}}{r_i}=\frac{t_i+\tan\alpha_i}{1/t_i+\tan\beta_i}<\frac{2u(\theta_i)+t_i-1/t_i}{1+\tan21^\circ}<\frac{1.626}{1.38}<1.18
+\]
+by \eqref{eq:ab} and $\alpha_i<\bar\alpha(\theta_i)$; for the lower bound use $\tan\alpha_i>\tan14^\circ$ and $\tan\beta_i<\tan\bar\beta(\theta_i)<0.81$. The first ratio does not satisfy $\alpha_0<\bar\alpha(\theta_0)$; it is
+$r_1/r_0=(t_0+\tan20^\circ)/(1/t_0+\tan34^\circ)$, which is $0.627\ldots$ at $\ts$, so $0.62<r_1<0.64$. Since $t_{i-1}<t_i$,
+\[
+b_{i+1}-b_i=r_i(1/t_{i-1}+t_i)>r_i(1/t_i+t_i)\ge2r_i\quad(i\ge1),\qquad b_1=1+t_0>1.82 .
+\]
+The centre of the circle $C_i$, $i\ge1$, has height $k_ir_i$ with $k_i\le\sqrt{R^2-1}<0.82$. So all points of $\hB_i$ have height at most $(0.82+1.29)r_i=2.11r_i$. Also
+$2.11\cot\theta_0<0.43$.
+
+\emph{Pieces $\hB_i$, $\hB_j$ with $0\le i<j\le n$.} Let $\lambda_j$ be the line $b_jp_j$. The piece $\hB_i$ lies to the left of $\lambda_{i+1}$ and meets it in $[b_{i+1},p_{i+1}]$, and $\hB_j$ lies to
+the right of $\lambda_j$ and meets it in $[b_j,p_j]$. If $j=i+1$ we are done. If $j>i+1$, then at height $y\le2.11r_j$ the line $\lambda_j$ is to the right of
+$\lambda_{i+1}$ by
+\[
+b_j-b_{i+1}-y(\cot\theta_i-\cot\theta_{j-1})\ \ge\ 2r_{j-1}-0.43\,r_j\ \ge\ (2-0.43\cdot1.18)\,r_{j-1}>0 ,
+\]
+so $\hB_i\cap\hB_j=\emptyset$.
+
+\emph{The fundamental triangle.} Let $\Delta=\{0\le y\le x\le L\}$. We show that for $i\ge1$ the piece $\hB_i$ lies in $\Delta$, that it does not meet the line $x=y$, and that it meets the line $x=L$ only if $i=n$,
+in the edge $[b_{n+1},p_{n+1}]$; and that $\hB_0\subset[0,L)^2$. Since the $8$ images of $\Delta$ tile $S$, and since $\hB_0$ is its own mirror image in $x=y$, this and the previous paragraph prove the lemma.
+
+For $1\le i<n$ the points of $\hB_i$ have $x\le b_{i+1}+0.43r_i$, while $L-b_{i+1}\ge2r_{i+1}\ge0.8r_i$; and $\hB_n$ lies to the left of $\lambda_{n+1}=\{x=L\}$. The points of
+$\hB_0$ have $x\le(1+t_0)(\frac12+\frac1{\sqrt2})<2.21$, and $L\ge b_2>1.82+2\cdot0.62>3.05$. Finally let $i\ge1$. For points of the disk bounded by $C_i$,
+\[
+y-x\ \le\ r_i\Bigl(k_i-\tfrac12(1/t_{i-1}+t_i)+\sqrt2R\Bigr)-b_i\ \le\ r_i(0.82-1+1.83)-b_i=1.65\,r_i-b_i .
+\]
+For $i=1$ this is at most $1.65\cdot0.64-1.82<0$. For $i\ge2$ it is at most $1.65\cdot1.18\,r_{i-1}-b_i<2r_{i-1}-(b_i-b_{i-1})\le0$.
+\end{proof}
+
+From now on $\theta_0$ and $n$ are fixed. By Lemma~\ref{lem:arr} the $m$ heads, joined at the valley points, form a simple closed curve $J$ in the interior of $S$. Let $Q$ be the
+interior of $J$.
+
+\begin{lemma}\label{lem:Q}
+\textup{(i)} The pieces and the closure of $Q$ tile $S$. \textup{(ii)} $Q$ is a Jordan domain. Near each valley point $\partial Q$ consists of two segments,
+and the interior angle of $Q$ there is $108^\circ$; away from the valley points $\partial Q$ is $C^{1,1}$.
+\end{lemma}
+
+\begin{proof}
+(i) Orient the boundary of each piece counterclockwise. The common edges cancel, and the sum of the boundaries is the $1$-cycle $\partial S-J$ with a suitable orientation of
+$J$. Comparing winding numbers, $\sum1_{\hB}=1_S\mp1_Q$ off these curves. The sum on the left is at most $1$ by Lemma~\ref{lem:arr}, so the sign is minus. (ii) By Lemma~\ref{lem:piece}(iii) the interior angle of $Q$ at a valley point is
+$360^\circ-(180^\circ-2\alpha_i)-(180^\circ-2\beta_i)=108^\circ$. The rest is Lemma~\ref{lem:piece}(ii).
+\end{proof}
+
+The final boundary pieces are obtained by a small change of the heads.
+
+\begin{lemma}[polygonal heads]\label{lem:poly}
+For each valley point $p$ let $\tp$ be a point near $p$. Replace each head by a polygonal line that starts and ends at the points $\tp$ corresponding to its
+ends and whose other vertices are finitely many points of the head, in their order along it. Let $\tB$ be the polygons obtained in this way from the pieces $\hB$, with the points $b$
+unchanged, and suppose that they are convex, with angles less than $180^\circ$ at the points $b$ and $\tp$. Let $\nu$ be the maximum of all $|p-\tp|$ and of all distances of consecutive vertices on the new heads. If $\nu$ is small enough,
+then the polygons $\tB$ have pairwise disjoint interiors, the new heads form a simple closed polygon $\tJ$, and the $\tB$ together with the closed interior of $\tJ$ tile $S$. As
+$\nu\to0$, the upper limit of the largest ratio $\gamma_1(\tB)$ is at most $R$.
+\end{lemma}
+
+\begin{proof}
+As $\nu\to0$ the polygons $\tB$ converge to the pieces $\hB$ in the Hausdorff metric. The inradius and the circumradius of convex bodies are continuous in this metric, so the last statement follows from
+Lemma~\ref{lem:piece}(i). Pieces $\hB$ that are not consecutive have positive distance, and there are finitely many, so the corresponding $\tB$ are disjoint for small $\nu$. Consecutive ones have a common
+edge $[b,\tp]$ and lie on different sides of it, hence they meet only in this edge. So the new heads form a simple closed polygon, and the tiling follows from winding numbers as in Lemma~\ref{lem:Q}.
+\end{proof}
+
+\section{The gadgets}\label{sec:gadgets}
+
+Let $\omega=e^{2\pi i/3}$ and $h=\sqrt3/2$. The \emph{regular cells} are the Voronoi cells of the lattice $\Z[\omega]$ (and of its images under similarities); for minimal distance $1$ they are regular hexagons with inradius $\frac12$ and circumradius
+$1/\sqrt3$, and have ratio $2/\sqrt3=1.1547\ldots$. The gadgets are arrangements of convex polygons (\emph{cells}). In each of them the cells are matched along edges: every edge of a cell is
+either contained in the boundary of the arrangement or it is, with the opposite orientation, an edge of exactly one other cell. All cells are listed counterclockwise.
+
+\subsection{The strip}
+The strip gadget is an arrangement in the half plane $y\ge0$ with period $2$ in the $x$-direction. The points $(2k,0)$, $k\in\Z$, are called \emph{feet}. For $x\in\Z+\frac12$ let $w_x=(x,5h+\frac1{2\sqrt3})$, and for $x\in\Z$ let
+$w_x=(x,5h+\frac1{\sqrt3})$. Let $v_1,\dots,v_8$ be the points of Table~\ref{tab:strip}, write $\bar v$ for the mirror image of $v$ in the line $x=0$ and $v^\circ$ for its mirror image in the line $x=1$. The cells are the translates by $(2k,0)$, $k\in\Z$, of the polygons
+\begin{equation}\label{eq:strip}
+\begin{gathered}
+(0,0),\,(2,0),\,v_1^\circ,\,v_2^\circ,\,v_2,\,v_1\ \text{(the \emph{house})};\qquad
+v_1,\,v_2,\,v_3,\,v_4,\,\bar v_3,\,\bar v_2;\qquad
+v_2,\,v_2^\circ,\,v_3^\circ,\,v_5,\,v_3;\\
+v_3,\,v_5,\,v_7,\,v_6,\,v_8,\,v_4\ \text{and its mirror image in }x=0;\\
+v_8,\,v_6,\,w_{1/2},\,w_0,\,w_{-1/2},\,\bar v_6;\qquad v_7,\,v_6^\circ,\,w_{3/2},\,w_1,\,w_{1/2},\,v_6
+\end{gathered}
+\end{equation}
+and, above them, the regular cells of the points $(x,jh)$ with $j\ge6$ and $x\in\Z+\frac{j+1}2$ (Figure~\ref{fig:strip}). We say that the
+second and third cell of \eqref{eq:strip} are in \emph{row} $3$, those of the second line in row $4$, those of the last line in row $5$, and the regular cell of $(x,jh)$ in row $j$.
+
+\begin{table}[t]
+\centering\small
+\caption{The vertices of the strip gadget.}\label{tab:strip}
+\begin{tabular}{cll@{\qquad}cll}
+\toprule
+$v_1$ & $0$ & $1.543689013$ & $v_5$ & $1$ & $2.955671401$\\
+$v_2$ & $0.704402257$ & $2$ & $v_6$ & $0.488114709$ & $3.890369255$\\
+$v_3$ & $0.514259424$ & $2.627599354$ & $v_7$ & $1$ & $3.628763578$\\
+$v_4$ & $0$ & $2.863098566$ & $v_8$ & $0$ & $3.656120816$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.3,line width=0.4pt,line join=round]
+\draw (0.488,3.890)--(0.000,3.656)--(0.000,2.863)--(0.514,2.628)--(0.704,2.000)--(0.000,1.544)--(0.000,0.000)
+--(2.000,0.000)--(2.000,1.544)--(1.296,2.000)--(0.704,2.000);\draw (0.488,3.890)--(0.500,4.619)--(0.000,4.907)
+--(0.000,5.485)--(0.500,5.774)--(1.000,5.485)--(1.000,4.907)--(0.500,4.619);\draw (0.488,3.890)--(1.000,3.629)
+--(1.000,2.956)--(0.514,2.628);\draw (1.512,3.890)--(1.000,3.629);\draw (1.512,3.890)--(1.500,4.619)--(1.000,4.907);
+\draw (1.512,3.890)--(2.000,3.656)--(2.000,2.863)--(1.486,2.628)--(1.000,2.956);\draw (2.000,3.656)--(2.488,3.890)
+--(2.500,4.619)--(2.000,4.907)--(1.500,4.619);\draw (1.000,5.485)--(1.500,5.774)--(2.000,5.485)--(2.000,4.907);\draw 
+(5.500,4.619)--(5.000,4.907)--(4.500,4.619)--(4.000,4.907)--(3.500,4.619)--(3.000,4.907)--(2.500,4.619);\draw 
+(5.500,4.619)--(5.512,3.890)--(5.000,3.629)--(4.488,3.890)--(4.000,3.656)--(3.512,3.890)--(3.000,3.629)--(2.488,3.890)
+;\draw (5.500,4.619)--(6.000,4.907)--(6.000,5.485)--(5.500,5.774)--(5.000,5.485)--(4.500,5.774)--(4.000,5.485)
+--(3.500,5.774)--(3.000,5.485)--(2.500,5.774)--(2.000,5.485);\draw (5.512,3.890)--(6.000,3.656)--(6.000,2.863)
+--(5.486,2.628)--(5.000,2.956)--(4.514,2.628)--(4.000,2.863)--(3.486,2.628)--(3.000,2.956)--(2.514,2.628)
+--(2.000,2.863);\draw (4.514,2.628)--(4.704,2.000)--(4.000,1.544)--(3.296,2.000)--(2.704,2.000)--(2.000,1.544);\draw 
+(4.704,2.000)--(5.296,2.000)--(5.486,2.628);\draw (1.296,2.000)--(1.486,2.628);\draw (4.000,2.863)--(4.000,3.656);
+\draw (5.296,2.000)--(6.000,1.544)--(6.000,0.000)--(4.000,0.000)--(2.000,0.000);\draw (3.000,5.485)--(3.000,4.907);
+\draw (2.514,2.628)--(2.704,2.000);\draw (5.000,2.956)--(5.000,3.629);\draw (4.000,1.544)--(4.000,0.000);\draw 
+(4.488,3.890)--(4.500,4.619);\draw (4.000,5.485)--(4.000,4.907);\draw (3.000,2.956)--(3.000,3.629);\draw (3.296,2.000)
+--(3.486,2.628);\draw (3.500,4.619)--(3.512,3.890);\draw (5.000,5.485)--(5.000,4.907);
+\fill (2.000,1.544) circle (1.3pt);\node[left,inner sep=3.5pt] at (2.000,1.544) {$\scriptstyle v_1$};
+\fill (2.704,2.000) circle (1.3pt);\node[below,inner sep=3.5pt] at (2.704,2.000) {$\scriptstyle v_2$};
+\fill (2.514,2.628) circle (1.3pt);\node[right,inner sep=3.5pt] at (2.514,2.628) {$\scriptstyle v_3$};
+\fill (2.000,2.863) circle (1.3pt);\node[below,inner sep=3.5pt] at (2.000,2.863) {$\scriptstyle v_4$};
+\fill (3.000,2.956) circle (1.3pt);\node[below,inner sep=3.5pt] at (3.000,2.956) {$\scriptstyle v_5$};
+\fill (2.488,3.890) circle (1.3pt);\node[below,inner sep=3.5pt] at (2.488,3.890) {$\scriptstyle v_6$};
+\fill (3.000,3.629) circle (1.3pt);\node[above,inner sep=3.5pt] at (3.000,3.629) {$\scriptstyle v_7$};
+\fill (2.000,3.656) circle (1.3pt);\node[above,inner sep=3.5pt] at (2.000,3.656) {$\scriptstyle v_8$};
+\node[below] at (0,0) {$\scriptstyle -2$};\node[below] at (2,0) {$\scriptstyle 0$};\node[below] at (4,0) {$\scriptstyle 2$};\node[below] at (6,0) {$\scriptstyle 4$};
+\end{tikzpicture}
+\caption{The strip gadget, with the feet on the bottom line.}\label{fig:strip}
+\end{figure}
+
+\begin{lemma}[strip]\label{lem:strip}
+The cells of the strip gadget are strictly convex and matched along edges, the boundary edges being $[(2k,0),(2k+2,0)]$. Their ratios are at most $1.26323$. The arrangement is mapped to itself by the
+reflections in the lines $x=k$, $k\in\Z$.
+\end{lemma}
+
+\begin{proof}
+The combinatorial statements are visible in \eqref{eq:strip}, and the symmetry follows from it, since $v_1,v_4,v_8$ are on $x=0$ and $v_5,v_7$ on $x=1$. Strict convexity and the
+ratio are checked for the finitely many cells up to translation in exact arithmetic; the largest ratio is that of the house.
+\end{proof}
+
+The symmetry matters below: the strip along a wall looks the same when it is read from either end of the wall.
+
+\subsection{The distortion lemma}
+\begin{lemma}[distortion]\label{lem:dist}
+Let $0<e<1$ and let $T$ be a convex polygon that contains a disk of radius $r$ and is contained in a disk of radius $R_T$ and centre $o$, where $\rho=|o|>R_T$. Let $L_T$ be the length
+of its longest edge and $\Xi>0$ the smallest cross product of two consecutive edge vectors. Put
+\[
+\eta_e(\rho)=\frac{1-e}2\,R_T^2\,\rho^{1-e}(\rho-R_T)^{e-2} .
+\]
+Let $P(z)=z^e/e$, with a branch on the disk, and let $T'$ be the polygon obtained from $T$ by replacing each vertex $v$ by $P(v)$. Up to the similarity $z\mapsto P(o)+P'(o)(z-o)$, each vertex of $T'$ has distance
+at most $\eta=\eta_e(\rho)$ from the corresponding vertex of $T$. If a polygon $T'$ has this last property for some $\eta<r$ with $\Xi>4\eta L_T+4\eta^2$, then $T'$ is strictly convex, counterclockwise, and
+$\gamma_1(T')\le(R_T+\eta)/(r-\eta)$. The function $\eta_e$ is decreasing in $\rho$.
+\end{lemma}
+
+\begin{proof}
+By Taylor's formula $P(v)=P(o)+P'(o)(v-o)+E$ with $|E|\le\frac12R_T^2\sup|P''|$. On the disk $|P''(z)|=(1-e)|z|^{e-2}\le(1-e)(\rho-R_T)^{e-2}$, and $|P'(o)|=\rho^{e-1}$. This is the first claim. Let now the vertices of $T$ move
+linearly to those of (the normalized) $T'$. During the motion each edge vector changes by at most $2\eta$, so each cross product of consecutive edge vectors changes by at most $4\eta L_T+4\eta^2$ and stays positive. The total turning of the closed polygon
+is a multiple of $2\pi$ and changes continuously, so it remains $2\pi$. (Positive cross products alone would also allow star polygons.) Hence all polygons of the motion are strictly convex and counterclockwise. Their edges stay in the $\eta$-neighbourhood of the boundary of $T$, so
+the open disk of radius $r-\eta$ about the centre of the disk in $T$ never meets an edge and stays inside. The disk of radius $R_T+\eta$ about $o$ contains all vertices. For the last statement write
+$\rho^{1-e}(\rho-R_T)^{e-2}=(\rho/(\rho-R_T))^{1-e}/(\rho-R_T)$.
+\end{proof}
+
+\subsection{The corner}
+The corner gadget is an arrangement in a wedge of angle $108^\circ$ whose boundary is slightly bent. Its combinatorial structure is that of a wedge of angle $120^\circ$ with a strip along each side.
+
+\emph{Cells and vertices.} The cells are named $K$; $H^s_k$ for $s\in\{1,2\}$, $k\ge0$; and $(a,b)$ for integers $a,b\ge3$. The two sides of the wedge (\emph{walls}) are denoted by $W_1$, $W_2$. The cells and walls adjacent to a
+cell are, in counterclockwise order,
+\begin{equation}\label{eq:nbrs}
+\begin{aligned}
+K&:\ W_1,\ H^1_0,\ (3,3),\ H^2_0,\ W_2;\\
+H^1_k&:\ W_1,\ H^1_{k+1},\ (2k+5,3),\ (2k+4,3),\ (2k+3,3),\ H^1_{k-1}\qquad(H^1_{-1}:=K);\\
+(3,3)&:\ (4,3),\ (4,4),\ (3,4),\ H^2_0,\ K,\ H^1_0;\\
+(a,3),\ a\ge5\text{ odd}&:\ (a{+}1,3),\ (a{+}1,4),\ (a,4),\ (a{-}1,3),\ H^1_{(a-5)/2},\ H^1_{(a-3)/2};\\
+(a,3),\ a\ge4\text{ even}&:\ (a{+}1,3),\ (a{+}1,4),\ (a,4),\ (a{-}1,3),\ H^1_{(a-4)/2};\\
+(a,b),\ a,b\ge4&:\ (a{+}1,b),\ (a{+}1,b{+}1),\ (a,b{+}1),\ (a{-}1,b),\ (a{-}1,b{-}1),\ (a,b{-}1);
+\end{aligned}
+\end{equation}
+the lists for $H^2_k$ and $(3,b)$, $b\ge4$, are the mirror images: exchange $W_1\leftrightarrow W_2$, $H^1_k\leftrightarrow H^2_k$, $(a,b)\leftrightarrow(b,a)$ and reverse the order. A cell with neighbours $N_1,\dots,N_l$ has the $l$ vertices $\{c,N_i,N_{i+1}\}$, indices
+modulo $l$, where $c$ is the cell. So a vertex is named by the three cells or walls that meet there. The vertices $\{W_1,H^1_{k-1},H^1_k\}$, $k\ge0$, are the \emph{feet} on wall $1$, and $\{K,W_1,W_2\}$ is the
+\emph{corner vertex}.
+
+\emph{Flat positions.} The point $a+b\omega$ of the wedge $\{0\le\arg z\le120^\circ\}$ corresponds to the cell $(a,b)$, for $a,b\ge3$. Shift the strip gadget by $\frac32$ to the right. Then its feet are at $\frac32+2k$, its cells in the rows $j\ge4$
+belong to the points $a+j\omega$, and its other cells are the houses $H^1_k$, with feet $\frac32+2k$ and $\frac32+2k+2$, and the cells $(a,3)$ above the feet ($a$ odd) and above the houses ($a$ even). We give a vertex that involves $W_1$ or some $H^1_k$, and a vertex formed by three
+cells $(a,b)$ with $\min b\le4$ and $\min a\ge5$, its position in this strip. Exchanging the two walls by the reflection $z\mapsto\omega\bar z$ we give positions to the vertices that involve $W_2$ or $H^2_k$, or have $\min a\le4$, $\min b\ge5$. A vertex formed by
+three cells with $\min a,\min b\ge5$ is the common vertex of three regular cells. These rules do not apply to the vertices of $K$, nor to the $8$ vertices
+formed by three cells with $\min a,\min b\in\{3,4\}$; all of these are tabulated vertices, which need no flat position.
+
+\emph{Positions in the gadget.} Table~\ref{tab:corner} in Appendix~\ref{app:table} gives the positions of $34$ vertices. The corner vertex is on the bisector of the wedge $\{0\le\arg z\le108^\circ\}$, on the outer side; the other $33$ lie on the side of wall $1$, and their mirror images under $z\mapsto e^{108^\circ i}\bar z$ are the
+positions of the mirror image vertices. This gives $67$ \emph{tabulated vertices}. Every other vertex, with flat position $z$, is placed at
+\[
+P(z)=\tfrac{10}9\,z^{9/10} .
+\]
+The map $P$ takes the wedge of angle $120^\circ$ to that of angle $108^\circ$. Figure~\ref{fig:corner} shows the gadget near the corner.
+
+\emph{Near and far cells.} The \emph{near cells} are the cells with at least one tabulated vertex ($40$ cells) and the cells without tabulated vertices whose flat position has a smallest enclosing circle with centre of absolute value at most $12$ ($87$ cells). The bound is attained by one cell: $(12,12)$ is a regular cell with centre $12+12\omega$, and $|12+12\omega|^2=12^2-12\cdot12+12^2=144$. Every cell that is not near is a
+\emph{far cell}. It is the image, vertex by vertex under $P$, of a polygon which is a cell of the strip gadget, a mirror image of one, or a regular cell, up to rotation and translation, and which has an enclosing circle with centre at distance greater than $12$ from the origin.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.86,line width=0.35pt,line join=round]
+\fill[black!10] (1.609,0.000)--(1.693,1.376)--(0.785,2.035)--(-0.497,1.531)--(-0.217,-0.298)--cycle;
+\fill[black!10] (3.446,0.000)--(3.520,1.323)--(2.944,1.802)--(2.295,1.856)--(1.693,1.376)--(1.609,0.000)--cycle;
+\fill[black!10] (5.143,0.000)--(5.181,1.235)--(4.655,1.646)--(4.134,1.698)--(3.520,1.323)--(3.446,0.000)--cycle;
+\fill[black!10] (6.813,0.000)--(6.825,1.261)--(6.258,1.649)--(5.712,1.656)--(5.181,1.235)--(5.143,0.000)--cycle;
+\fill[black!10] (0.785,2.035)--(1.056,2.756)--(0.804,3.357)--(0.170,3.757)--(-1.065,3.277)--(-0.497,1.531)--cycle;
+\fill[black!10] (0.170,3.757)--(0.337,4.456)--(0.127,4.936)--(-0.427,5.309)--(-1.589,4.891)--(-1.065,3.277)--cycle;
+\fill[black!10] (-0.427,5.309)--(-0.190,5.944)--(-0.366,6.461)--(-0.910,6.881)--(-2.105,6.479)--(-1.589,4.891)--cycle;
+\fill[black!10] (2.251,2.502)--(1.684,2.914)--(1.056,2.756)--(0.785,2.035)--(1.693,1.376)--(2.295,1.856)--cycle;
+\fill[black!10] (1.056,2.756)--(1.684,2.914)--(1.749,3.363)--(1.292,3.700)--(0.804,3.357)--cycle;
+\fill[black!10] (0.170,3.757)--(0.804,3.357)--(1.292,3.700)--(1.345,4.098)--(0.836,4.537)--(0.337,4.456)--cycle;
+\fill[black!10] (0.337,4.456)--(0.836,4.537)--(0.946,4.902)--(0.572,5.246)--(0.127,4.936)--cycle;
+\fill[black!10] (-0.427,5.309)--(0.127,4.936)--(0.572,5.246)--(0.697,5.632)--(0.338,5.997)--(-0.190,5.944)--cycle;
+\fill[black!10] (-0.190,5.944)--(0.338,5.997)--(0.455,6.502)--(0.065,6.782)--(-0.366,6.461)--cycle;
+\fill[black!10] (3.119,2.372)--(2.658,2.703)--(2.251,2.502)--(2.295,1.856)--(2.944,1.802)--cycle;
+\fill[black!10] (2.737,3.240)--(2.235,3.605)--(1.749,3.363)--(1.684,2.914)--(2.251,2.502)--(2.658,2.703)--cycle;
+\fill[black!10] (2.286,3.919)--(1.803,4.348)--(1.345,4.098)--(1.292,3.700)--(1.749,3.363)--(2.235,3.605)--cycle;
+\fill[black!10] (1.849,4.688)--(1.483,5.074)--(0.946,4.902)--(0.836,4.537)--(1.345,4.098)--(1.803,4.348)--cycle;
+\fill[black!10] (1.518,5.449)--(1.165,5.766)--(0.697,5.632)--(0.572,5.246)--(0.946,4.902)--(1.483,5.074)--cycle;
+\fill[black!10] (1.323,6.383)--(0.972,6.697)--(0.455,6.502)--(0.338,5.997)--(0.697,5.632)--(1.165,5.766)--cycle;
+\fill[black!10] (4.057,2.197)--(3.482,2.545)--(3.119,2.372)--(2.944,1.802)--(3.520,1.323)--(4.134,1.698)--cycle;
+\fill[black!10] (3.578,3.058)--(3.021,3.385)--(2.737,3.240)--(2.658,2.703)--(3.119,2.372)--(3.482,2.545)--cycle;
+\fill[black!10] (3.111,3.856)--(2.706,4.151)--(2.286,3.919)--(2.235,3.605)--(2.737,3.240)--(3.021,3.385)--cycle;
+\fill[black!10] (2.720,4.621)--(2.369,4.878)--(1.849,4.688)--(1.803,4.348)--(2.286,3.919)--(2.706,4.151)--cycle;
+\fill[black!10] (2.409,5.497)--(2.164,5.683)--(1.518,5.449)--(1.483,5.074)--(1.849,4.688)--(2.369,4.878)--cycle;
+\fill[black!10] (2.246,6.320)--(1.874,6.611)--(1.323,6.383)--(1.165,5.766)--(1.518,5.449)--(2.164,5.683)--cycle;
+\fill[black!10] (4.813,2.165)--(4.370,2.415)--(4.057,2.197)--(4.134,1.698)--(4.655,1.646)--cycle;
+\fill[black!10] (4.367,2.978)--(3.887,3.207)--(3.578,3.058)--(3.482,2.545)--(4.057,2.197)--(4.370,2.415)--cycle;
+\fill[black!10] (3.907,3.760)--(3.554,4.015)--(3.111,3.856)--(3.021,3.385)--(3.578,3.058)--(3.887,3.207)--cycle;
+\fill[black!10] (3.552,4.656)--(3.331,4.817)--(2.720,4.621)--(2.706,4.151)--(3.111,3.856)--(3.554,4.015)--cycle;
+\fill[black!10] (3.380,5.461)--(2.999,5.744)--(2.409,5.497)--(2.369,4.878)--(2.720,4.621)--(3.331,4.817)--cycle;
+\fill[black!10] (3.057,6.214)--(2.683,6.499)--(2.246,6.320)--(2.164,5.683)--(2.409,5.497)--(2.999,5.744)--cycle;
+\fill[black!10] (5.599,2.175)--(5.141,2.403)--(4.813,2.165)--(4.655,1.646)--(5.181,1.235)--(5.712,1.656)--cycle;
+\fill[black!10] (5.124,2.890)--(4.713,3.127)--(4.367,2.978)--(4.370,2.415)--(4.813,2.165)--(5.141,2.403)--cycle;
+\fill[black!10] (4.736,3.815)--(4.484,3.990)--(3.907,3.760)--(3.887,3.207)--(4.367,2.978)--(4.713,3.127)--cycle;
+\fill[black!10] (4.536,4.628)--(4.149,4.902)--(3.552,4.656)--(3.554,4.015)--(3.907,3.760)--(4.484,3.990)--cycle;
+\fill[black!10] (4.196,5.373)--(3.814,5.651)--(3.380,5.461)--(3.331,4.817)--(3.552,4.656)--(4.149,4.902)--cycle;
+\fill[black!10] (6.430,2.158)--(6.043,2.442)--(5.599,2.175)--(5.712,1.656)--(6.258,1.649)--cycle;
+\fill[black!10] (6.069,2.994)--(5.661,3.231)--(5.124,2.890)--(5.141,2.403)--(5.599,2.175)--(6.043,2.442)--cycle;
+\fill[black!10] (5.708,3.825)--(5.316,4.089)--(4.736,3.815)--(4.713,3.127)--(5.124,2.890)--(5.661,3.231)--cycle;
+\fill[black!10] (5.352,4.560)--(4.965,4.828)--(4.536,4.628)--(4.484,3.990)--(4.736,3.815)--(5.316,4.089)--cycle;
+\draw (4.817,7.411)--(4.449,7.684)--(4.027,7.502)--(3.659,7.779)--(3.234,7.602)--(2.869,7.883)--(2.440,7.710)
+--(2.077,7.996)--(1.646,7.826)--(1.286,8.117)--(0.743,7.900)--(0.403,8.212)--(-0.104,8.026)--(-0.483,8.303)
+--(-0.906,7.992)--(-1.436,8.405)--(-2.604,8.015)--(-3.093,9.519)--(-1.946,9.900)--(-1.786,10.535)--(-1.277,10.555)
+--(-0.971,10.238)--(-1.011,9.797)--(-1.428,9.493)--(-1.946,9.900);\draw (4.817,7.411)--(4.767,6.954)--(4.344,6.768)
+--(3.972,7.044)--(3.545,6.861)--(3.175,7.142)--(2.744,6.964)--(2.375,7.250)--(1.942,7.076)--(1.576,7.367)
+--(1.022,7.163)--(0.704,7.465)--(0.102,7.242)--(-0.220,7.568)--(-0.749,7.543)--(-0.910,6.881)--(-2.105,6.479)
+--(-2.604,8.015);\draw (4.817,7.411)--(5.236,7.595)--(5.286,8.048)--(4.920,8.318)--(4.502,8.138)--(4.138,8.411)
+--(3.717,8.234)--(3.355,8.512)--(2.931,8.339)--(2.570,8.621)--(2.144,8.451)--(1.786,8.737)--(1.358,8.572)
+--(1.002,8.862)--(0.456,8.667)--(0.148,8.967)--(-0.444,8.753)--(-0.757,9.074)--(-1.275,9.052)--(-1.436,8.405);\draw 
+(5.236,7.595)--(5.605,7.327)--(5.559,6.872)--(5.140,6.683)--(4.767,6.954);\draw (3.554,4.015)--(3.111,3.856)
+--(2.706,4.151)--(2.286,3.919)--(1.803,4.348)--(1.345,4.098)--(0.836,4.537)--(0.337,4.456)--(0.127,4.936)
+--(-0.427,5.309)--(-1.589,4.891)--(-2.105,6.479);\draw (3.554,4.015)--(3.552,4.656)--(3.331,4.817)--(2.720,4.621)
+--(2.369,4.878)--(1.849,4.688)--(1.483,5.074)--(0.946,4.902)--(0.572,5.246)--(0.127,4.936);\draw (3.554,4.015)
+--(3.907,3.760)--(3.887,3.207)--(3.578,3.058)--(3.021,3.385)--(2.737,3.240)--(2.235,3.605)--(1.749,3.363)
+--(1.292,3.700)--(0.804,3.357)--(0.170,3.757)--(-1.065,3.277)--(-1.589,4.891);\draw (3.907,3.760)--(4.484,3.990)
+--(4.536,4.628)--(4.149,4.902)--(3.552,4.656);\draw (2.999,5.744)--(2.409,5.497)--(2.164,5.683)--(1.518,5.449)
+--(1.165,5.766)--(0.697,5.632)--(0.338,5.997)--(-0.190,5.944)--(-0.427,5.309);\draw (2.999,5.744)--(3.057,6.214)
+--(2.683,6.499)--(2.246,6.320)--(1.874,6.611)--(1.323,6.383)--(0.972,6.697)--(0.455,6.502)--(0.065,6.782)
+--(-0.366,6.461)--(-0.910,6.881);\draw (2.999,5.744)--(3.380,5.461)--(3.331,4.817);\draw (3.380,5.461)--(3.814,5.651)
+--(3.865,6.118)--(3.489,6.398)--(3.057,6.214);\draw (6.348,6.797)--(5.933,6.606)--(5.559,6.872);\draw (6.348,6.797)
+--(6.390,7.250)--(6.021,7.514)--(5.605,7.327);\draw (6.348,6.797)--(6.721,6.535)--(6.683,6.080)--(6.268,5.884)
+--(5.891,6.148)--(5.472,5.954)--(5.094,6.223)--(4.671,6.032)--(4.293,6.306)--(3.865,6.118);\draw (6.390,7.250)
+--(6.802,7.439)--(6.844,7.888)--(6.478,8.150)--(6.066,7.965)--(5.700,8.230)--(5.286,8.048);\draw (8.118,3.691)
+--(7.733,3.940)--(7.322,3.731)--(6.935,3.984)--(6.519,3.775)--(6.129,4.033)--(5.708,3.825)--(5.316,4.089)
+--(4.736,3.815)--(4.484,3.990);\draw (8.118,3.691)--(8.102,3.112)--(7.685,2.920)--(7.284,3.148)--(6.882,2.977)
+--(6.496,3.185)--(6.069,2.994)--(5.661,3.231)--(5.124,2.890)--(4.713,3.127)--(4.367,2.978)--(3.887,3.207);\draw 
+(8.118,3.691)--(8.524,3.900)--(8.547,4.355)--(8.166,4.604)--(7.758,4.398)--(7.375,4.651)--(6.963,4.446)--(6.578,4.703)
+--(6.161,4.499)--(5.775,4.762)--(5.352,4.560)--(4.965,4.828)--(4.536,4.628);\draw (8.524,3.900)--(8.907,3.655)
+--(8.875,3.082)--(8.482,2.912)--(8.102,3.112);\draw (-0.104,8.026)--(-0.220,7.568);\draw (0.403,8.212)--(0.456,8.667);
+\draw (1.684,2.914)--(1.056,2.756)--(0.785,2.035)--(-0.497,1.531)--(-1.065,3.277);\draw (1.684,2.914)--(1.749,3.363);
+\draw (1.684,2.914)--(2.251,2.502)--(2.295,1.856)--(1.693,1.376)--(0.785,2.035);\draw (3.893,9.585)--(3.537,9.860)
+--(3.119,9.690)--(2.765,9.969)--(2.345,9.803)--(1.993,10.085)--(1.571,9.922)--(1.221,10.207)--(0.799,10.048)
+--(0.451,10.336)--(-0.086,10.149)--(-0.388,10.445)--(-0.971,10.238);\draw (3.893,9.585)--(3.834,9.137)--(3.415,8.964)
+--(3.057,9.242)--(2.635,9.073)--(2.278,9.355)--(1.855,9.189)--(1.501,9.474)--(1.075,9.312)--(0.724,9.601)
+--(0.189,9.393)--(-0.142,9.701)--(-0.641,9.522)--(-1.011,9.797);\draw (3.893,9.585)--(4.309,9.757)--(4.667,9.486)
+--(4.611,9.038)--(4.195,8.862)--(3.834,9.137);\draw (1.358,8.572)--(1.286,8.117);\draw (1.786,8.737)--(1.855,9.189);
+\draw (6.813,0.000)--(5.143,0.000)--(3.446,0.000)--(1.609,0.000)--(-0.217,-0.298)--(-0.497,1.531);\draw (6.813,0.000)
+--(6.825,1.261)--(6.258,1.649)--(5.712,1.656)--(5.181,1.235)--(4.655,1.646)--(4.134,1.698)--(3.520,1.323)
+--(2.944,1.802)--(2.295,1.856);\draw (6.813,0.000)--(8.428,0.000)--(8.438,1.232)--(7.881,1.608)--(7.405,1.619)
+--(6.825,1.261);\draw (7.881,1.608)--(8.046,2.106)--(7.665,2.381)--(7.266,2.130)--(6.856,2.335)--(6.430,2.158)
+--(6.043,2.442)--(5.599,2.175)--(5.141,2.403)--(4.813,2.165)--(4.370,2.415)--(4.057,2.197)--(3.482,2.545)
+--(3.119,2.372)--(2.658,2.703)--(2.251,2.502);\draw (8.046,2.106)--(8.462,2.282)--(8.482,2.912);\draw (4.057,2.197)
+--(4.134,1.698);\draw (1.609,0.000)--(1.693,1.376);\draw (-0.749,7.543)--(-0.906,7.992);\draw (7.814,5.310)
+--(7.405,5.108)--(7.025,5.364)--(6.611,5.164)--(6.230,5.425)--(5.812,5.226)--(5.430,5.492)--(5.006,5.295)
+--(4.624,5.567)--(4.196,5.373)--(3.814,5.651);\draw (7.814,5.310)--(7.846,5.763)--(7.470,6.018)--(7.059,5.821)
+--(6.683,6.080);\draw (7.814,5.310)--(8.193,5.058)--(8.166,4.604);\draw (8.193,5.058)--(8.598,5.260)--(8.627,5.710)
+--(8.252,5.961)--(7.846,5.763);\draw (1.292,3.700)--(1.345,4.098);\draw (8.438,1.232)--(9.003,1.584)--(8.864,2.084)
+--(8.462,2.282);\draw (7.284,3.148)--(7.322,3.731);\draw (7.685,2.920)--(7.665,2.381);\draw (8.598,5.260)
+--(8.975,5.011)--(8.951,4.561)--(8.547,4.355);\draw (5.661,3.231)--(5.708,3.825);\draw (5.749,8.679)--(5.387,8.946)
+--(4.973,8.767)--(4.611,9.038);\draw (5.749,8.679)--(5.700,8.230);\draw (5.749,8.679)--(6.160,8.860)--(6.523,8.597)
+--(6.478,8.150);\draw (3.119,9.690)--(3.057,9.242);\draw (0.170,3.757)--(0.337,4.456);\draw (1.849,4.688)
+--(1.803,4.348);\draw (2.369,4.878)--(2.409,5.497);\draw (9.470,1.576)--(9.003,1.584);\draw (9.470,1.576)
+--(9.630,2.066)--(9.254,2.333)--(8.864,2.084);\draw (9.470,1.576)--(10.017,1.209)--(10.009,0.000)--(8.428,0.000);
+\draw (9.630,2.066)--(10.036,2.240)--(10.054,2.859)--(9.679,3.054)--(9.271,2.862)--(8.875,3.082);\draw (4.713,3.127)
+--(4.736,3.815);\draw (1.002,8.862)--(1.075,9.312);\draw (2.635,9.073)--(2.570,8.621);\draw (1.576,7.367)
+--(1.646,7.826);\draw (4.293,6.306)--(4.344,6.768);\draw (-1.428,9.493)--(-1.275,9.052);\draw (3.489,6.398)
+--(3.545,6.861);\draw (10.017,1.209)--(10.572,1.557)--(10.433,2.047)--(10.036,2.240);\draw (2.278,9.355)
+--(2.345,9.803);\draw (2.164,5.683)--(2.246,6.320);\draw (8.907,3.655)--(9.309,3.865)--(9.330,4.316)--(8.951,4.561);
+\draw (6.578,4.703)--(6.611,5.164);\draw (3.415,8.964)--(3.355,8.512);\draw (0.572,5.246)--(0.697,5.632);\draw 
+(7.405,1.619)--(7.266,2.130);\draw (0.724,9.601)--(0.799,10.048);\draw (2.375,7.250)--(2.440,7.710);\draw 
+(2.744,6.964)--(2.683,6.499);\draw (5.712,1.656)--(5.599,2.175);\draw (6.258,1.649)--(6.430,2.158);\draw (6.021,7.514)
+--(6.066,7.965);\draw (6.230,5.425)--(6.268,5.884);\draw (1.571,9.922)--(1.501,9.474);\draw (7.733,3.940)
+--(7.758,4.398);\draw (3.972,7.044)--(4.027,7.502);\draw (4.367,2.978)--(4.370,2.415);\draw (-0.190,5.944)
+--(-0.366,6.461);\draw (-0.086,10.149)--(-0.142,9.701);\draw (4.965,4.828)--(5.006,5.295);\draw (7.470,6.018)
+--(7.505,6.470)--(7.132,6.728)--(6.721,6.535);\draw (0.804,3.357)--(1.056,2.756);\draw (6.129,4.033)--(6.161,4.499);
+\draw (2.658,2.703)--(2.737,3.240);\draw (4.624,5.567)--(4.671,6.032);\draw (9.254,2.333)--(9.271,2.862);\draw 
+(3.175,7.142)--(3.234,7.602);\draw (5.430,5.492)--(5.472,5.954);\draw (6.856,2.335)--(6.882,2.977);\draw (0.836,4.537)
+--(0.946,4.902);\draw (4.449,7.684)--(4.502,8.138);\draw (7.025,5.364)--(7.059,5.821);\draw (7.405,5.108)
+--(7.375,4.651);\draw (2.931,8.339)--(2.869,7.883);\draw (6.802,7.439)--(7.171,7.179)--(7.132,6.728);\draw 
+(5.140,6.683)--(5.094,6.223);\draw (4.920,8.318)--(4.973,8.767);\draw (1.022,7.163)--(0.972,6.697);\draw (5.141,2.403)
+--(5.124,2.890);\draw (7.171,7.179)--(7.579,7.369)--(7.948,7.113)--(7.913,6.665)--(7.505,6.470);\draw (0.189,9.393)
+--(0.148,8.967);\draw (4.813,2.165)--(4.655,1.646);\draw (1.483,5.074)--(1.518,5.449);\draw (3.446,0.000)
+--(3.520,1.323);\draw (5.143,0.000)--(5.181,1.235);\draw (2.235,3.605)--(2.286,3.919);\draw (9.309,3.865)
+--(9.690,3.623)--(9.679,3.054);\draw (3.659,7.779)--(3.717,8.234);\draw (0.338,5.997)--(0.455,6.502);\draw 
+(0.065,6.782)--(0.102,7.242);\draw (3.021,3.385)--(3.111,3.856);\draw (2.706,4.151)--(2.720,4.621);\draw (8.252,5.961)
+--(8.284,6.411)--(7.913,6.665);\draw (2.144,8.451)--(2.077,7.996);\draw (6.496,3.185)--(6.519,3.775);\draw 
+(5.933,6.606)--(5.891,6.148);\draw (6.963,4.446)--(6.935,3.984);\draw (5.352,4.560)--(5.316,4.089);\draw (5.775,4.762)
+--(5.812,5.226);\draw (4.138,8.411)--(4.195,8.862);\draw (6.043,2.442)--(6.069,2.994);\draw (-0.641,9.522)
+--(-0.757,9.074);\draw (1.165,5.766)--(1.323,6.383);\draw (4.149,4.902)--(4.196,5.373);\draw (1.874,6.611)
+--(1.942,7.076);\draw (0.743,7.900)--(0.704,7.465);\draw (-0.444,8.753)--(-0.483,8.303);\draw (3.578,3.058)
+--(3.482,2.545);\draw (2.944,1.802)--(3.119,2.372);
+\fill (-1.589,4.891) circle (1pt);\fill (-1.065,3.277) circle (1pt);\fill (-0.497,1.531) circle (1pt);
+\fill (-0.427,5.309) circle (1pt);\fill (-0.217,-0.298) circle (1pt);\fill (-0.190,5.944) circle (1pt);
+\fill (0.127,4.936) circle (1pt);\fill (0.170,3.757) circle (1pt);\fill (0.337,4.456) circle (1pt);
+\fill (0.338,5.997) circle (1pt);\fill (0.572,5.246) circle (1pt);\fill (0.697,5.632) circle (1pt);
+\fill (0.785,2.035) circle (1pt);\fill (0.804,3.357) circle (1pt);\fill (0.836,4.537) circle (1pt);
+\fill (0.946,4.902) circle (1pt);\fill (1.056,2.756) circle (1pt);\fill (1.165,5.766) circle (1pt);
+\fill (1.292,3.700) circle (1pt);\fill (1.345,4.098) circle (1pt);\fill (1.483,5.074) circle (1pt);
+\fill (1.518,5.449) circle (1pt);\fill (1.609,0.000) circle (1pt);\fill (1.684,2.914) circle (1pt);
+\fill (1.693,1.376) circle (1pt);\fill (1.749,3.363) circle (1pt);\fill (1.803,4.348) circle (1pt);
+\fill (1.849,4.688) circle (1pt);\fill (2.164,5.683) circle (1pt);\fill (2.235,3.605) circle (1pt);
+\fill (2.251,2.502) circle (1pt);\fill (2.286,3.919) circle (1pt);\fill (2.295,1.856) circle (1pt);
+\fill (2.369,4.878) circle (1pt);\fill (2.409,5.497) circle (1pt);\fill (2.658,2.703) circle (1pt);
+\fill (2.706,4.151) circle (1pt);\fill (2.720,4.621) circle (1pt);\fill (2.737,3.240) circle (1pt);
+\fill (2.944,1.802) circle (1pt);\fill (3.021,3.385) circle (1pt);\fill (3.111,3.856) circle (1pt);
+\fill (3.119,2.372) circle (1pt);\fill (3.331,4.817) circle (1pt);\fill (3.446,0.000) circle (1pt);
+\fill (3.482,2.545) circle (1pt);\fill (3.520,1.323) circle (1pt);\fill (3.552,4.656) circle (1pt);
+\fill (3.554,4.015) circle (1pt);\fill (3.578,3.058) circle (1pt);\fill (3.887,3.207) circle (1pt);
+\fill (3.907,3.760) circle (1pt);\fill (4.057,2.197) circle (1pt);\fill (4.134,1.698) circle (1pt);
+\fill (4.367,2.978) circle (1pt);\fill (4.370,2.415) circle (1pt);\fill (4.484,3.990) circle (1pt);
+\fill (4.655,1.646) circle (1pt);\fill (4.713,3.127) circle (1pt);\fill (4.736,3.815) circle (1pt);
+\fill (4.813,2.165) circle (1pt);\fill (5.124,2.890) circle (1pt);\fill (5.141,2.403) circle (1pt);
+\fill (5.143,0.000) circle (1pt);\fill (5.181,1.235) circle (1pt);\fill (5.599,2.175) circle (1pt);
+\fill (5.712,1.656) circle (1pt);
+\node at (0.675,0.929) {$\scriptscriptstyle K$};
+\node at (2.584,1.060) {$\scriptscriptstyle H_0^1$};
+\node at (4.346,0.984) {$\scriptscriptstyle H_1^1$};
+\node at (5.989,0.967) {$\scriptscriptstyle H_2^1$};
+\node at (7.632,0.953) {$\scriptscriptstyle H_3^1$};
+\node at (9.228,0.933) {$\scriptscriptstyle H_4^1$};
+\node at (0.209,2.786) {$\scriptscriptstyle H_0^2$};
+\node at (-0.408,4.438) {$\scriptscriptstyle H_1^2$};
+\node at (1.627,2.240) {$\scriptscriptstyle 3,3$};
+\node at (2.653,2.247) {$\scriptscriptstyle 4,3$};
+\node at (2.219,3.054) {$\scriptscriptstyle 4,4$};
+\node at (3.543,1.989) {$\scriptscriptstyle 5,3$};
+\node at (3.099,2.884) {$\scriptscriptstyle 5,4$};
+\node at (2.683,3.693) {$\scriptscriptstyle 5,5$};
+\node at (1.317,3.218) {$\scriptscriptstyle 3,4$};
+\node at (3.162,4.353) {$\scriptscriptstyle 6,6$};
+\node at (4.406,2.024) {$\scriptscriptstyle 6,3$};
+\end{tikzpicture}
+\caption{The $127$ near cells of the corner gadget. Dots: the $67$ tabulated vertices; grey: the $40$ cells that have one. The labels $a,b$ stand for $(a,b)$.}\label{fig:corner}
+\end{figure}
+
+\begin{lemma}[corner]\label{lem:cornergadget}
+\textup{(i)} All cells of the corner gadget are strictly convex and counterclockwise. The $127$ near cells have ratio at most $1.27273$, the far cells at most $1.28037$.
+\textup{(ii)} The cells are matched along edges. The boundary edges belong to $K$ and the $H^s_k$; they join, in this order, the feet of wall $2$ towards the corner, the corner vertex and the feet of wall $1$ away from the corner.
+\textup{(iii)} The feet of wall $1$, including the three tabulated ones, lie on the ray $\arg z=0$, in order of increasing distance from the origin; those of wall $2$ lie in the same way on the ray $\arg z=108^\circ$.
+\textup{(iv)} At the first foot of each wall the boundary of the gadget bends by $9.2823\ldots^\circ<10^\circ$, in such a way that the angle of the gadget there is greater than $180^\circ$.
+\end{lemma}
+
+\begin{proof}
+(i) For the near cells this is a finite check in exact arithmetic. The images under $z^{9/10}$ are replaced by rational approximations with error less than $10^{-9}$, which is verified by comparing the tenth power of the approximation with $z^9$, and this error is taken into account in the test for convexity and in the ratio.
+The largest value belongs to the cell $(7,4)$ and to its mirror image. For the far cells we apply Lemma~\ref{lem:dist} with $e=\frac9{10}$, $\rho\ge12$, to each of the finitely many polygons of Lemma~\ref{lem:strip} and to the regular cell. The condition of the lemma holds in each case, and the largest bound is that of the house, for which
+$\eta\le0.00752$. (ii) can be read from \eqref{eq:nbrs}. (iii) and (iv) follow from Table~\ref{tab:corner}: the tabulated feet are at $1.609423544$, $3.445516426$ and $5.142721556$, the next one is at $P(7.5)=6.812\ldots$, and the corner vertex is $-0.368951471\,e^{54^\circ i}\approx(-0.21686,-0.29849)$.
+\end{proof}
+
+We do not need to know separately that the cells of the gadget do not overlap; this will follow from (ii) in Proposition~\ref{prop:tile}. (The second program mentioned in the introduction checks it directly for the near cells: their outer boundary is a simple closed polygon with $59$ edges, and its area agrees with the sum of the areas of the cells.)
+
+\subsection{The cone point}
+Consider the cone of angle $420^\circ$ with the lattice obtained by gluing seven sectors of angle $60^\circ$ of $\Z[\omega]$ around the apex. The Voronoi cells of the lattice points are regular hexagons, except that the cell of the apex has seven
+vertices, at distance $1/\sqrt3$ from it. The map $z\mapsto z^{6/7}$ takes the cone to the plane. The cone gadget consists of the polygons obtained from the Voronoi cells by applying this map to the vertices.
+
+\begin{lemma}[cone point]\label{lem:cone}
+The cell of the apex is a regular heptagon, with ratio $1/\cos(\pi/7)<1.10992$. The seven neighbouring cells have ratio at most $1.16182$ and all other cells at most $1.25336$. All cells are strictly convex.
+\end{lemma}
+
+\begin{proof}
+The neighbours are congruent and are checked like the near cells above. The other lattice points have distance at least $\sqrt3$ from the apex, and we apply Lemma~\ref{lem:dist} with $e=\frac67$, $\rho\ge1.73$ to the regular cell.
+\end{proof}
+
+\subsection{A uniform margin}
+\begin{corollary}\label{cor:margin}
+There is a constant $\mu>0$ with the following property. Let $T$ be a cell of one of the three gadgets (or a regular cell), and let $T'$ be obtained from $T$ by moving each vertex by at most $\mu$ times the circumradius of $T$. Then $T'$ is strictly convex and counterclockwise, and $\gamma_1(T')<1.2886$.
+\end{corollary}
+
+\begin{proof}
+All cells have ratio at most $1.28037$. For finitely many cells the claim is clear by continuity; this covers the strip (up to translation), the near cells of the corner, and the heptagon with its neighbours. Up to similarity, each of the remaining cells is obtained from one of finitely many polygons $T_0$ by moving the vertices by at most $\eta$, where by the monotonicity in Lemma~\ref{lem:dist} the number $\eta$ is the value at
+$\rho=12$, respectively $\rho=1.73$. For these values $(R_{T_0}+\eta)/(r-\eta)\le1.28037$ and $\Xi>4\eta L_{T_0}+4\eta^2$. Both inequalities, the first with $1.2886$ on the right side, remain true for the finitely many $T_0$ if $\eta$ is replaced by $\eta+\mu'$ with a small $\mu'>0$. So Lemma~\ref{lem:dist} applies to $T'$.
+\end{proof}
+
+\section{Flat surfaces tiled by equilateral triangles}\label{sec:flat}
+
+Let $\H$ be the open upper half plane and $\cH=\H\cup\R\cup\{\infty\}$. Let $\zeta=e^{\pi i/3}$; then $\Z[\zeta]=\Z[\omega]$ and $1-\zeta=\zeta^{-1}$ is a unit of this ring. A \emph{flat disk} is a closed topological disk with a flat metric which is smooth except for finitely many interior
+cone points, whose boundary consists of finitely many geodesic segments (\emph{walls}). It has a natural conformal structure.
+
+\begin{proposition}\label{prop:flat}
+Let $m\ge7$, let $x_1<\dots<x_m$ be real numbers and let $a_1,\dots,a_{m-6}$ be distinct points of $\H$. For every $\kappa>0$ there are a flat disk $X'$, an integer $N\ge1$ and a homeomorphism $\psi'\colon X'\to\cH$, conformal in the interior, such that:
+\begin{enumerate}
+\item[(1)] $X'$ has $m$ walls, $m$ corners $P'_1,\dots,P'_m$ (in counterclockwise order) with interior angle $120^\circ$, and $m-6$ cone points $A'_1,\dots,A'_{m-6}$, all of angle $420^\circ$;
+\item[(2)] $X'$ is tiled, edge to edge, by equilateral triangles of side $1/N$; the corners and cone points are vertices of triangles, and each wall is a union of an \emph{odd} number of sides of triangles;
+\item[(3)] $|\psi'(P'_j)-x_j|<\kappa$ and $|\psi'(A'_k)-a_k|<\kappa$ for all $j$ and $k$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: a flat disk $X$ with the right conformal shape.} On $\cH$ consider the metric $|f(z)|\,|dz|$ with
+\[
+f(z)=\prod_{j=1}^m(z-x_j)^{-1/3}\prod_{k=1}^{m-6}\bigl((z-a_k)(z-\bar a_k)\bigr)^{1/6} .
+\]
+Its absolute value is single-valued, and the metric is flat except at the points $x_j$ and $a_k$. On an interval of $\R\setminus\{x_1,\dots,x_m\}$ the product over $k$ is positive and the argument of $f$ is constant, so the interval is a geodesic. At $x_j$ the
+interior angle is $\pi(1-\frac13)=120^\circ$, and at $a_k$ the cone angle is $2\pi(1+\frac16)=420^\circ$. As $z\to\infty$, $|f(z)|\sim|z|^{-m/3+(m-6)/3}=|z|^{-2}$, and in the coordinate $-1/z$ the density is $|g|$ with $g$ analytic and nonzero near $0$ and of constant argument on the
+real axis; so $\infty$ is an ordinary point of the wall from $x_m$ to $x_1$. Thus $\cH$ with this metric is a flat disk $X$ with corners $P_j=x_j$ and cone points $a_k$.
+
+\emph{Step 2: a geodesic triangulation.} We claim that $X$ has a finite triangulation $\mathcal T$ by flat triangles with geodesic edges in which the corners and cone points are vertices; other vertices are allowed. (Two edges of a triangle may be glued to each other.) Every point of $X$ has a neighbourhood that is a finite union of closed flat
+triangles embedded in $X$ with this point as a common vertex: take $6$ small triangles around an ordinary interior point, $7$ around a cone point, $3$ at an ordinary boundary point and $2$ at a corner. We take them so small that the neighbourhood contains no corner and no cone point, except possibly the given point itself. By compactness finitely many of these neighbourhoods, consisting of the triangles $T_1,\dots,T_K$, cover $X$. Let $G$ be the union of $\partial X$ and all sides of the $T_i$. Two geodesic
+segments meet, locally, in a point or in a segment, so $G$ is a finite graph with straight edges; all vertices of the $T_i$ are counted among its vertices. A component of $X\setminus G$ contains a point of some $T_i$ and does not meet $\partial T_i$, so it lies in $T_i$. It is therefore a plane region bounded by finitely many segments, and it can be cut into triangles by straight
+segments between vertices of $G$ on its boundary, all of these vertices being used. Each corner and each cone point lies in one of the chosen neighbourhoods, and by the choice of their size it is the common vertex of the triangles there; so it is a vertex of $G$. This gives $\mathcal T$.
+
+\emph{Step 3: developing map and parameters.} Let $M=m-6$, and let $X^\circ$ be $X$ without the cone points. Choose simple arcs $c_1,\dots,c_M$ from $P_m$ to the cone points, disjoint except at $P_m$ and inside $X$ otherwise, and number them (and the cone points) in the counterclockwise order in which they leave $P_m$,
+beginning at the wall $P_mP_1$. Let $g_k$ be the loop that runs along $c_k$ almost to its end, once counterclockwise around the cone point, and back. The fundamental group of $X^\circ$ at $P_m$ is free on $g_1,\dots,g_M$, and because of the
+numbering the boundary $\partial X$, run through counterclockwise from $P_m$, is the product $g_1g_2\cdots g_M$ (first $g_1$).
+
+Let $\widehat X$ be the universal cover of $X^\circ$, with the preimages of the cone points added, and let $\widehat P$ be a preimage of $P_m$. Let $\operatorname{dev}\colon\widehat X\to\C$ be the developing map with $\operatorname{dev}(\widehat P)=0$ for which the first wall $P_mP_1$, lifted to $\widehat P$, has direction $1$. Then
+$\operatorname{dev}\circ g=\rho(g)\circ\operatorname{dev}$, where $\rho$ is the holonomy. Let $\ell_j$ be the length of the wall from $P_{j-1}$ to $P_j$ ($P_0=P_m$). Since the direction turns by $60^\circ$ at each corner, this wall has direction $\zeta^{j-1}$. Let $A_k=\operatorname{dev}(\widehat c_k)\in\C$ be the developed
+end point of the lift of $c_k$ to $\widehat P$; the letter $A_k$ stands for this complex number and $a_k$ for the point of $\H$. The loop $g_k$ goes around an angle of $420^\circ\equiv60^\circ$, so
+\[
+\rho(g_k)(z)=A_k+\zeta(z-A_k)=(1-\zeta)A_k+\zeta z .
+\]
+The lift of $\partial X$ from $\widehat P$ ends at $g_1\cdots g_M\widehat P$. Developing it along the walls and by the holonomy we get
+\begin{equation}\label{eq:closure}
+\sum_{j=1}^m\ell_j\zeta^{j-1}=\rho(g_1)\rho(g_2)\cdots\rho(g_M)(0)=(1-\zeta)\sum_{k=1}^M\zeta^{k-1}A_k .
+\end{equation}
+(For example, let $X$ consist of seven equilateral triangles of side $1$ around one point. Then $m=7$, $\ell_j=1$, $A_1=\zeta$, and both sides are $1$.)
+
+Conversely, suppose we are given real numbers $\ell_j'$, complex numbers $A_k'$ satisfying \eqref{eq:closure}, a complex number for a chosen lift of each vertex of $\mathcal T$ that is an ordinary interior point, and for each vertex that is an ordinary point of a wall its distance from the beginning of the wall, all close to the values for $X$. Let
+$\rho'(g_k)(z)=A_k'+\zeta(z-A_k')$. There is a unique map $\operatorname{dev}'$ from the preimages of the vertices of $\mathcal T$ to $\C$ with $\operatorname{dev}'\circ g=\rho'(g)\circ\operatorname{dev}'$ that takes the given values: at the end of $\widehat c_k$, whose stabilizer is generated by $g_k$, the value $A'_k$ is fixed by $\rho'(g_k)$;
+along the boundary the values are found from $\widehat P$ by adding up $\ell_j'\zeta^{j-1}$, and \eqref{eq:closure} says that they are consistent with $\rho'$. For each triangle of $\mathcal T$ choose a lift. Its three vertices have positions $\operatorname{dev}'$ close to $\operatorname{dev}$, so they span a counterclockwise triangle. Triangles that share an edge in $X$ have, by equivariance,
+congruent new edges. Gluing the new triangles in the pattern of $\mathcal T$ we get a flat disk $X'$. The angles at its vertices are close to those of $X$ and are determined modulo $360^\circ$ by $\rho'$ and by the directions $\zeta^{j-1}$ of the walls, so they are the same as in $X$: $120^\circ$ at the corners, $420^\circ$ at the cone points, and
+$180^\circ$ or $360^\circ$ at the other vertices. So $X'$ satisfies (1), with walls of lengths $\ell'_j$.
+
+\emph{Step 4: rounding.} Let $N$ be large. Choose $\ell_j'\in\frac1N(2\Z+1)$ closest to $\ell_j$, choose $A_k'\in\frac1N\Z[\zeta]$ closest to $A_k$ for $k\ge2$, and define $A_1'$ by \eqref{eq:closure}, that is,
+\[
+A_1'=\zeta\sum_{j=1}^m\ell_j'\zeta^{j-1}-\sum_{k=2}^M\zeta^{k-1}A_k' .
+\]
+Since $1-\zeta=\zeta^{-1}$ is a unit, $A_1'\in\frac1N\Z[\zeta]$, and $A'_1$ is close to $A_1$. Choose the remaining parameters in $\frac1N\Z[\zeta]$ and $\frac1N\Z$, close to the given ones. The maps $\rho'(g)$ preserve $\frac1N\Z[\zeta]$, so all values of $\operatorname{dev}'$ lie in this lattice. The tiling of $\C$ by equilateral triangles with vertex set $\frac1N\Z[\zeta]$ is
+invariant under the maps $\rho'(g)$, so the pull-backs of its lines to the triangles of $X'$ fit together. The corners and cone points of $X'$ correspond to lattice points, and the walls lie on lines of the tiling, since they contain lattice points and have directions $\zeta^{j-1}$.
+
+The pulled-back lines cut $X'$ into whole triangles. To see this, extend $\operatorname{dev}'$ affinely to the triangles of $\mathcal T$, so that it is the developing map of $X'$, and let $U$ be a component of the complement of the pulled-back lines in $X'$. It contains no corner, no cone point and no point of a wall. Let $\widehat U$ be a component of the
+preimage of $U$ in the universal cover. Then $\operatorname{dev}'$ maps $\widehat U$ by a local isometry into an open triangle $\Delta$ of the tiling. Every segment in $\Delta$ that starts at the image of a point of $\widehat U$ can be lifted to $\widehat U$ from this point, because the lift stays away from the pulled-back lines. So $\widehat U\to\Delta$ is a
+covering, hence an isometry. A deck transformation that maps $\widehat U$ to itself acts on it as an isometry of the triangle $\Delta$ that preserves orientation, so it has a fixed point in $\widehat U$ and is the identity. Hence $U$ is isometric to $\Delta$. This proves (2).
+
+\emph{Step 5: the conformal shape.} Let $X'_N$ be the surface of Step 4, and let $\Theta_N\colon X\to X_N'$ be the homeomorphism which is affine on each triangle of $\mathcal T$. The finitely many affine maps tend to isometries as $N\to\infty$, so $\Theta_N$ is $K_N$-quasiconformal with
+$K_N\to1$ (the edges of the triangulation are removable). By the Riemann mapping theorem there is a homeomorphism $\psi'_N\colon X_N'\to\cH$, conformal in the interior, with $\psi_N'(P_j')=x_j$ for $j=1,2,3$. Then $\Psi_N=\psi'_N\circ\Theta_N\colon\cH\to\cH$ is $K_N$-quasiconformal and fixes $x_1,x_2,x_3$. Extend it to the Riemann sphere
+by reflection in the real axis, and conjugate it by the real M\"obius transformation that takes $x_1,x_2,x_3$ to $0,1,\infty$. The result $f_N$ is a $K_N$-quasiconformal map of the plane that fixes $0$ and $1$. By \cite[Lemma~6.4]{Bishop}, $f_N\to\mathrm{id}$ uniformly on bounded sets. The points $x_j$, $j\ne3$, and $a_k$ correspond to finite points here. Hence $\Psi_N(x_j)\to x_j$ and
+$\Psi_N(a_k)\to a_k$, that is, $\psi_N'(P'_j)\to x_j$ and $\psi'_N(A_k')\to a_k$. For large $N$ this is (3).
+\end{proof}
+
+\section{Proof of the upper bound}\label{sec:assembly}
+
+Let $Q$ be the domain of Section~\ref{sec:chain} and $\mu$ the constant of Corollary~\ref{cor:margin}.
+
+\subsection*{The map $\Phi$}
+Let $g\colon\cH\to\overline Q$ be a homeomorphism that is conformal in $\H$, with $g(\infty)$ not a valley point. Number the valley points $p_1,\dots,p_m$ (from now on this is a cyclic numbering of all $m$ of them) in counterclockwise order along $\partial Q$ so that $x_j=g^{-1}(p_j)$ satisfies $x_1<\dots<x_m$. Choose smooth functions
+$\chi_1,\dots,\chi_m\colon\C\to[0,1]$ with disjoint compact supports such that $\chi_j=1$ on a disk of radius $\varrho>0$ about $x_j$, and then choose distinct points $a_1,\dots,a_{m-6}\in\H$ outside these supports. The positions of the $a_k$ are otherwise arbitrary.
+
+For a small $\kappa>0$ take $X'$ and $\psi'$ from Proposition~\ref{prop:flat}, let $x_j'=\psi'(P_j')$, and define
+\[
+\Phi=g\circ \iota\circ\psi'\colon X'\to\overline Q,\qquad \iota(z)=z+\sum_{j=1}^m(x_j-x'_j)\chi_j(z),\quad \iota(\infty)=\infty .
+\]
+Since $x_j-x_j'$ is real, $\iota$ preserves imaginary parts, and it maps $\R$ to $\R$. For small $\kappa$ it is a diffeomorphism of $\cH$ with
+\begin{equation}\label{eq:Dh}
+\|D\iota-I\|\le C\kappa ,
+\end{equation}
+it is the translation by $x_j-x_j'$ near $x_j'$, and it is the identity near the points $\psi'(A'_k)$ and near $\infty$. Here and below $C$ denotes constants that depend only on $\mu$, the gadgets, $g$ and the $\chi_j$, but not on $\kappa$. So $\Phi$ is a homeomorphism that takes the corner $P'_j$ to $p_j$ and the walls to the heads. We use locally isometric coordinates $z$ on $X'$. It has the following properties.
+
+\smallskip
+(a) \emph{Away from the corners and cone points, $\Phi$ is $C^1$ up to the boundary, and} $D\Phi=\Lambda\,(I+E)$ \emph{with a nonzero complex number $\Lambda$, depending continuously on the point, and $\|E\|\le C\kappa$.} In the interior this is \eqref{eq:Dh} and the chain rule. Near a wall $\psi'$ extends analytically by reflection, with nonzero derivative. Away from the valley points $\partial Q$ is
+$C^{1,1}$, hence $C^{1,\alpha}$ for every $\alpha<1$, and then $g$ is $C^{1,\alpha}$ up to the boundary with $g'\ne0$. This is the local form of the theorem of Kellogg and Warschawski; it is contained in \cite[Theorem~7.2(ii)]{SS} (take $q=0$ there, and compose with a M\"obius transformation from the disk to $\H$). One point of $X'$ is mapped to $\infty$ by $\psi'$. Near it $\iota$ is the identity, and the same argument applies with the
+coordinate $-1/z$ on $\cH$: then $\psi'$ extends analytically and $g$ is $C^{1,\alpha}$ in this coordinate.
+
+(b) \emph{Near a corner.} Let $z$ be the coordinate with $P_j'=0$ in which $X'$ is the wedge $0\le\arg z\le120^\circ$. Then
+\[
+\Phi(z)=p_j+\Lambda_j\,z^{9/10}\bigl(1+E_j(z^{3/2})\bigr),\qquad \Lambda_j\ne0,
+\]
+where $E_j$ is analytic near $0$, real on the real axis, $E_j(0)=0$, and $\arg\Lambda_j$ is the direction in which $\partial Q$ leaves $p_j$ counterclockwise. Indeed $\psi'$ is a function of $z^{3/2}$ that is real on the real axis, so by reflection $\psi'(z)=x_j'+z^{3/2}e_1(z^{3/2})$ with $e_1$ real analytic, $e_1(0)>0$. The map $\iota$ is a translation near $x_j'$. Since $\partial Q$ consists of two segments near $p_j$, with angle
+$108^\circ=\frac35\cdot180^\circ$, reflection applied to $(g-p_j)^{5/3}$ gives $g(x)=p_j+\Lambda(x-x_j)^{3/5}e_2(x-x_j)$ with $e_2$ real analytic, $e_2(0)>0$. And $\frac32\cdot\frac35=\frac9{10}$.
+
+(c) \emph{Near a cone point.} In a coordinate $z$ on the cone, with $A'_k=0$, the function $z^{6/7}$ is a conformal coordinate, and $\iota$ is the identity. So $\Phi(z)=\Phi(0)+\Lambda_k'z^{6/7}(1+E_k'(z^{6/7}))$, with $\Lambda'_k\neq0$, $E_k'$ analytic near $0$ and $E'_k(0)=0$.
+
+\subsection*{The mesh}
+Let $q$ be an odd positive integer and $\delta=1/(Nq)$. Subdividing the triangles of $X'$ we get a tiling by triangles of side $\delta$. The corners and cone points are among its vertices, and the length of each wall is $\delta$ times an odd integer, since both $q$ and the numbers in Proposition~\ref{prop:flat}(2) are odd. Let $\mathcal M_q$ be the following arrangement. Its cells are the Voronoi cells of the
+vertices of the tiling (hexagons, and heptagons at the cone points), except that along each wall they are replaced by the strip gadget, scaled by $\delta$, and at each corner by the corner gadget in its flat position, scaled by $\delta$. This is consistent for large $q$. The feet of the corner gadget have distances $\delta(\frac32+2k)$, $k\ge0$, from the corner. For a wall of length $\delta\ell$ the feet counted from the
+other end are at $\delta(\ell-\frac32-2k)$, and these are the same points because $\ell$ is odd; and by the reflection symmetry in Lemma~\ref{lem:strip} the strips defined from the two ends agree. The strips have width less than $6\delta$, so for large $q$ those of different walls interfere only near common corners, where the
+arrangement is described by \eqref{eq:nbrs}. Away from the corners, $\mathcal M_q$ is an actual tiling of $X'$. The vertices that are tabulated in the corner gadget have no position in $X'$; they are only names.
+
+So $\mathcal M_q$ is a finite set of cells with ordered lists of vertices. By Lemmas~\ref{lem:strip} and~\ref{lem:cornergadget}(ii) its cells are matched along edges, and its boundary edges, with their orientation, form one closed cycle, which visits the $m$ corner vertices in counterclockwise order and between two of them the feet of the wall.
+
+Define a point $V(v)\in\C$ for each vertex $v$ of $\mathcal M_q$. If $v$ is not tabulated, it is a point of $X'$, and $V(v)=\Phi(v)$. If $v$ is a tabulated vertex near the corner $P'_j$, with position $y_v$ in the corner gadget,
+\[
+V(v)=p_j+\Lambda_j\,\tfrac9{10}\,\delta^{9/10}\,y_v .
+\]
+For a cell $T$ let $V(T)$ be the polygon formed by the images of its vertices.
+
+\begin{proposition}\label{prop:cells}
+If $\kappa$ is small and $q$ is large (depending on $\kappa$ and $X'$), then every polygon $V(T)$, $T$ a cell of $\mathcal M_q$, is strictly convex and counterclockwise, and has ratio less than $1.2886$.
+\end{proposition}
+
+\begin{proof}
+By Corollary~\ref{cor:margin} it is enough to show that $V(T)$ is similar to a polygon obtained from a cell of a gadget, or a mirror image of one, by moving the vertices by at most $\mu$ times its circumradius. We say that the \emph{relative error} of $V(T)$ is at most $\mu$. First $\kappa$ is chosen, depending on $\mu$ and the constant in (a); then
+$X'$ and $\iota$ are fixed; then a radius $\tau>0$, depending on $X'$ and $\iota$; then $q$. Constants $C'$ may depend on $X'$ and $\iota$ but not on $\tau$ and $q$. The cells of $\mathcal M_q$ have diameter at most $C\delta$.
+
+\emph{Cells within distance $\tau$ of a corner.} Write $z=\delta y$, so $y$ is the flat position in the corner gadget. Then $z^{9/10}=\frac9{10}\delta^{9/10}P(y)$, and by (b), for vertices that are not tabulated,
+\[
+V(v)-p_j=\Lambda_j\tfrac9{10}\delta^{9/10}P(y)\bigl(1+E_j(z^{3/2})\bigr).
+\]
+Suppose first that $T$ has no tabulated vertex, and let $z_0$ be one of its vertices. Then $|z_0|\ge\delta$, and all vertices $z$ satisfy $|z|\le C|z_0|$. Up to the common factor $1+E_j(z_0^{3/2})$, which is close to $1$, the polygon $V(T)-p_j$ is a multiple of the cell of the corner gadget, with an error of at most
+\[
+C'|z|^{9/10}\bigl|E_j(z^{3/2})-E_j(z_0^{3/2})\bigr|\le C'|z_0|^{9/10}|z_0|^{1/2}\delta
+\]
+at each vertex. The circumradius of $V(T)$ is at least $|z_0|^{-1/10}\delta/C'$. So the relative error is at most $C'|z_0|^{3/2}\le C'\tau^{3/2}$. If $T$ has a tabulated vertex, then $|z|\le C\delta$ for all its vertices with a flat position, the factors $1+E_j(z^{3/2})$ are $1+O(\delta^{3/2})$, and the tabulated vertices are placed exactly as in the gadget. The relative error is $O(\delta^{3/2})$. Here we choose $\tau$, and then $q$ large, such that these errors are
+at most $\mu$.
+
+\emph{Cells within distance $\tau$ of a cone point.} The same argument, with (c) and the cone gadget, gives for the cells other than that of the cone point itself an error of at most $C'|z_0|^{6/7}\cdot|z_0|^{-1/7}\delta$ against a circumradius of at least $|z_0|^{-1/7}\delta/C'$, hence a relative error of at most $C'\tau^{6/7}$; and for the heptagon it is $O(\delta^{6/7})$.
+
+\emph{All other cells.} Their vertices lie in the compact set $X'_\tau$ of points at distance at least $\tau/2$ from the corners and cone points. On $X'_\tau$ the derivative $D\Phi$ is uniformly continuous and $|\Lambda|$ is bounded below. A cell $T$ is, up to the factor $\delta$, a cell of the strip gadget or a regular cell, and it is contained in a convex flat region (a disk or half disk) of
+$X'$. With a vertex $z_0$ of $T$ we get
+\[
+\Phi(z)-\Phi(z_0)=\Lambda(z_0)(I+E)(z-z_0)+o(\delta)
+\]
+uniformly as $q\to\infty$. So $V(T)$ has relative error at most $C\kappa+o(1)$. We choose $\kappa$ at the beginning so that $C\kappa<\mu/2$.
+\end{proof}
+
+\subsection*{The new heads}
+The boundary cycle of $\mathcal M_q$ is mapped by $V$ to a closed polygon. Let $\tp_j$ be the image of the corner vertex at $P'_j$. It has distance $O(\delta^{9/10})$ from $p_j$. By Lemma~\ref{lem:cornergadget}(iii) and since $\partial Q$ consists of two segments near $p_j$, the images of the tabulated feet lie on these segments, if $q$ is large; and the
+images of all other feet lie on the heads because $\Phi$ maps walls to heads. On each head they are in the right order: $\Phi$ is a homeomorphism, and the first foot that is not tabulated comes after the tabulated ones by Lemma~\ref{lem:cornergadget}(iii) and (b). So the image of the boundary cycle consists of new heads as in Lemma~\ref{lem:poly}, with $\nu\to0$ as $q\to\infty$. Let $\tB$ be the corresponding polygons.
+
+\begin{lemma}\label{lem:convexB}
+For large $q$ the polygons $\tB$ are convex, with angles less than $180^\circ$ at the points $b$ and $\tp$.
+\end{lemma}
+
+\begin{proof}
+Go around $\tB$. At the points $b$ the angles differ by $o(1)$ from those of $\hB$. At the vertices on the head other than the first and the last one the polygon $\tB$ has angle at most $180^\circ$, because three consecutive vertices lie on the convex curve $h_i$. At the first and the last of them, which are images of first feet, Lemma~\ref{lem:cornergadget}(iv) says that $\partial\tQ$ bends towards $\tB$ by
+$9.28\ldots^\circ$: the angle on the side of $Q$ is greater than $180^\circ$, so that of $\tB$ is less than $180^\circ$. Finally, at $\tp$ the edge $[b,\tp]$ has changed its direction by $o(1)$, and the next edge has turned by $9.28\ldots^\circ$; so by Lemma~\ref{lem:piece}(iii) and \eqref{eq:ab} the angle of $\tB$ is at most
+\[
+180^\circ-2\cdot14^\circ+10^\circ+o(1)<180^\circ .
+\]
+So the closed polygon $\partial\tB$ turns to the left, or not at all, at each vertex. Its total turning is a multiple of $360^\circ$ and close to that of $\partial\hB$, hence $360^\circ$, and $\tB$ is convex.
+\end{proof}
+
+\begin{proposition}\label{prop:tile}
+For large $q$ the polygons $V(T)$, $T$ a cell of $\mathcal M_q$, tile the closed interior of the polygon $\tJ$ formed by the new heads.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:cells} each $V(T)$ is a convex polygon with counterclockwise boundary, so its winding number function is $1_{V(T)}$ off the boundary. In the sum of all boundary cycles $\partial V(T)$ the interior edges cancel in pairs, because the cells are matched along edges with opposite orientations. What remains is the image of the boundary cycle of $\mathcal M_q$, that is, $\tJ$, which is a simple closed polygon by
+Lemma~\ref{lem:poly}, run through once counterclockwise. Hence
+\[
+\sum_T1_{V(T)}=1_{\operatorname{int}\tJ}
+\]
+off the edges. So the interiors of the $V(T)$ are disjoint, and their union is the closed interior of $\tJ$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(ii)}]
+Take $q$ large. By Lemmas~\ref{lem:convexB} and~\ref{lem:poly} and Proposition~\ref{prop:tile} the $m$ polygons $\tB$ and the finitely many polygons $V(T)$ form a convex partition of the square $S$. The $V(T)$ have ratio less than $1.2886<\gs$. By Lemma~\ref{lem:poly} the $\tB$ have ratio less than $R+\eps/2=\gs+\eps$ if $q$ is large enough.
+\end{proof}
+
+\section{Explicit partitions}\label{sec:explicit}
+
+\begin{proof}[Proof of Theorem~\ref{thm:explicit}]
+Each partition is given by a certificate: a list of vertices with rational coordinates in $[0,1]^2$, a list of pieces, each a counterclockwise list of vertices, for each piece a circle inside it and a circle around it with rational centres and radii, and the claimed bound $\gamma$. Two programs check it, one in Python with exact fractions and one in JavaScript with
+exact integers. They work in different ways.
+\begin{itemize}
+\item The first checks that each piece is strictly convex; that every oriented edge occurs once and is either matched by its reverse in another piece or lies on the boundary of the square, the latter covering the boundary exactly once (by winding numbers this implies that the pieces tile the square); that the areas add up to $1$; and that the two given circles of each piece are valid and have radii with $R\le\gamma r$.
+\item The second checks strict convexity, that any two pieces are separated by a line through an edge of one of them, and that the areas add up to $1$. It does not use the given radii: it computes the smallest enclosing circle of each piece exactly, uses only the given centre of the inscribed circle, and compares squares.
+\end{itemize}
+Both accept the three certificates, which have $2324$, $185$ and $137$ vertices.
+\end{proof}
+
+The partitions were found by a numerical search: simulated annealing over the combinatorial type of a partition with the symmetry of the square (for the $68$ pieces only the four rotations), combined with a local nonlinear least-squares solver for the coordinates. For the $1169$ pieces the search started from an optimized chain of boundary pieces, whose inside was filled by the cells of a weighted Voronoi diagram. The search plays no role in the proof. Only $32$ of the $1169$
+pieces touch the boundary of the square.
+
+\begin{remark}
+The construction in Section~\ref{sec:chain} is far from economical. In a numerical test with a step $\eta$ that is small enough for Lemma~\ref{lem:piece}, there are $n=96$, $970$ and $9709$ side pieces on each half side for $\eps=10^{-2},10^{-3},10^{-4}$, and the smallest one has inradius about $10^{-10.4}$, $10^{-106.3}$ and $10^{-1064.7}$ times that of the corner piece. The angles $\theta_i$ do not have to be equally spaced, and the explicit partitions use far fewer pieces. We have not tried
+to find the order of magnitude of the smallest number of pieces with ratio less than $\gs+\eps$; the quantitative statement of \cite{Kr} quoted in the introduction would give a lower bound of the form $c\log(1/\eps)$.
+\end{remark}
+
+\subsection*{Acknowledgments}
+This work was carried out with the AI system Claude (Anthropic), which produced the construction, the proofs, the
+computations and most of the text. The author takes full responsibility for the content.
+
+\subsection*{Software Declaration}
+The computations on which the theorems rest use only programs written for this work: in Python~3 with its standard library (exact rational arithmetic by the module \texttt{fractions}), the checker of the gadgets, a test that this checker rejects damaged certificates, the second checker of the gadgets, the program for the inequalities of Sections~\ref{sec:lower} and~\ref{sec:chain}, and the first checker of the
+partitions; and in JavaScript (Node.js, integers of the built-in type \texttt{BigInt}), the second checker of the partitions. All of them were written by the AI system named above. No computer algebra system was used. The coordinates in Tables~\ref{tab:strip} and~\ref{tab:corner} and the explicit partitions were found by numerical programs in Python with NumPy and SciPy (including its linear-programming solver) and in C++; their output is used only through the certificates, and nothing depends on their correctness. The
+checking programs, the certificates, their outputs and the commands that produce them are in \codeurl.
+
+\appendix
+\section{The corner gadget and the largest partition}\label{app:table}
+
+\begin{table}[!ht]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Positions of the tabulated vertices of the corner gadget. A vertex is named by the cells and walls that meet there. The positions of the mirror images are obtained by $z\mapsto e^{108^\circ i}\bar z$.}\label{tab:corner}
+\begin{tabular}{lll@{\qquad}lll}
+\toprule
+vertex & $x$ & $y$ & vertex & $x$ & $y$\\
+\midrule
+$W_1, W_2, K$ & \multicolumn{2}{c}{$-0.368951471\,e^{54^\circ i}$} & $(5,3), (6,3), (6,4)$ & $4.056853656$ & $2.197388719$\\
+$W_1, K, H^{1}_{0}$ & $1.609423544$ & $0.000000000$ & $(5,4), (5,5), (6,5)$ & $3.021025141$ & $3.385183447$\\
+$W_1, H^{1}_{0}, H^{1}_{1}$ & $3.445516426$ & $0.000000000$ & $(5,4), (6,4), (6,5)$ & $3.578242214$ & $3.058440501$\\
+$W_1, H^{1}_{1}, H^{1}_{2}$ & $5.142721556$ & $0.000000000$ & $(5,5), (6,5), (6,6)$ & $3.111065367$ & $3.856471962$\\
+$K, H^{1}_{0}, (3,3)$ & $1.693070213$ & $1.375797921$ & $(6,3), (6,4), (7,4)$ & $4.370014540$ & $2.414831434$\\
+$H^{1}_{0}, H^{1}_{1}, (5,3)$ & $3.520016974$ & $1.322988855$ & $(6,3), (7,3), (7,4)$ & $4.812587015$ & $2.164804301$\\
+$H^{1}_{0}, (3,3), (4,3)$ & $2.294647216$ & $1.855570812$ & $(6,4), (6,5), (7,5)$ & $3.887051425$ & $3.206845533$\\
+$H^{1}_{0}, (4,3), (5,3)$ & $2.943874731$ & $1.802053048$ & $(6,4), (7,4), (7,5)$ & $4.367007080$ & $2.978329357$\\
+$H^{1}_{1}, H^{1}_{2}, (7,3)$ & $5.180929878$ & $1.234696583$ & $(6,5), (6,6), (7,6)$ & $3.554050235$ & $4.015227517$\\
+$H^{1}_{1}, (5,3), (6,3)$ & $4.134196063$ & $1.697549120$ & $(6,5), (7,5), (7,6)$ & $3.907348107$ & $3.760442856$\\
+$H^{1}_{1}, (6,3), (7,3)$ & $4.655482977$ & $1.646465319$ & $(6,6), (7,6), (7,7)$ & $3.552236750$ & $4.656484071$\\
+$H^{1}_{2}, (7,3), (8,3)$ & $5.711762644$ & $1.656391814$ & $(7,3), (7,4), (8,4)$ & $5.140691751$ & $2.403162731$\\
+$(3,3), (4,3), (4,4)$ & $2.250640260$ & $2.502144945$ & $(7,3), (8,3), (8,4)$ & $5.598829516$ & $2.174534003$\\
+$(4,3), (4,4), (5,4)$ & $2.657974688$ & $2.702728281$ & $(7,4), (7,5), (8,5)$ & $4.713268717$ & $3.127215974$\\
+$(4,3), (5,3), (5,4)$ & $3.119414022$ & $2.372203028$ & $(7,4), (8,4), (8,5)$ & $5.124142868$ & $2.889704842$\\
+$(4,4), (5,4), (5,5)$ & $2.737466654$ & $3.239824334$ & $(7,5), (7,6), (8,6)$ & $4.483714768$ & $3.989688748$\\
+$(5,3), (5,4), (6,4)$ & $3.481679022$ & $2.544996444$ & $(7,5), (8,5), (8,6)$ & $4.736164739$ & $3.814556852$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=0.001520cm,y=0.001520cm,line width=0.2pt,line join=round,line cap=round]
+\draw (8873,6055)--(8927,6066)--(8984,6033)--(8998,5974)--(9091,5950)--(9127,5856)--(9276,5802)--(9414,5993)
+--(9999,6082)--(9999,7086)--(9999,8589)--(9999,9999)--(8589,9999)--(8375,8908)--(8908,8375)--(9999,8589);\draw 
+(8873,6055)--(8842,5998)--(8777,6013)--(8711,5995)--(8667,5914)--(8586,5936)--(8577,6018)--(8496,6056)--(8414,5983)
+--(8481,5879)--(8586,5936);\draw (8873,6055)--(8842,6098)--(8847,6153)--(8804,6178)--(8783,6228)--(8846,6282)
+--(8905,6248)--(8988,6248)--(9075,6278)--(9009,6459)--(9046,6672)--(9174,6932)--(9999,7086);\draw (8842,5998)
+--(8910,5916)--(8998,5974);\draw (8405,7190)--(8329,7172)--(8291,7216)--(8176,7159)--(8218,7067)--(8284,7065)
+--(8328,7099)--(8360,7078)--(8414,7099)--(8437,7140)--(8405,7190)--(8415,7216)--(8387,7270)--(8330,7283)--(8326,7364)
+--(8224,7479)--(8274,7636)--(8108,7767)--(8173,8036)--(8510,7987)--(8908,8375);\draw (8437,7140)--(8486,7129)
+--(8519,7145)--(8535,7183)--(8573,7187)--(8590,7170)--(8613,7181)--(8633,7170)--(8654,7184)--(8684,7170)--(8689,7135)
+--(8724,7117)--(8695,7056)--(8720,6995)--(8801,6974)--(8781,6870)--(8694,6886)--(8679,6947)--(8720,6995);\draw 
+(2788,1417)--(2758,1441)--(2711,1441)--(2669,1376)--(2573,1421)--(2620,1508)--(2686,1495)--(2711,1441);\draw 
+(2788,1417)--(2812,1426)--(2816,1464)--(2779,1477)--(2758,1441);\draw (2788,1417)--(2791,1386)--(2783,1352)
+--(2755,1316)--(2798,1278)--(2829,1315)--(2864,1310)--(2872,1350)--(2855,1368)--(2829,1366)--(2815,1345)--(2829,1315);
+\draw (2791,1386)--(2818,1386)--(2829,1366);\draw (928,6086)--(868,6052)--(794,6117)--(585,5993)--(0,6082)--(0,7086)
+--(0,8589)--(0,9999)--(1410,9999)--(1624,8908)--(1091,8375)--(0,8589);\draw (928,6086)--(935,6144)--(869,6197)
+--(794,6117);\draw (928,6086)--(983,6076)--(1015,6033)--(1072,6066)--(1042,6119)--(1051,6159)--(1010,6181)
+--(1011,6248)--(924,6278)--(990,6459)--(953,6672)--(825,6932)--(0,7086);\draw (935,6144)--(981,6151)--(1010,6181);
+\draw (1579,2993)--(1549,3034)--(1460,3018)--(1431,3062)--(1376,3037)--(1320,3052)--(1279,3004)--(1304,2943)
+--(1349,2929)--(1360,2898)--(1350,2872)--(1310,2864)--(1315,2829)--(1278,2798)--(1316,2755)--(1376,2669)--(1421,2573)
+--(1508,2620)--(1495,2686)--(1441,2711)--(1376,2669);\draw (1579,2993)--(1550,2937)--(1504,2905)--(1513,2870)
+--(1480,2854)--(1464,2816)--(1426,2812)--(1409,2829)--(1386,2818)--(1366,2829)--(1345,2815)--(1315,2829);\draw 
+(1579,2993)--(1641,2970)--(1639,2921)--(1671,2900)--(1715,2934)--(1781,2932)--(1823,2840)--(1708,2783)--(1670,2827)
+--(1594,2809)--(1584,2783)--(1612,2729)--(1669,2716)--(1673,2635)--(1775,2520)--(1725,2363)--(1891,2232)--(1826,1963)
+--(1489,2012)--(1091,1624)--(1624,1091)--(1410,0)--(0,0)--(0,1410)--(1091,1624);\draw (1641,2970)--(1690,2981)
+--(1715,2934);\draw (2200,7592)--(2407,7799)--(2405,7958)--(2232,8108)--(1963,8173)--(2012,8510)--(1624,8908);\draw 
+(2200,7592)--(2041,7594)--(1932,7452)--(1775,7479)--(1673,7364)--(1669,7283)--(1612,7270)--(1584,7216)--(1528,7238)
+--(1532,7286)--(1495,7313)--(1508,7379)--(1421,7426)--(1376,7330)--(1316,7244)--(1278,7201)--(1315,7170)--(1310,7135)
+--(1350,7127)--(1368,7144)--(1366,7170)--(1345,7184)--(1315,7170);\draw (2200,7592)--(2295,7359)--(2618,7381)
+--(2640,7704)--(2407,7799);\draw (2295,7359)--(2038,7253)--(1932,7452);\draw (8908,1624)--(9999,1410)--(9999,0)
+--(8589,0)--(8375,1091)--(8908,1624)--(8510,2012)--(8489,2301)--(8578,2573)--(8491,2620)--(8504,2686)--(8558,2711)
+--(8623,2669)--(8578,2573);\draw (8375,1091)--(7987,1489)--(8036,1826)--(8173,1963)--(8510,2012);\draw (3115,1452)
+--(3062,1431)--(3037,1376)--(2983,1395)--(2949,1383)--(2929,1349)--(2943,1304)--(3004,1279)--(3025,1198)--(2933,1126)
+--(3067,825)--(2913,0)--(1410,0);\draw (3115,1452)--(3197,1375)--(3190,1341)--(3246,1280)--(3224,1220)--(3308,1145)
+--(3327,953)--(3540,990)--(3721,924)--(3802,869)--(3882,794)--(4006,585)--(3917,0)--(2913,0);\draw (3115,1452)
+--(3131,1510)--(3182,1552)--(3168,1614)--(3112,1632)--(3096,1702)--(3165,1772)--(3087,1859)--(3010,1796)--(2932,1781)
+--(2840,1823)--(2783,1708)--(2716,1669)--(2635,1673)--(2520,1775)--(2547,1932)--(2405,2041)--(2232,1891)--(1963,1826)
+--(1826,1963);\draw (3197,1375)--(3277,1413)--(3287,1480)--(3377,1529)--(3341,1607)--(3403,1711)--(3340,1798)
+--(3402,1888)--(3518,1850)--(3496,1730)--(3620,1649)--(3625,1567)--(3719,1449)--(3689,1317)--(3777,1267)--(3830,1277)
+--(3846,1234)--(3821,1195)--(3846,1152)--(3820,1095)--(3840,1051)--(3818,1010)--(3751,1011)--(3721,924);\draw 
+(6753,8719)--(6775,8779)--(6691,8854)--(6672,9046)--(6459,9009)--(6278,9075)--(6197,9130)--(6117,9205)--(5993,9414)
+--(6082,9999)--(7086,9999)--(8589,9999);\draw (6753,8719)--(6809,8658)--(6886,8694)--(6870,8781)--(6974,8801)
+--(7066,8873)--(6932,9174)--(7086,9999);\draw (6753,8719)--(6677,8691)--(6608,8732)--(6550,8683)--(6472,8730)
+--(6514,8816)--(6448,8879)--(6459,9009);\draw (6677,8691)--(6672,8630)--(6583,8606)--(6550,8683);\draw (8650,2929)
+--(8695,2943)--(8720,3004)--(8801,3025)--(8873,2933)--(9174,3067)--(9999,2913)--(9999,1410);\draw (8650,2929)
+--(8639,2898)--(8649,2872)--(8689,2864)--(8684,2829)--(8721,2798)--(8683,2755)--(8623,2669);\draw (8650,2929)
+--(8616,2949)--(8604,2983)--(8623,3037)--(8679,3052)--(8720,3004);\draw (8639,2898)--(8613,2897)--(8597,2871)
+--(8568,2886)--(8578,2914)--(8596,2916)--(8616,2949);\draw (1268,5000)--(1088,5000)--(834,5000)--(743,4867)
+--(599,4918)--(599,5081)--(476,5290)--(0,5316)--(0,6082);\draw (1268,5000)--(1319,4879)--(1457,4820)--(1591,4882)
+--(1759,4776)--(1930,4777)--(2040,5000)--(2501,5000)--(3187,5000)--(3915,5000)--(4499,5000)--(4586,5413)--(5000,5500)
+--(5000,6084)--(5000,6812)--(5000,7498)--(5000,7959)--(5222,8069)--(5425,8022)--(5561,7823)--(5521,7551)--(5000,7498)
+--(4478,7551)--(4438,7823)--(4574,8022)--(4777,8069)--(5000,7959);\draw (1268,5000)--(1319,5120)--(1457,5179)
+--(1591,5117)--(1591,4882);\draw (1319,5120)--(1269,5213)--(1269,5311)--(1200,5324)--(1161,5287)--(1172,5218)
+--(1083,5171)--(1088,5000)--(1083,4828)--(1172,4781)--(1161,4712)--(1108,4684)--(1124,4620)--(1092,4563)--(1009,4567)
+--(963,4656)--(879,4666)--(791,4727)--(734,4639)--(638,4586)--(696,4489)--(727,4392)--(817,4407)--(828,4483)
+--(775,4521)--(696,4489);\draw (5564,3947)--(5000,3915)--(5000,3187)--(5000,2501)--(5000,2040)--(4777,1930)
+--(4574,1977)--(4438,2176)--(4478,2448)--(5000,2501)--(5521,2448)--(5561,2176)--(5425,1977)--(5222,1930)--(5000,2040);
+\draw (5564,3947)--(5655,4344)--(5413,4586)--(5000,4499)--(5000,3915)--(4435,3947)--(4344,4344)--(4586,4586)
+--(5000,4499);\draw (5564,3947)--(5782,3612)--(5632,3200)--(5000,3187)--(4367,3200)--(4231,2999)--(4268,2610)
+--(4478,2448);\draw (5782,3612)--(6319,3572)--(6427,3680)--(6882,3615)--(7102,3311)--(6976,3023)--(6688,2897)
+--(6384,3117)--(6319,3572);\draw (3327,9046)--(3540,9009)--(3721,9075)--(3802,9130)--(3882,9205)--(4006,9414)
+--(3917,9999)--(2913,9999)--(1410,9999);\draw (3327,9046)--(3067,9174)--(2913,9999);\draw (3327,9046)--(3308,8854)
+--(3401,8796)--(3485,8816)--(3527,8730)--(3605,8739)--(3630,8832)--(3551,8879)--(3540,9009);\draw (3067,9174)
+--(2933,8873)--(2844,8765)--(2798,8721)--(2829,8684)--(2864,8689)--(2882,8724)--(2943,8695)--(3004,8720)--(3025,8801)
+--(3129,8781)--(3113,8694)--(3052,8679)--(3004,8720);\draw (8420,2993)--(8358,2970)--(8360,2921)--(8328,2900)
+--(8329,2827)--(8291,2783)--(8330,2716)--(8326,2635)--(8224,2520)--(8067,2547)--(7958,2405)--(8108,2232)--(8173,1963);
+\draw (8420,2993)--(8449,2937)--(8495,2905)--(8486,2870)--(8519,2854)--(8535,2816)--(8573,2812)--(8582,2788)
+--(8558,2758)--(8558,2711);\draw (8420,2993)--(8450,3034)--(8539,3018)--(8568,3062)--(8547,3115)--(8624,3197)
+--(8658,3190)--(8719,3246)--(8779,3224)--(8854,3308)--(9046,3327)--(9009,3540)--(9075,3721)--(9130,3802)--(9205,3882)
+--(9414,4006)--(9999,3917)--(9999,2913);\draw (8450,3034)--(8441,3062)--(8367,3112)--(8297,3096)--(8227,3165)
+--(8140,3087)--(8203,3010)--(8218,2932)--(8176,2840)--(8291,2783);\draw (7099,8328)--(7172,8329)--(7216,8291)
+--(7283,8330)--(7364,8326)--(7479,8224)--(7452,8067)--(7594,7958)--(7767,8108)--(8036,8173)--(8173,8036);\draw 
+(7099,8328)--(7078,8360)--(7029,8358)--(7006,8420)--(7062,8449)--(7094,8495)--(7129,8486)--(7145,8519)--(7183,8535)
+--(7187,8573)--(7211,8582)--(7241,8558)--(7288,8558)--(7330,8623)--(7426,8578)--(7379,8491)--(7313,8504)--(7288,8558);
+\draw (7099,8328)--(7065,8284)--(7067,8218)--(6989,8203)--(6912,8140)--(6945,7948)--(7188,7994)--(7253,7961)
+--(7452,8067);\draw (7065,8284)--(7018,8309)--(7029,8358);\draw (6007,8271)--(5983,8414)--(6056,8496)--(6018,8577)
+--(6060,8626)--(6126,8620)--(6156,8540)--(6280,8550)--(6374,8432)--(6562,8535)--(6622,8470)--(6658,8392)--(6596,8288)
+--(6659,8201)--(6597,8111)--(6481,8149)--(6503,8269)--(6379,8350)--(6374,8432);\draw (6007,8271)--(6266,8214)
+--(6354,8110)--(6306,7907)--(6566,7809)--(6646,7891)--(6597,8111);\draw (6007,8271)--(5852,8117)--(5862,7962)
+--(5561,7823);\draw (5852,8117)--(5658,8249)--(5667,8328)--(5573,8404)--(5601,8487)--(5677,8516)--(5675,8599)
+--(5761,8701)--(5914,8667)--(5936,8586)--(6018,8577);\draw (5416,9211)--(5360,9265)--(5413,9361)--(5510,9303)
+--(5607,9272)--(5802,9276)--(5993,9414);\draw (5416,9211)--(5478,9224)--(5510,9303);\draw (5416,9211)--(5407,9154)
+--(5333,9120)--(5272,9208)--(5360,9265);\draw (5407,9154)--(5468,9120)--(5516,9171)--(5478,9224);\draw (1826,8036)
+--(1963,8173);\draw (1826,8036)--(1489,7987)--(1091,8375);\draw (1826,8036)--(1891,7767)--(1725,7636)--(1510,7698)
+--(1421,7426);\draw (1891,7767)--(2041,7594);\draw (953,3327)--(990,3540)--(924,3721)--(869,3802)--(794,3882)
+--(585,4006)--(0,3917)--(0,2913)--(0,1410);\draw (953,3327)--(825,3067)--(0,2913);\draw (953,3327)--(1145,3308)
+--(1203,3401)--(1183,3485)--(1269,3527)--(1260,3605)--(1167,3630)--(1120,3551)--(990,3540);\draw (825,3067)
+--(1126,2933)--(1234,2844)--(1278,2798);\draw (8547,6884)--(8624,6802)--(8658,6809)--(8719,6753)--(8779,6775)
+--(8781,6870);\draw (8547,6884)--(8568,6937)--(8623,6962)--(8679,6947);\draw (8547,6884)--(8489,6868)--(8447,6817)
+--(8385,6831)--(8350,6766)--(8245,6783)--(8201,6659)--(8111,6597)--(7891,6646)--(7809,6566)--(7907,6306)--(7832,6035)
+--(7494,6001)--(7389,5731)--(7551,5521)--(7498,5000)--(6812,5000)--(6084,5000)--(5500,5000)--(5413,4586);\draw 
+(8568,6937)--(8539,6981)--(8558,7016)--(8604,7016)--(8623,6962);\draw (7101,1360)--(7070,1349)--(7056,1304)
+--(6995,1279)--(6974,1198)--(6870,1218)--(6886,1305)--(6947,1320)--(6995,1279);\draw (7101,1360)--(7127,1350)
+--(7135,1310)--(7170,1315)--(7201,1278)--(7244,1316)--(7330,1376)--(7426,1421)--(7379,1508)--(7313,1495)--(7288,1441)
+--(7330,1376);\draw (7101,1360)--(7102,1386)--(7083,1403)--(7050,1383)--(7070,1349);\draw (7102,1386)--(7128,1402)
+--(7113,1431)--(7085,1421)--(7059,1449)--(7016,1441)--(7016,1395)--(6962,1376)--(6947,1320);\draw (6119,1042)
+--(6159,1051)--(6181,1010)--(6248,1011)--(6278,924)--(6459,990)--(6672,953)--(6932,825)--(7086,0)--(8589,0);\draw 
+(6119,1042)--(6113,1004)--(6151,981)--(6181,1010);\draw (6119,1042)--(6066,1072)--(6033,1015)--(5974,1001)--(5950,908)
+--(5856,872)--(5802,723)--(5993,585)--(6082,0)--(7086,0);\draw (6066,1072)--(6055,1126)--(5998,1157)--(6013,1222)
+--(5995,1288)--(5914,1332)--(5936,1413)--(6018,1422)--(6056,1503)--(5983,1585)--(5879,1518)--(5936,1413);\draw 
+(8847,6153)--(8904,6179)--(8905,6248);\draw (8842,6098)--(8774,6087)--(8777,6013);\draw (6280,1449)--(6374,1567)
+--(6562,1464)--(6622,1529)--(6712,1480)--(6758,1542)--(6817,1552)--(6868,1510)--(6884,1452)--(6802,1375)--(6809,1341)
+--(6753,1280)--(6775,1220)--(6870,1218);\draw (6280,1449)--(6310,1317)--(6394,1260)--(6472,1269)--(6514,1183)
+--(6598,1203)--(6691,1145)--(6672,953);\draw (6280,1449)--(6156,1459)--(6056,1503);\draw (6310,1317)--(6222,1267)
+--(6169,1277)--(6153,1234)--(6178,1195)--(6228,1216)--(6282,1153)--(6248,1094)--(6248,1011);\draw (1126,6055)
+--(1072,6066);\draw (1126,6055)--(1157,5998)--(1089,5916)--(1096,5860)--(965,5755)--(872,5856)--(723,5802)--(727,5607)
+--(696,5510)--(638,5413)--(734,5360)--(791,5272)--(879,5333)--(963,5343)--(1009,5432)--(960,5482)--(991,5597)
+--(947,5643)--(965,5755);\draw (1126,6055)--(1157,6098)--(1152,6153)--(1195,6178)--(1216,6228)--(1153,6282)
+--(1094,6248)--(1011,6248);\draw (1157,6098)--(1225,6087)--(1222,6013)--(1157,5998);\draw (2816,1464)--(2854,1480)
+--(2870,1513)--(2859,1562)--(2809,1594)--(2783,1584)--(2729,1612)--(2716,1669);\draw (2854,1480)--(2881,1458)
+--(2886,1431)--(2871,1402)--(2897,1386)--(2898,1360)--(2872,1350);\draw (1567,6374)--(1449,6280)--(1317,6310)
+--(1267,6222)--(1277,6169)--(1234,6153)--(1195,6178);\draw (1567,6374)--(1464,6562)--(1529,6622)--(1607,6658)
+--(1711,6596)--(1798,6659)--(1888,6597)--(1850,6481)--(1730,6503)--(1649,6379)--(1567,6374);\draw (1464,6562)
+--(1393,6583)--(1316,6550)--(1267,6608)--(1308,6677)--(1280,6753)--(1220,6775)--(1145,6691)--(953,6672);\draw 
+(9272,5607)--(9303,5510)--(9361,5413)--(9265,5360)--(9208,5272)--(9256,5132)--(9400,5081)--(9400,4918)--(9523,4709)
+--(9999,4683)--(9999,3917);\draw (9272,5607)--(9182,5592)--(9171,5516)--(9224,5478)--(9303,5510);\draw (9272,5607)
+--(9276,5802);\draw (9182,5592)--(9052,5643)--(9008,5597)--(9039,5482)--(8990,5432)--(9036,5343)--(9120,5333)
+--(9208,5272);\draw (5916,8910)--(5860,8903)--(5755,9034)--(5856,9127)--(5802,9276);\draw (5916,8910)--(5974,8998)
+--(5950,9091)--(5856,9127);\draw (5916,8910)--(5998,8842)--(6055,8873)--(6066,8927)--(6033,8984)--(5974,8998);\draw 
+(1280,6753)--(1341,6809)--(1305,6886)--(1218,6870)--(1198,6974)--(1126,7066)--(825,6932);\draw (1220,6775)
+--(1218,6870);\draw (7085,8578)--(7113,8568)--(7128,8597)--(7102,8613)--(7101,8639)--(7127,8649)--(7135,8689)
+--(7170,8684)--(7201,8721)--(7244,8683)--(7330,8623);\draw (7085,8578)--(7083,8596)--(7050,8616)--(7016,8604)
+--(6962,8623)--(6947,8679)--(6995,8720)--(7056,8695)--(7117,8724)--(7135,8689);\draw (7085,8578)--(7059,8550)
+--(7016,8558)--(7016,8604);\draw (7059,8550)--(7089,8520)--(7094,8495);\draw (3751,1011)--(3751,1094)--(3717,1153)
+--(3630,1167)--(3551,1120)--(3540,990);\draw (3751,1094)--(3820,1095);\draw (1460,3018)--(1441,2983)--(1395,2983)
+--(1376,3037);\draw (1549,3034)--(1558,3062)--(1510,3131)--(1452,3115)--(1375,3197)--(1341,3190)--(1280,3246)
+--(1220,3224)--(1218,3129)--(1198,3025)--(1126,2933);\draw (8683,3449)--(8732,3391)--(8691,3322)--(8719,3246);\draw 
+(8683,3449)--(8730,3527)--(8816,3485)--(8879,3551)--(9009,3540);\draw (8683,3449)--(8606,3416)--(8535,3437)
+--(8432,3625)--(8550,3719)--(8682,3689)--(8732,3777)--(8722,3830)--(8765,3846)--(8804,3821)--(8847,3846)--(8904,3820)
+--(8948,3840)--(8989,3818)--(8988,3751)--(9075,3721);\draw (8606,3416)--(8630,3327)--(8691,3322);\draw (5379,1124)
+--(5436,1092)--(5432,1009)--(5343,963)--(5333,879)--(5272,791)--(5360,734)--(5413,638)--(5510,696)--(5607,727)
+--(5592,817)--(5516,828)--(5478,775)--(5510,696);\draw (5379,1124)--(5315,1108)--(5287,1161)--(5218,1172)--(5171,1083)
+--(5000,1088)--(5000,1268)--(5120,1319)--(5179,1457)--(5117,1591)--(5223,1759)--(5222,1930);\draw (5379,1124)
+--(5376,1180)--(5434,1231)--(5449,1228)--(5503,1144)--(5568,1134)--(5597,991)--(5643,947)--(5592,817);\draw 
+(5376,1180)--(5324,1200)--(5287,1161);\draw (8387,7270)--(8422,7301)--(8467,7286)--(8504,7313)--(8491,7379)
+--(8578,7426)--(8623,7330)--(8683,7244)--(8721,7201)--(8684,7170);\draw (8415,7216)--(8471,7238)--(8522,7220)
+--(8558,7241)--(8558,7288)--(8623,7330);\draw (1231,5434)--(1289,5394)--(1335,5413)--(1372,5387)--(1413,5414)
+--(1474,5386)--(1527,5463)--(1465,5529)--(1437,5526)--(1390,5465)--(1413,5414);\draw (1231,5434)--(1228,5449)
+--(1144,5503)--(1134,5568)--(991,5597);\draw (1231,5434)--(1180,5376)--(1124,5379)--(1092,5436)--(1009,5432);\draw 
+(1180,5376)--(1200,5324);\draw (3873,8620)--(3939,8626)--(3981,8577)--(3943,8496)--(4016,8414)--(4120,8481)
+--(4063,8586)--(3981,8577);\draw (3873,8620)--(3843,8540)--(3943,8496);\draw (3873,8620)--(3863,8687)--(3830,8722)
+--(3777,8732)--(3771,8783)--(3717,8846)--(3751,8905)--(3751,8988)--(3721,9075);\draw (3843,8540)--(3719,8550)
+--(3625,8432)--(3437,8535)--(3377,8470)--(3287,8519)--(3241,8457)--(3182,8447)--(3131,8489)--(3115,8547)--(3197,8624)
+--(3190,8658)--(3246,8719)--(3224,8779)--(3129,8781);\draw (7135,1310)--(7117,1275)--(7056,1304);\draw (7127,1350)
+--(7144,1368)--(7170,1366)--(7184,1345)--(7170,1315);\draw (6503,1730)--(6379,1649)--(6374,1567);\draw (6503,1730)
+--(6481,1850)--(6354,1889)--(6266,1785)--(6379,1649);\draw (6503,1730)--(6596,1711)--(6659,1798)--(6783,1754)
+--(6766,1649)--(6831,1614)--(6817,1552);\draw (8705,3911)--(8679,3949)--(8626,3939)--(8577,3981)--(8496,3943)
+--(8414,4016)--(8271,3992)--(8214,3733)--(8110,3645)--(7907,3693)--(7809,3433)--(7891,3353)--(8111,3402)--(8201,3340)
+--(8245,3216)--(8227,3165);\draw (8705,3911)--(8687,3863)--(8722,3830);\draw (8705,3911)--(8768,3907)--(8765,3846);
+\draw (8768,3907)--(8774,3912)--(8777,3986)--(8842,4001)--(8910,4083)--(8903,4139)--(9034,4244)--(9127,4143)
+--(9276,4197)--(9272,4392)--(9303,4489)--(9361,4586)--(9265,4639)--(9208,4727)--(9120,4666)--(9036,4656)--(8990,4567)
+--(9039,4517)--(9008,4402)--(9052,4356)--(9034,4244);\draw (5000,8731)--(5000,8911)--(5000,9165)--(4867,9256)
+--(4918,9400)--(5081,9400)--(5290,9523)--(5316,9999)--(6082,9999);\draw (5000,8731)--(4879,8680)--(4820,8542)
+--(4882,8408)--(4776,8240)--(4777,8069);\draw (5000,8731)--(5120,8680)--(5179,8542)--(5117,8408)--(4882,8408);\draw 
+(8562,5526)--(8609,5465)--(8586,5414)--(8525,5386)--(8551,5299)--(8542,5179)--(8408,5117)--(8240,5223)--(8069,5222)
+--(7959,5000)--(7498,5000)--(7551,4478)--(7389,4268)--(7000,4231)--(6799,4367)--(6812,5000)--(6799,5632)--(7000,5768)
+--(7389,5731);\draw (8562,5526)--(8534,5529)--(8487,5601)--(8404,5573)--(8328,5667)--(8249,5658)--(8117,5852)
+--(8271,6007)--(8214,6266)--(8350,6379)--(8432,6374)--(8550,6280)--(8682,6310)--(8739,6394)--(8730,6472)--(8816,6514)
+--(8796,6598)--(8854,6691)--(9046,6672);\draw (8562,5526)--(8634,5601)--(8695,5566)--(8778,5620)--(8865,5568)
+--(9008,5597);\draw (8534,5529)--(8472,5463)--(8525,5386);\draw (4426,1595)--(4332,1671)--(4341,1750)--(4499,1823)
+--(4574,1977);\draw (4426,1595)--(4398,1512)--(4322,1483)--(4324,1400)--(4238,1298)--(4085,1332)--(4063,1413)
+--(3981,1422)--(3939,1373)--(3873,1379)--(3843,1459)--(3719,1449);\draw (4426,1595)--(4517,1584)--(4536,1527)
+--(4470,1465)--(4473,1437)--(4534,1390)--(4585,1413)--(4613,1474)--(4536,1527);\draw (4517,1584)--(4595,1703)
+--(4776,1759)--(4777,1930);\draw (1529,6622)--(1480,6712)--(1542,6758)--(1552,6817)--(1510,6868)--(1452,6884)
+--(1431,6937)--(1376,6962)--(1395,7016)--(1383,7050)--(1349,7070)--(1304,7056)--(1279,6995)--(1198,6974);\draw 
+(1480,6712)--(1413,6722)--(1375,6802)--(1452,6884);\draw (8489,6868)--(8441,6937)--(8450,6965)--(8420,7006)
+--(8449,7062)--(8495,7094)--(8486,7129);\draw (7288,1441)--(7241,1441)--(7220,1477)--(7183,1464)--(7187,1426)
+--(7170,1409)--(7181,1386)--(7170,1366);\draw (3341,8392)--(3377,8470);\draw (3341,8392)--(3403,8288)--(3340,8201)
+--(3216,8245)--(3233,8350)--(3168,8385)--(3182,8447);\draw (3341,8392)--(3275,8394)--(3233,8350);\draw (3403,8288)
+--(3496,8269)--(3620,8350)--(3625,8432);\draw (1431,7113)--(1402,7128)--(1386,7102)--(1360,7101)--(1350,7127);\draw 
+(1431,7113)--(1421,7085)--(1403,7083)--(1383,7050);\draw (1431,7113)--(1458,7118)--(1480,7145)--(1464,7183)
+--(1426,7187)--(1417,7211)--(1441,7241)--(1441,7288)--(1376,7330);\draw (1402,7128)--(1397,7137)--(1368,7144);\draw 
+(4499,8176)--(4574,8022);\draw (4499,8176)--(4595,8296)--(4776,8240);\draw (4499,8176)--(4341,8249)--(4332,8328)
+--(4426,8404)--(4398,8487)--(4470,8534)--(4473,8562)--(4534,8609)--(4585,8586)--(4613,8525)--(4700,8551)--(4820,8542);
+\draw (4595,8296)--(4517,8415)--(4426,8404);\draw (6448,8879)--(6369,8832)--(6282,8846)--(6248,8905)--(6248,8988)
+--(6278,9075);\draw (6799,5632)--(6387,5782)--(6427,6319)--(6319,6427)--(6384,6882)--(6688,7102)--(6976,6976)
+--(7102,6688)--(6882,6384)--(6427,6319);\draw (6387,5782)--(6052,5564)--(6084,5000)--(6052,4435)--(5655,4344);\draw 
+(6060,8626)--(6050,8679)--(5995,8711)--(5914,8667);\draw (6126,8620)--(6136,8687)--(6169,8722)--(6222,8732)
+--(6310,8682)--(6280,8550);\draw (3182,1552)--(3241,1542)--(3287,1480);\draw (3168,1614)--(3233,1649)--(3216,1754)
+--(3340,1798);\draw (3821,8804)--(3771,8783);\draw (3821,8804)--(3846,8847)--(3820,8904)--(3751,8905);\draw 
+(3821,8804)--(3846,8765)--(3830,8722);\draw (3846,8765)--(3907,8768)--(3911,8705)--(3949,8679)--(3939,8626);\draw 
+(3992,1728)--(4016,1585)--(3943,1503)--(3981,1422);\draw (3992,1728)--(3733,1785)--(3645,1889)--(3693,2092)
+--(3433,2190)--(3353,2108)--(3402,1888);\draw (3992,1728)--(4147,1882)--(4137,2037)--(4438,2176);\draw (3733,1785)
+--(3620,1649);\draw (8432,3625)--(8350,3620)--(8269,3496)--(8149,3518)--(8111,3402);\draw (8350,3620)--(8214,3733);
+\draw (3433,7809)--(3353,7891)--(3054,7948)--(3087,8140)--(3165,8227)--(3216,8245);\draw (3433,7809)--(3693,7907)
+--(3964,7832)--(3998,7494)--(4268,7389)--(4478,7551);\draw (3433,7809)--(3492,7439)--(3311,7102)--(3023,6976)
+--(2897,6688)--(3117,6384)--(3572,6319)--(3680,6427)--(3615,6882)--(3311,7102);\draw (3693,7907)--(3645,8110)
+--(3733,8214)--(3620,8350);\draw (791,5272)--(743,5132)--(599,5081);\draw (734,5360)--(788,5416)--(775,5478)
+--(696,5510);\draw (1365,4398)--(1304,4433)--(1221,4379)--(1134,4431)--(991,4402)--(947,4356)--(817,4407);\draw 
+(1365,4398)--(1437,4473)--(1390,4534)--(1413,4585)--(1474,4613)--(1448,4700)--(1457,4820);\draw (1365,4398)
+--(1400,4324)--(1298,4238)--(1332,4085)--(1413,4063)--(1422,3981)--(1503,3943)--(1585,4016)--(1518,4120)--(1413,4063);
+\draw (1400,4324)--(1483,4322)--(1512,4398)--(1595,4426)--(1671,4332)--(1750,4341)--(1882,4147)--(1728,3992)
+--(1785,3733)--(1649,3620)--(1567,3625)--(1449,3719)--(1317,3689)--(1260,3605);\draw (834,5000)--(743,5132);\draw 
+(743,4867)--(791,4727);\draw (4137,2037)--(3964,2167)--(3693,2092);\draw (3802,869)--(3855,935)--(3848,981)
+--(3818,1010);\draw (3846,1152)--(3901,1157)--(3944,1126)--(3933,1072)--(3966,1015)--(4025,1001)--(4049,908)
+--(4143,872)--(4197,723)--(4392,727)--(4489,696)--(4586,638)--(4639,734)--(4727,791)--(4666,879)--(4656,963)
+--(4567,1009)--(4517,960)--(4402,991)--(4356,947)--(4244,965)--(4143,872);\draw (963,5343)--(1035,5272)--(1083,5171);
+\draw (1035,5272)--(1108,5315)--(1161,5287);\draw (2809,1594)--(2827,1670)--(2783,1708);\draw (2859,1562)--(2900,1585)
+--(2921,1639)--(2970,1641)--(2993,1579)--(2937,1550)--(2905,1504)--(2870,1513);\draw (8732,3391)--(8796,3401)
+--(8816,3485);\draw (8036,1826)--(7767,1891)--(7594,2041)--(7452,1932)--(7479,1775)--(7636,1725)--(7767,1891);\draw 
+(9154,5407)--(9211,5416)--(9265,5360);\draw (9154,5407)--(9120,5333);\draw (9154,5407)--(9120,5468)--(9171,5516);
+\draw (3802,7338)--(3998,7494);\draw (3802,7338)--(3492,7439);\draw (3802,7338)--(3844,7052)--(4231,7000)--(4367,6799)
+--(5000,6812)--(5632,6799)--(5768,7000)--(5731,7389)--(5521,7551);\draw (5482,9039)--(5597,9008)--(5643,9052)
+--(5755,9034);\draw (5482,9039)--(5468,9120);\draw (5482,9039)--(5432,8990)--(5343,9036)--(5333,9120);\draw 
+(5432,8990)--(5436,8907)--(5379,8875)--(5315,8891)--(5287,8838)--(5218,8827)--(5171,8916)--(5000,8911)--(4828,8916)
+--(4781,8827)--(4712,8838)--(4684,8891)--(4620,8875)--(4563,8907)--(4567,8990)--(4656,9036)--(4666,9120)--(4727,9208)
+--(4639,9265)--(4586,9361)--(4489,9303)--(4392,9272)--(4407,9182)--(4483,9171)--(4521,9224)--(4489,9303);\draw 
+(1167,6369)--(1120,6448)--(990,6459);\draw (1167,6369)--(1153,6282);\draw (1167,6369)--(1260,6394)--(1317,6310);\draw 
+(1260,6394)--(1269,6472)--(1183,6514)--(1120,6448);\draw (1234,6153)--(1231,6092)--(1225,6087);\draw (1231,6092)
+--(1294,6088)--(1320,6050)--(1373,6060)--(1422,6018)--(1503,6056)--(1585,5983)--(1728,6007)--(1785,6266)--(1889,6354)
+--(2092,6306)--(2190,6566)--(2108,6646)--(1888,6597);\draw (5573,1595)--(5667,1671)--(5658,1750)--(5852,1882)
+--(6007,1728)--(6266,1785);\draw (5573,1595)--(5601,1512)--(5529,1465)--(5526,1437)--(5465,1390)--(5414,1413)
+--(5386,1474)--(5299,1448)--(5179,1457);\draw (5573,1595)--(5482,1584)--(5404,1703)--(5223,1759);\draw (5601,1512)
+--(5677,1483)--(5759,1566)--(5667,1671);\draw (7140,8437)--(7190,8405)--(7216,8415)--(7270,8387)--(7283,8330);\draw 
+(7140,8437)--(7129,8486);\draw (7140,8437)--(7099,8414)--(7078,8360);\draw (5529,8534)--(5463,8472)--(5386,8525)
+--(5299,8551)--(5179,8542);\draw (5529,8534)--(5526,8562)--(5465,8609)--(5414,8586)--(5386,8525);\draw (5529,8534)
+--(5601,8487);\draw (8854,6691)--(8779,6775);\draw (5376,8819)--(5434,8768)--(5394,8710)--(5413,8664)--(5387,8627)
+--(5414,8586);\draw (5376,8819)--(5379,8875);\draw (5376,8819)--(5324,8799)--(5287,8838);\draw (5324,8799)
+--(5311,8730)--(5213,8730)--(5120,8680);\draw (727,5607)--(817,5592)--(828,5516)--(775,5478);\draw (2698,1577)
+--(2713,1532)--(2686,1495);\draw (2698,1577)--(2729,1612);\draw (2698,1577)--(2634,1586)--(2620,1508);\draw 
+(2634,1586)--(2635,1673);\draw (4398,1512)--(4470,1465);\draw (2640,7704)--(2746,7961)--(2547,8067)--(2405,7958);
+\draw (2746,7961)--(2811,7994)--(2840,8176)--(2783,8291)--(2827,8329)--(2809,8405)--(2783,8415)--(2729,8387)
+--(2716,8330)--(2635,8326)--(2520,8224)--(2363,8274)--(2232,8108);\draw (4567,8990)--(4517,9039)--(4402,9008)
+--(4356,9052)--(4407,9182);\draw (4517,9039)--(4531,9120)--(4483,9171);\draw (3197,8624)--(3277,8586)--(3287,8519);
+\draw (3277,8586)--(3327,8630)--(3322,8691)--(3246,8719);\draw (4004,1288)--(4085,1332);\draw (4004,1288)--(3949,1320)
+--(3939,1373);\draw (4004,1288)--(3986,1222)--(4001,1157)--(4083,1089)--(4139,1096)--(4244,965);\draw (3986,1222)
+--(3912,1225)--(3907,1231)--(3846,1234);\draw (4063,1413)--(4120,1518)--(4016,1585);\draw (8467,2713)--(8504,2686);
+\draw (8467,2713)--(8471,2761)--(8415,2783)--(8387,2729)--(8330,2716);\draw (8467,2713)--(8422,2698)--(8387,2729);
+\draw (8422,2698)--(8413,2634)--(8491,2620);\draw (5526,1437)--(5601,1365)--(5566,1304)--(5620,1221)--(5568,1134);
+\draw (5601,1365)--(5675,1400)--(5761,1298)--(5914,1332);\draw (2295,2640)--(2200,2407)--(2041,2405)--(1891,2232);
+\draw (2295,2640)--(2618,2618)--(3023,3023)--(2897,3311)--(3117,3615)--(3572,3680)--(3680,3572)--(3615,3117)
+--(3311,2897)--(3023,3023);\draw (2295,2640)--(2038,2746)--(1932,2547)--(2041,2405);\draw (2038,2746)--(2005,2811)
+--(1823,2840);\draw (7127,8649)--(7144,8631)--(7170,8633)--(7184,8654)--(7170,8684);\draw (7101,8639)--(7070,8650)
+--(7056,8695);\draw (4231,2999)--(3844,2947)--(3802,2661)--(3998,2505)--(4268,2610);\draw (727,4392)--(723,4197)
+--(585,4006);\draw (9131,6052)--(9205,6117)--(9414,5993);\draw (9131,6052)--(9091,5950);\draw (9131,6052)--(9071,6086)
+--(9064,6144)--(9130,6197)--(9075,6278);\draw (1612,2729)--(1577,2698)--(1532,2713)--(1495,2686);\draw (1669,2716)
+--(1708,2783);\draw (1441,7241)--(1477,7220)--(1464,7183);\draw (1441,7288)--(1495,7313);\draw (6060,1373)
+--(6018,1422);\draw (6060,1373)--(6126,1379)--(6156,1459);\draw (6060,1373)--(6050,1320)--(5995,1288);\draw 
+(6126,1379)--(6136,1312)--(6169,1277);\draw (1320,6050)--(1288,5995)--(1332,5914)--(1413,5936)--(1422,6018);\draw 
+(1288,5995)--(1222,6013);\draw (8432,6374)--(8535,6562)--(8470,6622)--(8519,6712)--(8457,6758)--(8447,6817);\draw 
+(8535,6562)--(8606,6583)--(8683,6550)--(8730,6472);\draw (6013,8777)--(5998,8842);\draw (6013,8777)--(5995,8711);
+\draw (6013,8777)--(6087,8774)--(6092,8768)--(6153,8765)--(6169,8722);\draw (6087,8774)--(6098,8842)--(6153,8847)
+--(6178,8804)--(6228,8783)--(6282,8846);\draw (1360,7101)--(1349,7070);\draw (1167,3630)--(1153,3717)--(1094,3751)
+--(1011,3751)--(924,3721);\draw (8291,7216)--(8330,7283);\draw (6945,2051)--(6646,2108)--(6566,2190)--(6306,2092)
+--(6035,2167)--(6001,2505)--(5731,2610)--(5521,2448);\draw (6945,2051)--(6912,1859)--(6834,1772)--(6783,1754);\draw 
+(6945,2051)--(7188,2005)--(7159,1823)--(7216,1708)--(7172,1670)--(7190,1594)--(7216,1584)--(7270,1612)--(7283,1669)
+--(7364,1673)--(7479,1775);\draw (6912,1859)--(6989,1796)--(7067,1781)--(7159,1823);\draw (7201,8721)--(7155,8765)
+--(7066,8873);\draw (6113,1004)--(6076,983)--(6086,928)--(6052,868)--(6117,794)--(5993,585);\draw (8838,5287)
+--(8827,5218)--(8916,5171)--(8911,5000)--(8731,5000)--(8680,5120)--(8542,5179);\draw (8838,5287)--(8891,5315)
+--(8875,5379)--(8907,5436)--(8990,5432);\draw (8838,5287)--(8799,5324)--(8730,5311)--(8707,5328)--(8710,5394)
+--(8768,5434)--(8771,5449)--(8855,5503)--(8865,5568);\draw (8827,5218)--(8730,5213)--(8680,5120);\draw (6481,8149)
+--(6354,8110);\draw (5386,1474)--(5463,1527)--(5529,1465);\draw (5463,1527)--(5482,1584);\draw (8630,3327)
+--(8586,3277)--(8624,3197);\draw (8586,3277)--(8519,3287)--(8470,3377)--(8392,3341)--(8288,3403)--(8201,3340);\draw 
+(8392,3341)--(8394,3275)--(8350,3233)--(8245,3216);\draw (8288,3403)--(8269,3496);\draw (8328,4332)--(8249,4341)
+--(8176,4499)--(8022,4574)--(8069,4777)--(7959,5000);\draw (8328,4332)--(8404,4426)--(8487,4398)--(8516,4322)
+--(8599,4324)--(8701,4238)--(8667,4085)--(8586,4063)--(8577,3981);\draw (8328,4332)--(8433,4240)--(8516,4322);\draw 
+(8433,4240)--(8481,4120)--(8414,4016);\draw (4473,8562)--(4398,8634)--(4433,8695)--(4379,8778)--(4431,8865)
+--(4402,9008);\draw (4470,8534)--(4536,8472)--(4613,8525);\draw (4828,8916)--(4727,8964)--(4656,9036);\draw 
+(2783,1584)--(2761,1528)--(2713,1532);\draw (2761,1528)--(2779,1477);\draw (7102,8613)--(7083,8596);\draw (5394,8710)
+--(5328,8707)--(5311,8730);\draw (5328,8707)--(5329,8631)--(5299,8551);\draw (6659,1798)--(6597,1888)--(6646,2108);
+\draw (5413,9361)--(5290,9523);\draw (4776,1759)--(4882,1591)--(4820,1457)--(4700,1448)--(4613,1474);\draw (4595,1703)
+--(4499,1823);\draw (981,6151)--(1004,6113)--(1042,6119);\draw (8245,6783)--(8227,6834)--(8140,6912)--(7948,6945)
+--(7891,6646);\draw (8201,6659)--(8288,6596)--(8269,6503)--(8350,6379);\draw (1395,2983)--(1383,2949)--(1349,2929);
+\draw (4536,8472)--(4517,8415);\draw (3733,8214)--(3992,8271)--(4147,8117)--(4137,7962)--(4438,7823);\draw (8695,2943)
+--(8724,2882)--(8689,2864);\draw (7128,8597)--(7137,8602)--(7144,8631);\draw (7137,8602)--(7170,8590)--(7187,8573);
+\draw (5117,1591)--(4882,1591);\draw (8214,6266)--(8110,6354)--(7907,6306);\draw (8271,6007)--(8414,5983);\draw 
+(1144,4496)--(1228,4550)--(1296,4488)--(1304,4433);\draw (1144,4496)--(1134,4431);\draw (1144,4496)--(1092,4563);
+\draw (1228,4550)--(1231,4565)--(1289,4605)--(1292,4671)--(1269,4688)--(1200,4675)--(1161,4712);\draw (6248,8905)
+--(6179,8904)--(6159,8948)--(6181,8989)--(6248,8988);\draw (6179,8904)--(6153,8847);\draw (6472,8730)--(6394,8739)
+--(6369,8832);\draw (1431,6937)--(1460,6981)--(1441,7016)--(1395,7016);\draw (1460,6981)--(1549,6965)--(1579,7006)
+--(1641,7029)--(1639,7078)--(1671,7099)--(1670,7172)--(1708,7216)--(1669,7283);\draw (3917,0)--(4683,0)--(5316,0)
+--(6082,0);\draw (8360,7078)--(8358,7029)--(8420,7006);\draw (8414,7099)--(8449,7062);\draw (8855,5503)--(8907,5436);
+\draw (8771,5449)--(8703,5511)--(8695,5566);\draw (4143,9127)--(4049,9091)--(3947,9131)--(3882,9205);\draw (4143,9127)
+--(4197,9276)--(4006,9414);\draw (4143,9127)--(4244,9034)--(4356,9052);\draw (4049,9091)--(4025,8998)--(3966,8984)
+--(3923,9016)--(3913,9071)--(3947,9131);\draw (6766,8350)--(6783,8245)--(6659,8201);\draw (6766,8350)--(6831,8385)
+--(6887,8367)--(6903,8297)--(6834,8227)--(6912,8140);\draw (6766,8350)--(6724,8394)--(6658,8392);\draw (6724,8394)
+--(6758,8457)--(6817,8447)--(6868,8489)--(6884,8547)--(6937,8568)--(6962,8623);\draw (8149,6481)--(8269,6503);\draw 
+(8149,6481)--(8110,6354);\draw (8149,6481)--(8111,6597);\draw (2829,8590)--(2812,8573)--(2816,8535)--(2779,8522)
+--(2758,8558)--(2711,8558)--(2669,8623)--(2573,8578)--(2620,8491)--(2686,8504)--(2711,8558);\draw (2829,8590)
+--(2818,8613)--(2829,8633)--(2815,8654)--(2829,8684);\draw (2829,8590)--(2862,8602)--(2855,8631)--(2829,8633);\draw 
+(2862,8602)--(2871,8597)--(2886,8568)--(2914,8578)--(2940,8550)--(2983,8558)--(2983,8604)--(3037,8623)--(3052,8679);
+\draw (2983,1395)--(2983,1441)--(2940,1449)--(2914,1421)--(2886,1431);\draw (2949,1383)--(2916,1403)--(2897,1386);
+\draw (5607,9272)--(5592,9182)--(5516,9171);\draw (5592,9182)--(5643,9052);\draw (1124,5379)--(1108,5315);\draw 
+(5974,1001)--(5916,1089)--(5860,1096)--(5755,965)--(5856,872);\draw (5916,1089)--(5998,1157);\draw (6503,8269)
+--(6596,8288);\draw (6055,1126)--(6098,1157)--(6153,1152)--(6178,1195);\draw (2933,8873)--(3025,8801);\draw 
+(2844,8765)--(2882,8724);\draw (1594,7190)--(1584,7216);\draw (1594,7190)--(1670,7172);\draw (1594,7190)--(1562,7140)
+--(1513,7129)--(1480,7145);\draw (1562,7140)--(1585,7099)--(1639,7078);\draw (5449,1228)--(5511,1296)--(5566,1304);
+\draw (5511,1296)--(5460,1348)--(5465,1390);\draw (8069,4777)--(8240,4776)--(8408,4882)--(8542,4820)--(8551,4700)
+--(8525,4613)--(8472,4536)--(8534,4470)--(8562,4473)--(8609,4534)--(8586,4585)--(8525,4613);\draw (8022,4574)
+--(7823,4438)--(7551,4478);\draw (8470,6622)--(8392,6658)--(8288,6596);\draw (8392,6658)--(8394,6724)--(8350,6766);
+\draw (1882,4147)--(2037,4137)--(2176,4438)--(1977,4574)--(1930,4777);\draw (1728,3992)--(1585,4016);\draw (585,5993)
+--(723,5802);\draw (7067,1781)--(7065,1715)--(7099,1671)--(7078,1639)--(7099,1585)--(7140,1562)--(7190,1594);\draw 
+(1673,2635)--(1586,2634)--(1508,2620);\draw (4392,727)--(4407,817)--(4483,828)--(4521,775)--(4489,696);\draw 
+(4407,817)--(4356,947);\draw (1591,5117)--(1759,5223)--(1930,5222)--(2040,5000);\draw (1759,5223)--(1703,5404)
+--(1823,5500)--(1977,5425)--(1930,5222);\draw (1781,7067)--(1796,6989)--(1859,6912)--(2051,6945)--(2005,7188)
+--(2038,7253);\draw (1781,7067)--(1823,7159)--(1708,7216);\draw (1781,7067)--(1715,7065)--(1671,7099);\draw 
+(1715,7065)--(1690,7018)--(1641,7029);\draw (1320,3949)--(1373,3939)--(1422,3981);\draw (1320,3949)--(1288,4004)
+--(1222,3986)--(1157,4001)--(1126,3944)--(1072,3933)--(1015,3966)--(1001,4025)--(908,4049)--(872,4143)--(723,4197);
+\draw (1320,3949)--(1294,3911)--(1231,3907)--(1234,3846)--(1195,3821)--(1216,3771)--(1153,3717);\draw (1288,4004)
+--(1332,4085);\draw (3843,1459)--(3943,1503);\draw (5272,791)--(5132,743)--(5081,599)--(4918,599)--(4709,476)
+--(4683,0);\draw (5132,743)--(5000,834)--(5000,1088)--(4828,1083)--(4781,1172)--(4712,1161)--(4684,1108)--(4620,1124)
+--(4563,1092)--(4567,1009);\draw (4147,1882)--(4341,1750);\draw (4683,9999)--(3917,9999);\draw (4683,9999)
+--(5316,9999);\draw (4683,9999)--(4709,9523)--(4586,9361);\draw (4709,9523)--(4918,9400);\draw (7184,8654)
+--(7216,8647)--(7244,8683);\draw (8609,5465)--(8651,5460)--(8703,5511);\draw (1579,7006)--(1550,7062)--(1504,7094)
+--(1513,7129);\draw (1549,6965)--(1558,6937)--(1632,6887)--(1702,6903)--(1772,6834)--(1859,6912);\draw (8510,7987)
+--(8489,7698)--(8578,7426);\draw (8271,3992)--(8117,4147)--(7962,4137)--(7823,4438);\draw (8117,4147)--(8249,4341);
+\draw (6055,8873)--(6098,8842);\draw (8539,6981)--(8450,6965);\draw (5768,7000)--(6155,7052)--(6197,7338)--(6001,7494)
+--(5731,7389);\draw (6159,8948)--(6119,8957)--(6066,8927);\draw (1614,3168)--(1649,3233)--(1754,3216)--(1798,3340)
+--(1888,3402)--(2108,3353)--(2190,3433)--(2092,3693)--(2167,3964)--(2505,3998)--(2610,4268)--(2448,4478)--(2501,5000)
+--(2448,5521)--(2610,5731)--(2999,5768)--(3200,5632)--(3187,5000)--(3200,4367)--(2999,4231)--(2610,4268);\draw 
+(1614,3168)--(1552,3182)--(1510,3131);\draw (1614,3168)--(1632,3112)--(1702,3096)--(1772,3165)--(1754,3216);\draw 
+(1552,3182)--(1542,3241)--(1480,3287)--(1529,3377)--(1464,3437)--(1567,3625);\draw (2897,8613)--(2898,8639)
+--(2929,8650)--(2943,8695);\draw (2897,8613)--(2916,8596)--(2949,8616)--(2929,8650);\draw (2897,8613)--(2871,8597);
+\draw (2916,8596)--(2914,8578);\draw (7129,1513)--(7145,1480)--(7183,1464);\draw (7129,1513)--(7140,1562);\draw 
+(7129,1513)--(7094,1504)--(7062,1550)--(7006,1579)--(6965,1549)--(6981,1460)--(6937,1431)--(6962,1376);\draw 
+(7094,1504)--(7089,1479)--(7059,1449);\draw (2872,8649)--(2864,8689);\draw (2872,8649)--(2855,8631);\draw (2872,8649)
+--(2898,8639);\draw (3846,8847)--(3901,8842)--(3944,8873)--(3933,8927)--(3966,8984);\draw (3901,8842)--(3912,8774)
+--(3986,8777)--(4004,8711)--(4085,8667)--(4063,8586);\draw (8722,6169)--(8732,6222)--(8783,6228);\draw (8722,6169)
+--(8765,6153)--(8804,6178);\draw (8722,6169)--(8687,6136)--(8620,6126)--(8626,6060)--(8577,6018);\draw (8765,6153)
+--(8768,6092)--(8705,6088)--(8679,6050)--(8626,6060);\draw (8647,2783)--(8683,2755);\draw (8647,2783)--(8654,2815)
+--(8684,2829);\draw (8647,2783)--(8613,2791)--(8582,2788);\draw (8613,2791)--(8613,2818)--(8633,2829)--(8654,2815);
+\draw (1183,6514)--(1203,6598)--(1145,6691);\draw (2840,1823)--(2811,2005)--(3054,2051)--(3087,1859);\draw (2932,1781)
+--(2934,1715)--(2900,1671)--(2827,1670);\draw (6566,7809)--(6507,7439)--(6197,7338);\draw (6507,7439)--(6688,7102);
+\draw (6151,9018)--(6181,8989);\draw (6151,9018)--(6144,9064)--(6197,9130);\draw (6151,9018)--(6113,8995)--(6119,8957)
+;\draw (6197,2661)--(6001,2505);\draw (6197,2661)--(6507,2560)--(6688,2897);\draw (6197,2661)--(6155,2947)
+--(5768,2999)--(5632,3200);\draw (6155,2947)--(6384,3117);\draw (4496,1144)--(4431,1134)--(4402,991);\draw (4496,1144)
+--(4563,1092);\draw (4496,1144)--(4550,1228)--(4565,1231)--(4605,1289)--(4586,1335)--(4612,1372)--(4585,1413);\draw 
+(4828,1083)--(4727,1035)--(4656,963);\draw (1397,2862)--(1368,2855)--(1366,2829);\draw (1397,2862)--(1409,2829);\draw 
+(1397,2862)--(1402,2871)--(1431,2886)--(1421,2914)--(1449,2940)--(1441,2983);\draw (1402,2871)--(1386,2897)
+--(1360,2898);\draw (7244,1316)--(7216,1352)--(7184,1345);\draw (7216,1352)--(7208,1386)--(7211,1417)--(7187,1426);
+\draw (4367,6799)--(4217,6387)--(3680,6427);\draw (4217,6387)--(4435,6052)--(5000,6084)--(5564,6052)--(5655,5655)
+--(5413,5413)--(5500,5000);\draw (7364,8326)--(7365,8413)--(7379,8491);\draw (1316,6550)--(1269,6472);\draw 
+(1393,6583)--(1369,6672)--(1308,6677);\draw (7594,2041)--(7592,2200)--(7359,2295)--(7381,2618)--(6976,3023);\draw 
+(6052,9131)--(6117,9205);\draw (6052,9131)--(6086,9071)--(6144,9064);\draw (6052,9131)--(5950,9091);\draw (2037,5862)
+--(2176,5561)--(2448,5521);\draw (2037,5862)--(2167,6035)--(2092,6306);\draw (2037,5862)--(1882,5852)--(1728,6007);
+\draw (2167,6035)--(2505,6001)--(2610,5731);\draw (2864,1310)--(2882,1275)--(2943,1304);\draw (2882,1275)--(2844,1234)
+--(2933,1126);\draw (2190,3433)--(2560,3492)--(2897,3311);\draw (2092,3693)--(1889,3645)--(1785,3733);\draw 
+(1730,3496)--(1649,3620);\draw (1730,3496)--(1850,3518)--(1889,3645);\draw (1730,3496)--(1711,3403)--(1798,3340);
+\draw (1711,3403)--(1607,3341)--(1529,3377);\draw (8683,7244)--(8647,7216)--(8654,7184);\draw (8647,7216)--(8613,7208)
+--(8582,7211)--(8573,7187);\draw (1431,2886)--(1458,2881)--(1480,2854);\draw (1421,2914)--(1403,2916)--(1383,2949);
+\draw (3034,8277)--(3010,8203)--(2932,8218)--(2840,8176);\draw (3034,8277)--(2981,8309)--(2934,8284)--(2900,8328)
+--(2921,8360)--(2900,8414)--(2859,8437)--(2809,8405);\draw (3034,8277)--(3096,8297)--(3165,8227);\draw (3096,8297)
+--(3112,8367)--(3168,8385);\draw (1277,6169)--(1312,6136)--(1379,6126)--(1373,6060);\draw (1312,6136)--(1294,6088);
+\draw (1051,3840)--(1010,3818)--(1011,3751);\draw (1051,3840)--(1042,3880)--(1004,3886)--(981,3848)--(1010,3818);
+\draw (1051,3840)--(1095,3820)--(1094,3751);\draw (1042,3880)--(1072,3933);\draw (1595,5573)--(1671,5667)--(1750,5658)
+--(1823,5500);\draw (1595,5573)--(1512,5601)--(1483,5677)--(1400,5675)--(1298,5761)--(1332,5914);\draw (1595,5573)
+--(1584,5482)--(1527,5463);\draw (1584,5482)--(1703,5404);\draw (2886,8568)--(2881,8541)--(2854,8519)--(2816,8535);
+\draw (924,6278)--(869,6197);\draw (868,6052)--(908,5950)--(872,5856);\draw (908,5950)--(1001,5974)--(1015,6033);
+\draw (6886,1305)--(6809,1341);\draw (8140,3087)--(7948,3054)--(7994,2811)--(7961,2746)--(8067,2547);\draw (8879,3551)
+--(8832,3630)--(8846,3717)--(8905,3751)--(8988,3751);\draw (8873,7066)--(9174,6932);\draw (8873,7066)--(8765,7155)
+--(8721,7201);\draw (8873,7066)--(8801,6974);\draw (8765,7155)--(8724,7117);\draw (8367,3112)--(8385,3168)
+--(8447,3182)--(8489,3131)--(8547,3115);\draw (8297,3096)--(8277,3034)--(8203,3010);\draw (5360,734)--(5416,788)
+--(5478,775);\draw (1730,6503)--(1711,6596);\draw (1649,6379)--(1785,6266);\draw (8489,2301)--(8274,2363)--(8108,2232)
+;\draw (8274,2363)--(8224,2520);\draw (9205,3882)--(9131,3947)--(9071,3913)--(9064,3855)--(9130,3802);\draw 
+(3115,8547)--(3062,8568)--(3037,8623);\draw (5407,845)--(5416,788);\draw (5407,845)--(5333,879);\draw (5407,845)
+--(5468,879)--(5516,828);\draw (7155,1234)--(7066,1126)--(6932,825);\draw (7155,1234)--(7201,1278);\draw (7155,1234)
+--(7117,1275);\draw (9999,6082)--(9999,5316)--(9999,4683);\draw (9999,5316)--(9523,5290)--(9361,5413);\draw 
+(1390,5465)--(1348,5460)--(1296,5511)--(1228,5449);\draw (8394,3275)--(8457,3241)--(8447,3182);\draw (1585,7099)
+--(1550,7062);\draw (2661,6197)--(2505,6001);\draw (2661,6197)--(2560,6507)--(2190,6566);\draw (2661,6197)
+--(2947,6155)--(2999,5768);\draw (2947,6155)--(3117,6384);\draw (8624,6802)--(8586,6722)--(8519,6712);\draw 
+(8586,6722)--(8630,6672)--(8691,6677)--(8719,6753);\draw (3062,1558)--(3112,1632);\draw (3062,1558)--(3131,1510);
+\draw (3062,1558)--(3034,1549)--(2993,1579);\draw (3034,1549)--(3018,1460)--(3062,1431);\draw (9182,4407)--(9272,4392)
+;\draw (9182,4407)--(9171,4483)--(9224,4521)--(9303,4489);\draw (9182,4407)--(9052,4356);\draw (3327,953)--(3067,825);
+\draw (6974,1198)--(7066,1126);\draw (5432,1009)--(5482,960)--(5597,991);\draw (5436,1092)--(5503,1144);\draw 
+(2983,1441)--(3018,1460);\draw (638,4586)--(476,4709)--(0,4683)--(0,3917);\draw (734,4639)--(788,4583)--(775,4521);
+\draw (8801,3025)--(8781,3129)--(8779,3224);\draw (9052,5643)--(9034,5755)--(9127,5856);\draw (9034,5755)--(8903,5860)
+--(8753,5743)--(8701,5761)--(8667,5914);\draw (1172,4781)--(1269,4786)--(1319,4879);\draw (1269,4786)--(1269,4688);
+\draw (5000,5500)--(5413,5413);\draw (4586,5413)--(4344,5655)--(3947,5564)--(3915,5000)--(3947,4435)--(4344,4344);
+\draw (3437,8535)--(3416,8606)--(3449,8683)--(3527,8730);\draw (3416,8606)--(3327,8630);\draw (1051,6159)--(1095,6179)
+--(1094,6248);\draw (1532,2713)--(1528,2761)--(1477,2779)--(1441,2758)--(1441,2711);\draw (1577,2698)--(1586,2634);
+\draw (476,4709)--(599,4918);\draw (4727,9208)--(4867,9256);\draw (6384,6882)--(6155,7052);\draw (868,3947)
+--(794,3882);\draw (868,3947)--(908,4049);\draw (868,3947)--(928,3913)--(935,3855)--(869,3802);\draw (1345,2815)
+--(1352,2783)--(1316,2755);\draw (6228,8783)--(6222,8732);\draw (1296,4488)--(1348,4539)--(1390,4534);\draw 
+(1348,4539)--(1335,4586)--(1289,4605);\draw (1464,3437)--(1393,3416)--(1316,3449)--(1269,3527);\draw (1393,3416)
+--(1369,3327)--(1308,3322)--(1280,3246);\draw (1632,6887)--(1614,6831)--(1552,6817);\draw (1614,6831)--(1649,6766)
+--(1754,6783)--(1798,6659);\draw (8394,6724)--(8457,6758);\draw (3054,2051)--(3353,2108);\draw (4392,9272)
+--(4197,9276);\draw (5413,8664)--(5460,8651)--(5465,8609);\draw (8796,6598)--(8732,6608)--(8691,6677);\draw 
+(8816,6514)--(8879,6448)--(9009,6459);\draw (1203,6598)--(1267,6608);\draw (4550,8771)--(4496,8855)--(4431,8865);
+\draw (4550,8771)--(4488,8703)--(4433,8695);\draw (4550,8771)--(4565,8768)--(4605,8710)--(4671,8707)--(4688,8730)
+--(4675,8799)--(4712,8838);\draw (4565,8768)--(4623,8819)--(4620,8875);\draw (2921,1639)--(2900,1671);\draw 
+(2900,1585)--(2937,1550);\draw (8240,4776)--(8296,4595)--(8176,4499);\draw (8296,4595)--(8415,4517)--(8472,4536);
+\draw (8626,3939)--(8620,3873)--(8540,3843)--(8550,3719);\draw (8620,3873)--(8687,3863);\draw (7426,1421)--(7698,1510)
+--(7987,1489);\draw (7379,1508)--(7365,1586)--(7364,1673);\draw (6646,7891)--(6945,7948);\draw (1379,6126)
+--(1459,6156)--(1449,6280);\draw (1459,6156)--(1503,6056);\draw (3645,1889)--(3518,1850);\draw (6056,8496)
+--(6156,8540);\draw (1474,4613)--(1527,4536)--(1465,4470)--(1437,4473);\draw (1527,4536)--(1584,4517)--(1595,4426);
+\draw (8578,2914)--(8550,2940)--(8558,2983)--(8604,2983);\draw (8550,2940)--(8520,2910)--(8495,2905);\draw (6222,1267)
+--(6228,1216);\draw (8328,2900)--(8284,2934)--(8218,2932);\draw (8284,2934)--(8309,2981)--(8358,2970);\draw 
+(8328,7099)--(8329,7172);\draw (8590,2829)--(8573,2812);\draw (8590,2829)--(8613,2818);\draw (8590,2829)--(8602,2862)
+--(8631,2855)--(8633,2829);\draw (8602,2862)--(8597,2871);\draw (5171,8916)--(5272,8964)--(5343,9036);\draw 
+(5218,8827)--(5213,8730);\draw (1120,3551)--(1183,3485);\draw (7594,7958)--(7592,7799)--(7799,7592)--(7958,7594)
+--(8108,7767);\draw (7592,7799)--(7359,7704)--(7381,7381)--(7704,7359)--(7799,7592);\draw (7113,1431)--(7118,1458)
+--(7145,1480);\draw (7085,1421)--(7083,1403);\draw (1403,7083)--(1386,7102);\draw (7389,4268)--(7494,3998)
+--(7832,3964)--(7907,3693);\draw (1772,6834)--(1754,6783);\draw (1702,6903)--(1722,6965)--(1796,6989);\draw 
+(3322,1308)--(3246,1280);\draw (3322,1308)--(3391,1267)--(3449,1316)--(3527,1269)--(3485,1183)--(3551,1120);\draw 
+(3322,1308)--(3327,1369)--(3416,1393)--(3449,1316);\draw (3327,1369)--(3277,1413);\draw (2618,2618)--(2640,2295)
+--(2407,2200)--(2200,2407);\draw (1448,4700)--(1368,4670)--(1292,4671);\draw (3190,1341)--(3113,1305)--(3129,1218)
+--(3025,1198);\draw (1234,2844)--(1275,2882)--(1304,2943);\draw (6282,1153)--(6369,1167)--(6394,1260);\draw 
+(6369,1167)--(6448,1120)--(6459,990);\draw (6691,1145)--(6775,1220);\draw (5561,2176)--(5862,2037)--(6035,2167);\draw 
+(5862,2037)--(5852,1882);\draw (1671,4332)--(1566,4240)--(1518,4120);\draw (1566,4240)--(1483,4322);\draw (6033,1015)
+--(6076,983);\draw (6622,1529)--(6658,1607)--(6596,1711);\draw (6658,1607)--(6724,1605)--(6766,1649);\draw (2788,8582)
+--(2812,8573);\draw (2788,8582)--(2758,8558);\draw (2788,8582)--(2791,8613)--(2783,8647)--(2755,8683)--(2798,8721);
+\draw (2791,8613)--(2818,8613);\draw (8218,7067)--(8203,6989)--(8140,6912);\draw (8203,6989)--(8277,6965)--(8309,7018)
+--(8284,7065);\draw (4332,8328)--(4240,8433)--(4120,8481);\draw (4341,8249)--(4147,8117);\draw (8613,7102)
+--(8639,7101)--(8650,7070)--(8695,7056);\draw (8613,7102)--(8596,7083)--(8616,7050)--(8650,7070);\draw (8613,7102)
+--(8597,7128)--(8568,7113)--(8578,7085)--(8550,7059)--(8558,7016);\draw (8597,7128)--(8602,7137)--(8631,7144)
+--(8633,7170);\draw (6394,8739)--(6310,8682);\draw (3625,1567)--(3437,1464)--(3377,1529);\draw (7000,4231)
+--(7052,3844)--(7338,3802)--(7494,3998);\draw (7052,3844)--(6882,3615);\draw (3933,8927)--(3880,8957)--(3840,8948)
+--(3818,8989)--(3751,8988);\draw (1449,2940)--(1479,2910)--(1504,2905);\draw (3912,8774)--(3907,8768);\draw 
+(1368,2855)--(1350,2872);\draw (1750,4341)--(1823,4499)--(1977,4574);\draw (6562,1464)--(6583,1393)--(6550,1316)
+--(6472,1269);\draw (7359,2295)--(7253,2038)--(7452,1932);\draw (7253,2038)--(7188,2005);\draw (1413,5936)
+--(1518,5879)--(1585,5983);\draw (8679,6050)--(8711,5995);\draw (7089,1479)--(7118,1458);\draw (1426,2812)
+--(1417,2788)--(1441,2758);\draw (1417,2788)--(1386,2791)--(1352,2783);\draw (8701,5761)--(8599,5675)--(8516,5677)
+--(8487,5601);\draw (8562,4473)--(8634,4398)--(8599,4324);\draw (8634,4398)--(8695,4433)--(8778,4379)--(8865,4431)
+--(9008,4402);\draw (2829,1409)--(2812,1426);\draw (2829,1409)--(2818,1386);\draw (2829,1409)--(2862,1397)
+--(2855,1368);\draw (8631,4670)--(8551,4700);\draw (8631,4670)--(8627,4612)--(8586,4585);\draw (8631,4670)
+--(8707,4671)--(8710,4605)--(8768,4565)--(8771,4550)--(8855,4496)--(8865,4431);\draw (8707,4671)--(8730,4688)
+--(8799,4675)--(8838,4712)--(8827,4781)--(8916,4828)--(8911,5000)--(9165,5000)--(9256,5132);\draw (8631,2855)
+--(8649,2872);\draw (8768,5434)--(8819,5376)--(8875,5379);\draw (8711,4004)--(8667,4085);\draw (8711,4004)
+--(8679,3949);\draw (8711,4004)--(8777,3986);\draw (1279,6995)--(1320,6947)--(1305,6886);\draw (4592,9154)
+--(4583,9211)--(4639,9265);\draw (4592,9154)--(4666,9120);\draw (4592,9154)--(4531,9120);\draw (7065,1715)
+--(7018,1690)--(6965,1722)--(6989,1796);\draw (7099,1671)--(7172,1670);\draw (3719,8550)--(3689,8682)--(3605,8739);
+\draw (6976,6976)--(7381,7381);\draw (8651,5460)--(8664,5413)--(8710,5394);\draw (2167,3964)--(2037,4137);\draw 
+(7313,1495)--(7286,1532)--(7238,1528)--(7220,1477);\draw (8948,3840)--(8957,3880)--(8927,3933)--(8984,3966)
+--(8998,4025)--(9091,4049)--(9127,4143);\draw (8904,3820)--(8905,3751);\draw (8873,3944)--(8927,3933);\draw 
+(8873,3944)--(8842,4001);\draw (8873,3944)--(8842,3901)--(8847,3846);\draw (3944,8873)--(4001,8842)--(3986,8777);
+\draw (6608,8732)--(6598,8796)--(6514,8816);\draw (8495,7094)--(8520,7089)--(8550,7059);\draw (6831,1614)--(6887,1632)
+--(6903,1702)--(6834,1772);\draw (6887,8367)--(6937,8441)--(6868,8489);\draw (6831,8385)--(6817,8447);\draw 
+(6974,8801)--(6995,8720);\draw (8732,6608)--(8683,6550);\draw (8721,2798)--(8765,2844)--(8873,2933);\draw (1386,2818)
+--(1386,2791);\draw (7211,8582)--(7208,8613)--(7216,8647);\draw (3848,981)--(3886,1004)--(3880,1042)--(3840,1051);
+\draw (3855,935)--(3913,928)--(3947,868)--(3882,794);\draw (4499,5000)--(4586,4586);\draw (3949,8679)--(4004,8711);
+\draw (7078,1639)--(7029,1641)--(7006,1579);\draw (7029,1641)--(7018,1690);\draw (8679,3052)--(8694,3113)--(8658,3190)
+;\draw (8623,3037)--(8568,3062);\draw (1722,3034)--(1796,3010)--(1781,2932);\draw (1722,3034)--(1690,2981);\draw 
+(1722,3034)--(1702,3096);\draw (8781,3129)--(8694,3113);\draw (7958,7594)--(8067,7452)--(8224,7479);\draw (2108,3353)
+--(2051,3054)--(1859,3087)--(1772,3165);\draw (1348,5460)--(1335,5413);\draw (3113,8694)--(3190,8658);\draw (879,5333)
+--(845,5407)--(788,5416);\draw (5315,8891)--(5272,8964);\draw (3087,8140)--(3010,8203);\draw (7426,8578)--(7698,8489)
+--(7987,8510)--(8375,8908);\draw (7698,8489)--(7636,8274)--(7767,8108);\draw (4488,1296)--(4550,1228);\draw 
+(4488,1296)--(4433,1304)--(4379,1221)--(4431,1134);\draw (4488,1296)--(4539,1348)--(4534,1390);\draw (4433,1304)
+--(4398,1365)--(4473,1437);\draw (2051,3054)--(2005,2811);\draw (4781,8827)--(4786,8730)--(4879,8680);\draw 
+(1477,7220)--(1528,7238);\draw (6013,1222)--(6087,1225)--(6092,1231)--(6153,1234);\draw (8609,4534)--(8651,4539)
+--(8703,4488)--(8771,4550);\draw (5983,8414)--(5879,8481)--(5936,8586);\draw (1279,3004)--(1198,3025);\draw 
+(1095,3820)--(1152,3846)--(1195,3821);\draw (1152,3846)--(1157,3901)--(1126,3944);\draw (5081,9400)--(5132,9256)
+--(5000,9165);\draw (5761,8701)--(5743,8753)--(5620,8778)--(5568,8865)--(5597,9008);\draw (5743,8753)--(5860,8903);
+\draw (1316,3449)--(1267,3391)--(1203,3401);\draw (5879,8481)--(5759,8433)--(5677,8516);\draw (8360,2921)--(8414,2900)
+--(8437,2859)--(8405,2809)--(8415,2783);\draw (9224,5478)--(9211,5416);\draw (3200,4367)--(3612,4217)--(3572,3680);
+\draw (2999,4231)--(2947,3844)--(2661,3802)--(2505,3998);\draw (5643,947)--(5755,965);\draw (7016,1441)--(6981,1460);
+\draw (983,6076)--(1004,6113);\draw (4332,1671)--(4240,1566)--(4322,1483);\draw (4240,1566)--(4120,1518);\draw 
+(4268,7389)--(4231,7000);\draw (1001,4025)--(1089,4083)--(1096,4139)--(965,4244)--(872,4143);\draw (1218,3129)
+--(1305,3113)--(1320,3052);\draw (1305,3113)--(1341,3190);\draw (1504,7094)--(1479,7089)--(1449,7059)--(1421,7085);
+\draw (6087,1225)--(6098,1157);\draw (9523,5290)--(9400,5081);\draw (3449,8683)--(3391,8732)--(3401,8796);\draw 
+(3391,8732)--(3322,8691);\draw (6868,1510)--(6937,1558)--(6965,1549);\draw (1725,7636)--(1775,7479);\draw (1269,5213)
+--(1172,5218);\draw (1278,7201)--(1234,7155)--(1126,7066);\draw (1690,7018)--(1722,6965);\draw (1124,4620)
+--(1180,4623)--(1231,4565);\draw (1108,4684)--(1035,4727)--(1083,4828);\draw (1267,3391)--(1308,3322);\draw 
+(2560,6507)--(2897,6688);\draw (4565,1231)--(4623,1180)--(4620,1124);\draw (4623,1180)--(4675,1200)--(4712,1161);
+\draw (5000,1268)--(4879,1319)--(4820,1457);\draw (1483,5677)--(1566,5759)--(1671,5667);\draw (1400,5675)--(1365,5601)
+--(1437,5526);\draw (2921,8360)--(2970,8358)--(2993,8420)--(3034,8450)--(3018,8539)--(3062,8568);\draw (2900,8328)
+--(2827,8329);\draw (1373,3939)--(1379,3873)--(1459,3843)--(1503,3943);\draw (8724,2882)--(8765,2844);\draw 
+(1673,7364)--(1586,7365)--(1508,7379);\draw (1586,7365)--(1577,7301)--(1532,7286);\draw (1823,4499)--(1703,4595)
+--(1759,4776);\draw (4781,1172)--(4786,1269)--(4879,1319);\draw (5677,1483)--(5675,1400);\draw (3998,2505)
+--(3964,2167);\draw (6672,8630)--(6722,8586)--(6802,8624)--(6884,8547);\draw (1409,7170)--(1426,7187);\draw 
+(1409,7170)--(1386,7181)--(1366,7170);\draw (1409,7170)--(1397,7137);\draw (6799,4367)--(6387,4217)--(6052,4435);
+\draw (3308,1145)--(3401,1203)--(3485,1183);\draw (3224,1220)--(3129,1218);\draw (2815,8654)--(2783,8647);\draw 
+(8903,4139)--(8753,4256)--(8778,4379);\draw (8964,5272)--(8916,5171);\draw (8964,5272)--(9036,5343);\draw (8964,5272)
+--(8891,5315);\draw (0,5316)--(0,4683);\draw (8846,6282)--(8832,6369)--(8739,6394);\draw (8832,6369)--(8879,6448);
+\draw (2547,8067)--(2520,8224);\draw (981,3848)--(935,3855);\draw (879,4531)--(828,4483);\draw (879,4531)--(845,4592)
+--(788,4583);\draw (879,4531)--(960,4517)--(991,4402);\draw (960,4517)--(1009,4567);\draw (7823,5561)--(8022,5425)
+--(8069,5222);\draw (7823,5561)--(7551,5521);\draw (7823,5561)--(7962,5862)--(7832,6035);\draw (7962,5862)
+--(8117,5852);\draw (8778,5620)--(8753,5743);\draw (3907,1231)--(3911,1294)--(3949,1320);\draw (3717,8846)
+--(3630,8832);\draw (9120,5468)--(9039,5482);\draw (4137,7962)--(3964,7832);\draw (8520,7089)--(8541,7118)
+--(8568,7113);\draw (8541,7118)--(8519,7145);\draw (1888,3402)--(1850,3518);\draw (8796,3401)--(8854,3308);\draw 
+(4240,8433)--(4322,8516)--(4398,8487);\draw (4322,8516)--(4324,8599)--(4238,8701)--(4085,8667);\draw (8489,3131)
+--(8441,3062);\draw (1542,6758)--(1605,6724)--(1607,6658);\draw (1859,3087)--(1796,3010);\draw (3004,1279)
+--(3052,1320)--(3113,1305);\draw (4534,8609)--(4539,8651)--(4488,8703);\draw (4539,8651)--(4586,8664)--(4605,8710);
+\draw (1269,5311)--(1292,5328)--(1289,5394);\draw (1225,3912)--(1222,3986);\draw (1225,3912)--(1231,3907);\draw 
+(1225,3912)--(1157,3901);\draw (1421,2573)--(1510,2301)--(1489,2012);\draw (1510,2301)--(1725,2363);\draw (4398,1365)
+--(4324,1400);\draw (7216,1708)--(7283,1669);\draw (7211,1417)--(7241,1441);\draw (7170,8590)--(7181,8613)
+--(7170,8633);\draw (7181,8613)--(7208,8613);\draw (6151,981)--(6144,935)--(6197,869)--(6278,924);\draw (6144,935)
+--(6086,928);\draw (3023,6976)--(2618,7381);\draw (6306,7907)--(6035,7832)--(5862,7962);\draw (8768,4565)--(8819,4623)
+--(8875,4620)--(8907,4563)--(8990,4567);\draw (8819,4623)--(8799,4675);\draw (7102,3311)--(7439,3492)--(7809,3433);
+\draw (5658,8249)--(5500,8176)--(5425,8022);\draw (4666,879)--(4592,845)--(4583,788)--(4639,734);\draw (4592,845)
+--(4531,879)--(4483,828);\draw (2669,8623)--(2755,8683);\draw (2934,1715)--(2981,1690)--(2970,1641);\draw (2981,1690)
+--(3034,1722)--(3010,1796);\draw (3818,8989)--(3848,9018)--(3855,9064)--(3802,9130);\draw (2859,8437)--(2870,8486)
+--(2854,8519);\draw (2900,8414)--(2937,8449)--(2993,8420);\draw (8414,2900)--(8449,2937);\draw (7962,4137)
+--(7832,3964);\draw (4586,638)--(4709,476);\draw (1152,6153)--(1095,6179);\draw (3496,1730)--(3403,1711);\draw 
+(7216,8415)--(7238,8471)--(7286,8467)--(7313,8504);\draw (7190,8405)--(7172,8329);\draw (8534,4470)--(8487,4398);
+\draw (9165,5000)--(9256,4867)--(9400,4918);\draw (5436,8907)--(5503,8855)--(5568,8865);\draw (8627,4612)--(8664,4586)
+--(8710,4605);\draw (5860,1096)--(5743,1246)--(5761,1298);\draw (5743,1246)--(5620,1221);\draw (8277,3034)
+--(8309,2981);\draw (6159,1051)--(6179,1095)--(6248,1094);\draw (6179,1095)--(6153,1152);\draw (1096,5860)
+--(1246,5743)--(1221,5620)--(1134,5568);\draw (8176,5500)--(8022,5425);\draw (8176,5500)--(8296,5404)--(8240,5223);
+\draw (8176,5500)--(8249,5658);\draw (8296,5404)--(8415,5482)--(8404,5573);\draw (983,3923)--(928,3913);\draw 
+(983,3923)--(1015,3966);\draw (983,3923)--(1004,3886);\draw (8149,3518)--(8110,3645);\draw (5343,963)--(5272,1035)
+--(5171,1083);\draw (8491,7379)--(8413,7365)--(8326,7364);\draw (8413,7365)--(8422,7301);\draw (2573,1421)
+--(2301,1510)--(2012,1489)--(1624,1091);\draw (2301,1510)--(2363,1725)--(2232,1891);\draw (5387,8627)--(5329,8631);
+\draw (4700,1448)--(4670,1368)--(4612,1372);\draw (1386,7181)--(1386,7208)--(1352,7216)--(1316,7244);\draw (4521,775)
+--(4583,788);\draw (5768,2999)--(5731,2610);\draw (3034,8450)--(3062,8441)--(3131,8489);\draw (3062,8441)--(3112,8367)
+;\draw (3911,1294)--(3863,1312)--(3830,1277);\draw (7000,5768)--(7052,6155)--(7338,6197)--(7494,6001);\draw 
+(2012,1489)--(1963,1826);\draw (8631,7144)--(8649,7127)--(8689,7135);\draw (8649,7127)--(8639,7101);\draw (2940,1449)
+--(2910,1479)--(2905,1504);\draw (8634,5601)--(8599,5675);\draw (1518,5879)--(1566,5759);\draw (8277,6965)
+--(8297,6903)--(8227,6834);\draw (8176,7159)--(7994,7188)--(7948,6945);\draw (3717,1153)--(3771,1216)--(3821,1195);
+\draw (9224,4521)--(9211,4583)--(9265,4639);\draw (9171,4483)--(9120,4531)--(9154,4592)--(9211,4583);\draw (4016,8414)
+--(3992,8271);\draw (5413,638)--(5290,476)--(5316,0);\draw (1775,2520)--(1932,2547);\draw (3437,1464)--(3416,1393);
+\draw (3018,8539)--(2983,8558);\draw (1310,2864)--(1275,2882);\draw (4623,8819)--(4675,8799);\draw (960,5482)
+--(879,5468)--(828,5516);\draw (879,5468)--(845,5407);\draw (7208,1386)--(7181,1386);\draw (7183,8535)--(7220,8522)
+--(7241,8558);\draw (7145,8519)--(7118,8541)--(7113,8568);\draw (9205,6117)--(9130,6197);\draw (2916,1403)
+--(2914,1421);\draw (3911,8705)--(3863,8687);\draw (8730,5213)--(8730,5311);\draw (9174,3067)--(9046,3327);\draw 
+(1670,2827)--(1671,2900);\draw (1562,2859)--(1594,2809);\draw (1562,2859)--(1513,2870);\draw (1562,2859)--(1585,2900)
+--(1639,2921);\draw (1550,2937)--(1585,2900);\draw (8586,5414)--(8627,5387)--(8664,5413);\draw (3873,1379)
+--(3863,1312);\draw (5759,8433)--(5667,8328);\draw (7704,7359)--(7961,7253)--(8067,7452);\draw (2669,1376)
+--(2755,1316);\draw (4675,1200)--(4688,1269)--(4786,1269);\draw (8732,6222)--(8682,6310);\draw (9361,4586)
+--(9523,4709);\draw (2176,4438)--(2448,4478);\draw (947,4356)--(965,4244);\draw (8329,2827)--(8405,2809);\draw 
+(1452,3115)--(1431,3062);\draw (4684,8891)--(4727,8964);\draw (1375,3197)--(1413,3277)--(1480,3287);\draw (4379,8778)
+--(4256,8753)--(4139,8903)--(4244,9034);\draw (1368,5329)--(1448,5299)--(1457,5179);\draw (1368,5329)--(1372,5387);
+\draw (1368,5329)--(1292,5328);\draw (7170,1409)--(7137,1397)--(7144,1368);\draw (7137,1397)--(7128,1402);\draw 
+(1889,6354)--(1850,6481);\draw (8875,4620)--(8891,4684)--(8838,4712);\draw (8907,4563)--(8855,4496);\draw (3518,8149)
+--(3496,8269);\draw (3518,8149)--(3645,8110);\draw (3518,8149)--(3402,8111)--(3340,8201);\draw (1180,4623)
+--(1200,4675);\draw (5272,9208)--(5132,9256);\draw (4006,585)--(4197,723);\draw (7961,7253)--(7994,7188);\draw 
+(1298,4238)--(1246,4256)--(1096,4139);\draw (8433,5759)--(8328,5667);\draw (8433,5759)--(8481,5879);\draw (8433,5759)
+--(8516,5677);\draw (6319,6427)--(5782,6387)--(5632,6799);\draw (8910,5916)--(8903,5860);\draw (6153,8765)
+--(6178,8804);\draw (6092,8768)--(6088,8705)--(6050,8679);\draw (5434,1231)--(5394,1289)--(5328,1292)--(5311,1269)
+--(5324,1200);\draw (2910,8520)--(2940,8550);\draw (2910,8520)--(2905,8495)--(2870,8486);\draw (2910,8520)
+--(2881,8541);\draw (3615,6882)--(3844,7052);\draw (8910,4083)--(8998,4025);\draw (4398,8634)--(4324,8599);\draw 
+(8535,3437)--(8470,3377);\draw (6117,794)--(6197,869);\draw (1304,7056)--(1275,7117)--(1310,7135);\draw (5218,1172)
+--(5213,1269)--(5120,1319);\draw (5213,1269)--(5311,1269);\draw (8385,6831)--(8367,6887)--(8297,6903);\draw 
+(1386,2897)--(1403,2916);\draw (1512,5601)--(1465,5529);\draw (1703,4595)--(1584,4517);\draw (8582,7211)--(8558,7241);
+\draw (6052,5564)--(5655,5655);\draw (5950,908)--(6052,868);\draw (7439,3492)--(7338,3802);\draw (8558,7288)
+--(8504,7313);\draw (8916,4828)--(8964,4727)--(9036,4656);\draw (8520,2910)--(8541,2881)--(8568,2886);\draw 
+(2686,8504)--(2713,8467)--(2761,8471)--(2779,8522);\draw (1369,6672)--(1413,6722);\draw (8630,6672)--(8606,6583);
+\draw (8596,2916)--(8613,2897);\draw (6598,1203)--(6608,1267)--(6677,1308)--(6753,1280);\draw (6608,1267)--(6550,1316)
+;\draw (4083,1089)--(4025,1001);\draw (2981,8309)--(2970,8358);\draw (8551,5299)--(8631,5329)--(8707,5328);\draw 
+(7891,3353)--(7948,3054);\draw (8988,6248)--(8989,6181)--(9018,6151)--(9064,6144);\draw (7216,8291)--(7159,8176)
+--(7188,7994);\draw (8948,6159)--(8989,6181);\draw (8948,6159)--(8957,6119)--(8995,6113)--(9018,6151);\draw 
+(8948,6159)--(8904,6179);\draw (8957,6119)--(8927,6066);\draw (8627,5387)--(8631,5329);\draw (8408,5117)--(8408,4882);
+\draw (3311,2897)--(3492,2560)--(3433,2190);\draw (3492,2560)--(3802,2661);\draw (2620,8491)--(2634,8413)--(2635,8326)
+;\draw (2634,8413)--(2698,8422)--(2713,8467);\draw (6113,8995)--(6076,9016)--(6086,9071);\draw (3880,1042)
+--(3933,1072);\draw (9256,4867)--(9208,4727);\draw (5000,834)--(4867,743)--(4918,599);\draw (4867,743)--(4727,791);
+\draw (1144,5503)--(1092,5436);\draw (1448,5299)--(1474,5386);\draw (845,4592)--(879,4666);\draw (3912,1225)
+--(3901,1157);\draw (1234,7155)--(1275,7117);\draw (2881,1458)--(2910,1479);\draw (3037,1376)--(3052,1320);\draw 
+(4001,8842)--(4083,8910)--(4025,8998);\draw (4583,9211)--(4521,9224);\draw (6937,8441)--(6965,8450)--(7006,8420);
+\draw (8664,4586)--(8651,4539);\draw (3117,3615)--(2947,3844);\draw (1882,5852)--(1750,5658);\draw (5387,1372)
+--(5414,1413);\draw (5387,1372)--(5413,1335)--(5394,1289);\draw (5387,1372)--(5329,1368)--(5299,1448);\draw 
+(5329,1368)--(5328,1292);\draw (8586,4063)--(8481,4120);\draw (7070,8650)--(7050,8616);\draw (3572,6319)--(3612,5782)
+--(3200,5632);\draw (3612,5782)--(3947,5564);\draw (2862,1397)--(2871,1402);\draw (6809,8658)--(6802,8624);\draw 
+(6886,8694)--(6947,8679);\draw (6448,1120)--(6514,1183);\draw (8695,4433)--(8703,4488);\draw (4435,6052)--(4344,5655);
+\draw (8842,3901)--(8774,3912);\draw (8496,3943)--(8540,3843);\draw (2934,8284)--(2932,8218);\draw (3848,9018)
+--(3886,8995)--(3880,8957);\draw (3855,9064)--(3913,9071);\draw (3216,1754)--(3165,1772);\draw (3233,1649)
+--(3275,1605)--(3341,1607);\draw (1294,3911)--(1312,3863)--(1277,3830)--(1267,3777)--(1216,3771);\draw (5425,1977)
+--(5500,1823)--(5404,1703);\draw (6583,8606)--(6562,8535);\draw (7159,8176)--(7067,8218);\draw (3947,868)--(4049,908);
+\draw (7958,2405)--(7799,2407)--(7592,2200);\draw (4238,1298)--(4256,1246)--(4379,1221);\draw (6802,1375)--(6722,1413)
+--(6712,1480);\draw (6884,1452)--(6937,1431);\draw (9018,3848)--(8989,3818);\draw (9018,3848)--(9064,3855);\draw 
+(9018,3848)--(8995,3886)--(8957,3880);\draw (6266,8214)--(6379,8350);\draw (8819,5376)--(8799,5324);\draw (8604,7016)
+--(8616,7050);\draw (3353,7891)--(3402,8111);\draw (638,5413)--(476,5290);\draw (6092,1231)--(6088,1294)--(6050,1320);
+\draw (8535,7183)--(8522,7220);\draw (8984,6033)--(9016,6076)--(9071,6086);\draw (1246,4256)--(1221,4379);\draw 
+(7099,8414)--(7062,8449);\draw (5879,1518)--(5759,1566);\draw (5983,1585)--(6007,1728);\draw (5573,8404)--(5482,8415)
+--(5463,8472);\draw (2844,1234)--(2798,1278);\draw (1413,3277)--(1369,3327);\draw (4786,8730)--(4688,8730);\draw 
+(2905,8495)--(2937,8449);\draw (8995,6113)--(9016,6076);\draw (3241,1542)--(3275,1605);\draw (4605,1289)--(4671,1292)
+--(4688,1269);\draw (4586,1335)--(4539,1348);\draw (3886,8995)--(3923,9016);\draw (4435,3947)--(4217,3612)
+--(4367,3200);\draw (6598,8796)--(6691,8854);\draw (1365,5601)--(1304,5566)--(1221,5620);\draw (1304,5566)
+--(1296,5511);\draw (1449,7059)--(1441,7016);\draw (1479,7089)--(1458,7118);\draw (1352,7216)--(1345,7184);\draw 
+(1386,7208)--(1417,7211);\draw (1465,4470)--(1512,4398);\draw (1234,3846)--(1277,3830);\draw (3391,1267)--(3401,1203);
+\draw (7238,8471)--(7220,8522);\draw (5564,6052)--(5782,6387);\draw (5500,8176)--(5404,8296)--(5223,8240)--(5222,8069)
+;\draw (5404,8296)--(5482,8415);\draw (7987,8510)--(8036,8173);\draw (5413,1335)--(5460,1348);\draw (4139,1096)
+--(4256,1246);\draw (4531,879)--(4517,960);\draw (2661,3802)--(2560,3492);\draw (6834,8227)--(6783,8245);\draw 
+(7155,8765)--(7117,8724);\draw (8827,4781)--(8730,4786)--(8680,4879)--(8731,5000);\draw (1479,2910)--(1458,2881);
+\draw (8832,3630)--(8739,3605)--(8682,3689);\draw (8739,3605)--(8730,3527);\draw (3689,1317)--(3605,1260)--(3630,1167)
+;\draw (1368,4670)--(1372,4612)--(1413,4585);\draw (7479,8224)--(7636,8274);\draw (5658,1750)--(5500,1823);\draw 
+(4563,8907)--(4496,8855);\draw (1376,6962)--(1320,6947);\draw (8774,6087)--(8768,6092);\draw (3680,3572)--(4217,3612);
+\draw (4670,1368)--(4671,1292);\draw (5290,476)--(5081,599);\draw (9154,4592)--(9120,4666);\draw (9120,4531)
+--(9039,4517);\draw (6758,8457)--(6712,8519)--(6622,8470);\draw (5223,8240)--(5117,8408);\draw (8732,3777)
+--(8783,3771)--(8846,3717);\draw (3612,4217)--(3947,4435);\draw (9091,4049)--(9131,3947);\draw (8367,6887)
+--(8441,6937);\draw (5607,727)--(5802,723);\draw (6481,1850)--(6597,1888);\draw (5526,8562)--(5601,8634)--(5675,8599);
+\draw (5601,8634)--(5566,8695)--(5620,8778);\draw (8519,3287)--(8457,3241);\draw (8486,2870)--(8437,2859);\draw 
+(3275,8394)--(3241,8457);\draw (6722,1413)--(6672,1369)--(6677,1308);\draw (6035,7832)--(6001,7494);\draw (5468,879)
+--(5482,960);\draw (1510,6868)--(1558,6937);\draw (4700,8551)--(4670,8631)--(4671,8707);\draw (2108,6646)--(2051,6945)
+;\draw (6566,2190)--(6507,2560);\draw (6306,2092)--(6354,1889);\draw (3096,1702)--(3034,1722);\draw (5272,1035)
+--(5315,1108);\draw (6937,8568)--(6981,8539)--(7016,8558);\draw (6981,8539)--(6965,8450);\draw (6903,1702)
+--(6965,1722);\draw (6887,1632)--(6937,1558);\draw (963,4656)--(1035,4727);\draw (3527,1269)--(3605,1260);\draw 
+(3308,8854)--(3224,8779);\draw (9071,3913)--(9016,3923)--(8984,3966);\draw (1267,3777)--(1317,3689);\draw (1145,3308)
+--(1220,3224);\draw (1823,7159)--(2005,7188);\draw (4586,8664)--(4612,8627)--(4585,8586);\draw (8620,6126)
+--(8540,6156)--(8496,6056);\draw (3615,3117)--(3844,2947);\draw (2761,8471)--(2783,8415);\draw (1089,5916)
+--(1001,5974);\draw (1605,6724)--(1649,6766);\draw (6932,9174)--(6672,9046);\draw (6088,8705)--(6136,8687);\draw 
+(1607,3341)--(1605,3275)--(1649,3233);\draw (1298,5761)--(1246,5743);\draw (3777,8732)--(3689,8682);\draw (1632,3112)
+--(1558,3062);\draw (6136,1312)--(6088,1294);\draw (7286,8467)--(7301,8422)--(7270,8387);\draw (7301,8422)
+--(7365,8413);\draw (8522,2779)--(8558,2758);\draw (8522,2779)--(8535,2816);\draw (8522,2779)--(8471,2761);\draw 
+(5460,8651)--(5511,8703)--(5449,8771)--(5434,8768);\draw (1089,4083)--(1157,4001);\draw (9276,4197)--(9414,4006);
+\draw (8783,3771)--(8804,3821);\draw (8590,7170)--(8602,7137);\draw (8613,7181)--(8613,7208);\draw (9016,3923)
+--(8995,3886);\draw (1379,3873)--(1312,3863);\draw (1605,3275)--(1542,3241);\draw (7102,6688)--(7439,6507)
+--(7809,6566);\draw (7439,6507)--(7338,6197);\draw (7381,2618)--(7704,2640)--(7799,2407);\draw (8680,4879)
+--(8542,4820);\draw (8730,4786)--(8730,4688);\draw (8541,2881)--(8519,2854);\draw (8471,7238)--(8467,7286);\draw 
+(8326,2635)--(8413,2634);\draw (6775,8779)--(6870,8781);\draw (6903,8297)--(6965,8277)--(6989,8203);\draw (6387,4217)
+--(6427,3680);\draw (3840,8948)--(3820,8904);\draw (8176,2840)--(7994,2811);\draw (8578,7085)--(8596,7083);\draw 
+(2012,8510)--(2301,8489)--(2573,8578);\draw (2176,5561)--(1977,5425);\draw (3551,8879)--(3485,8816);\draw (5503,8855)
+--(5449,8771);\draw (8415,5482)--(8472,5463);\draw (8404,4426)--(8415,4517);\draw (6965,8277)--(7018,8309);\draw 
+(8658,6809)--(8694,6886);\draw (3054,7948)--(2811,7994);\draw (8701,4238)--(8753,4256);\draw (7050,1383)--(7016,1395);
+\draw (2811,2005)--(2746,2038)--(2547,1932);\draw (2363,1725)--(2520,1775);\draw (7238,1528)--(7216,1584);\draw 
+(3886,1004)--(3923,983)--(3913,928);\draw (3923,983)--(3966,1015);\draw (7089,8520)--(7118,8541);\draw (4612,8627)
+--(4670,8631);\draw (8358,7029)--(8309,7018);\draw (1459,3843)--(1449,3719);\draw (7365,1586)--(7301,1577)
+--(7286,1532);\draw (7301,1577)--(7270,1612);\draw (2783,8291)--(2716,8330);\draw (1612,7270)--(1577,7301);\draw 
+(7062,1550)--(7099,1585);\draw (8350,3233)--(8385,3168);\draw (8550,6280)--(8540,6156);\draw (2815,1345)--(2783,1352);
+\draw (6712,8519)--(6722,8586);\draw (6882,6384)--(7052,6155);\draw (947,5643)--(817,5592);\draw (2929,1349)
+--(2898,1360);\draw (7961,2746)--(7704,2640);\draw (1464,2816)--(1477,2779);\draw (8539,3018)--(8558,2983);\draw 
+(8489,7698)--(8274,7636);\draw (4238,8701)--(4256,8753);\draw (1335,4586)--(1372,4612);\draw (8891,4684)--(8964,4727);
+\draw (6724,1605)--(6758,1542);\draw (3944,1126)--(4001,1157);\draw (2729,8387)--(2698,8422);\draw (5566,8695)
+--(5511,8703);\draw (4083,8910)--(4139,8903);\draw (3777,1267)--(3771,1216);\draw (6033,8984)--(6076,9016);\draw 
+(6583,1393)--(6672,1369);\draw (4727,1035)--(4684,1108);\draw (1341,6809)--(1375,6802);\draw (2949,8616)--(2983,8604);
+\draw (1267,6222)--(1216,6228);\draw (1528,2761)--(1584,2783);\draw (2405,2041)--(2407,2200);\draw (8687,6136)
+--(8705,6088);\draw (1489,7987)--(1510,7698);\draw (2640,2295)--(2746,2038);\draw (7636,1725)--(7698,1510);\draw 
+(2301,8489)--(2363,8274);\draw (7359,7704)--(7253,7961);
+\end{tikzpicture}
+\caption{A convex partition of the square into $1169$ pieces with ratio at most $1.289093509$.}\label{fig:big}
+\end{figure}
+
+\begin{thebibliography}{9}
+\bibitem{Bishop} C.~J.~Bishop, \emph{Quasiconformal mappings}, lecture notes, Stony Brook University,
+  \url{https://www.math.stonybrook.edu/~bishop/classes/math627.S18/QC.pdf} (accessed December 23, 2026).
+\bibitem{DO} M.~Damian and J.~O'Rourke, \emph{Partitioning regular polygons into circular pieces I: Convex partitions},
+  arXiv:cs/0304023v2, 2026 (version~1: 2003); first version in: Proc.\ 15th Canadian Conference on Computational Geometry, 2003, 43--46.
+\bibitem{Kr} A.~Kriebel, \emph{5500059: audited circular-square bounds and finite-complexity results; unresolved}, draft pull request no.~1325 in the
+  repository AlecKriebel/Math, October 13, 2026 (commit \texttt{b7e471a5}), \url{https://github.com/AlecKriebel/Math/pull/1325} (accessed December 23, 2026).
+\bibitem{OW} C.~Obermaier and M.~Wagner, \emph{Towards an evolved lower bound for the most circular partition of a square}, in:
+  2009 IEEE Congress on Evolutionary Computation, 2009, 1463--1469,
+  \href{https://doi.org/10.1109/CEC.2009.4983115}{doi:10.1109/CEC.2009.4983115}.
+\bibitem{TOPP} \emph{Problem 59: Most circular partition of a square}, in: E.~D.~Demaine, J.~S.~B.~Mitchell, and J.~O'Rourke (eds.), The Open Problems Project,
+  \url{https://topp.openproblem.net/p59} (accessed December 23, 2026; listed there as open, last revision December 17, 2026).
+\bibitem{SS} E.~Shargorodsky and A.~V.~Sobolev, \emph{Quasiconformal mappings and periodic spectral problems in dimension two},
+  J.\ Anal.\ Math.\ \textbf{91} (2003), 67--103, \href{https://doi.org/10.1007/BF02788782}{doi:10.1007/BF02788782};
+  theorem numbers refer to arXiv:math/0109216v1.
+\end{thebibliography}
+
+\end{document}

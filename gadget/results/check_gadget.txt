@@ -1,0 +1,32 @@
+G1, the strip
+  house: 6 sides, ratio <= 1.263228
+  row 3, x=0: 6 sides, ratio <= 1.248639
+  row 3, x=1: 5 sides, ratio <= 1.262114
+  row 4, x=1/2: 6 sides, ratio <= 1.263207
+  row 4, x=3/2: 6 sides, ratio <= 1.263207
+  row 5, x=0: 6 sides, ratio <= 1.263200
+  row 5, x=1: 6 sides, ratio <= 1.261557
+  row 6, x=1/2: 6 sides, ratio <= 1.154701
+  row 6, x=3/2: 6 sides, ratio <= 1.154701
+G1: every ratio <= 1.26323
+G1: edges match; symmetric under x -> -x and x -> 2-x
+distortion lemma, e = 9/10, rho >= 12
+  house: eta <= 0.00752, ratio <= 1.28037
+  row 3, x=0: eta <= 0.00231, ratio <= 1.25768
+  row 3, x=1: eta <= 0.00120, ratio <= 1.26868
+  row 4, x=1/2: eta <= 0.00177, ratio <= 1.27122
+  row 4, x=3/2: eta <= 0.00177, ratio <= 1.27122
+  row 5, x=0: eta <= 0.00174, ratio <= 1.27114
+  row 5, x=1: eta <= 0.00181, ratio <= 1.26966
+  row 6, x=1/2: eta <= 0.00147, ratio <= 1.16104
+  row 6, x=3/2: eta <= 0.00147, ratio <= 1.16104
+G2, far cells: every ratio <= 1.28037
+G2, near cells: 127 cells (40 with a tabulated vertex), 34 table rows, 67 tabulated vertices, every ratio <= 1.27273
+G2: centre at distance exactly 12 (a near cell): (12, 12), 12^2 - 12*12 + 12^2 = 144; every other cell without a tabulated vertex has | |centre|^2 - 144 | >= 3.0000
+G2: 180 cells without a tabulated vertex compared with the cells of G1 (translates and mirror images)
+corner vertex (-0.216864, -0.298488); 3 tabulated feet on the line of wall 1; first feet at 1.609424, 3.445516, 5.142722, 6.812596; fold 9.2823 deg
+G3, regular heptagon: ratio <= 1.10992
+G3, its neighbours: ratio <= 1.16182
+G3, cells at distance >= sqrt(3): eta <= 0.02190, ratio <= 1.25336
+all gadgets: every ratio <= 1.28037
+ALL OK

@@ -1,0 +1,16 @@
+unchanged: accepted
+third foot 0.01 above the wall: rejected
+third foot 0.03 below the wall: rejected
+third foot 1e-9 off the wall: rejected
+first foot 0.005 below the wall: rejected
+first foot 1e-9 off the wall: rejected
+second foot beyond the third: rejected
+an inner vertex moved by 0.15: rejected
+two inner vertices exchanged: rejected
+a vertex missing: rejected
+a vertex with a wrong name: rejected
+corner vertex inside the wedge: rejected
+corner vertex too far outside: rejected
+strip: vertex p moved up by 0.1: rejected
+strip: vertex s_4_0 moved down by 0.12: rejected
+ALL AS EXPECTED

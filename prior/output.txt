@@ -1,0 +1,12 @@
+edition: first
+OK pieces=92 vertices=185 gamma=649161/500000=1.298322000000 largest R/r=1.298321278821 denominator bits<=41
+OK pieces=92 vertices=185 gamma=649161/500000 largest ratio (computed)=1.298321278803
+edition: second
+OK pieces=100 vertices=201 gamma=648023/500000=1.296046000000 largest R/r=1.296045102479 denominator bits<=41
+OK pieces=100 vertices=201 gamma=648023/500000 largest ratio (computed)=1.296045102468
+edition: third
+OK pieces=121 vertices=240 gamma=161983/125000=1.295864000000 largest R/r=1.295863927636 denominator bits<=41
+OK pieces=121 vertices=240 gamma=161983/125000 largest ratio (computed)=1.295863927633
+edition: fourth
+OK pieces=121 vertices=240 gamma=323879/250000=1.295516000000 largest R/r=1.295515626849 denominator bits<=41
+OK pieces=121 vertices=240 gamma=323879/250000 largest ratio (computed)=1.295515626831

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+._*
+# outputs of make check
+out/
+# LaTeX by-products
+paper/*.aux
+paper/*.log
+paper/*.out

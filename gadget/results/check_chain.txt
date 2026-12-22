@@ -1,0 +1,41 @@
+ok   0.82 < t* < 0.83
+ok   t* = 0.822475043...
+ok   gamma* = 1.2886844618...
+ok   1.2886 < gamma* < 1.2887
+ok   theta* = 78.8728... deg
+ok   (1 + csc(22.5 deg))/2 > 1.8
+ok   one-angle bound > 1.2887 when tan(theta/2) <= 0.8196
+ok   1/2 < Y < 1 for 0.8196 <= tan(theta/2) <= t*
+ok   lambda_2 > 0 on the same interval
+ok   tan 54 deg < 1.3764
+ok   at theta*: tan(alpha + beta) > 1.3764
+ok   largest valley angle at theta*: 108.62... deg
+ok   2 u(90 deg) < 1.626
+ok   at theta*: 2u - 1/t > 0
+ok   tan alpha < 0.63: 0.6257 < 0.6300
+ok   0.63 < tan 33 deg: 0.6300 < 0.6494
+ok   tan beta < 0.81: 0.8033 < 0.8100
+ok   0.81 < tan 40 deg: 0.8100 < 0.8390
+ok   R < 1.2892
+ok   first valley point inside the circle of the corner piece: 1.1865 < 1.4365
+ok   first valley point inside the circle of the first side piece: 0.6746 < 0.7252
+ok   unit disk inside the circle of the corner piece, 1/(2 t^2) < 1: 0.7392 < 1.0000
+ok   last valley: tan 27 deg: 0.5096 < 0.6256
+ok   0.62 < r_1: 0.6200 < 0.6276
+ok   r_1 < 0.64: 0.6277 < 0.6400
+ok   r_{i+1}/r_i for 1 <= i < n, upper bound: 1.1750 < 1.1800
+ok   r_{i+1}/r_i, lower bound: 0.4000 < 0.5290
+ok   k: 0.8137 < 0.8200
+ok   k + R: 2.1092 < 2.1100
+ok   sqrt(2) R: 1.8233 < 1.8300
+ok   2.11 cot theta*: 0.4151 < 0.4300
+ok   largest abscissa of the corner piece: 2.2000 < 2.2100
+ok   b_2: 3.0500 < 3.0624
+ok   below the diagonal, i = 1: 1.0560 < 1.8200
+ok   below the diagonal, i >= 2: 1.9470 < 2.0000
+ok   pieces that are not consecutive: 0.5074 < 2.0000
+numerical test (not part of the proof): chains
+     eps = 0.01: n = 96, half side 5.1093, valleys m = 772, smallest inradius about 10^-10.4
+     eps = 0.001: n = 970, half side 4.9891, valleys m = 7764, smallest inradius about 10^-106.3
+     eps = 0.0001: n = 9709, half side 4.9779, valleys m = 77676, smallest inradius about 10^-1064.7
+ALL OK

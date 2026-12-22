@@ -1,0 +1,1 @@
+OK pieces=92 vertices=185 gamma=1295724179/1000000000=1.295724179000 largest R/r=1.295724178520 denominator bits<=47
