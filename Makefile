@@ -1,4 +1,4 @@
-# make check      run every check and compare its output with the saved one (about 10 seconds); -j is allowed
+# make check      run every check and compare its output with the saved one (about 30 seconds); -j is allowed
 # make paper      compile the paper with tectonic (optional)
 # Every recipe writes to out/ and never changes a saved output. A difference stops make with an error.
 PY = python3
@@ -13,7 +13,7 @@ check: $(CHECKS)
 out:
 	mkdir -p out
 
-# --- Theorem 1: the gadgets (two programs, written separately), a test of the first program, the inequalities of Sections 2 and 3
+# --- Theorem 1: the gadgets (two programs, written separately), a test of both, the inequalities of Sections 2 and 3
 gadget1: | out
 	$(PY) $(G)/check_gadget.py > out/check_gadget.txt
 	cmp out/check_gadget.txt $(G)/results/check_gadget.txt

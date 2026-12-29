@@ -39,7 +39,7 @@ ROWS = [
     ('second', ['The largest value belongs to the cell $(7,4)$', '$59$ edges'], G2,
      ['G1 maximum ≤ 1.263228', 'G2 far cells, maximum ≤ 1.280364', 'G3 far cells ≤ 1.25328', '|a+b*omega|^2: [((12, 12), 144)]', 'G2 near cells 127 (with a tabulated vertex: 40 ) maximum ≤ 1.272721 (7, 4)',
       'outer boundary: 59 points, possible crossings 0 difference of areas 0.0', 'bend (degrees) 9.2823', 'ALL OK']),
-    ('broken', ['rejects damaged certificates'], BR, ['unchanged: accepted', 'ALL AS EXPECTED']),
+    ('broken', ['both checkers reject damaged certificates'], BR, ['unchanged: accepted', 'ALL AS EXPECTED']),
     ('chain-test', ['$n=96$, $970$ and $9709$', '$10^{-10.4}$, $10^{-106.3}$ and $10^{-1064.7}$'], CH,
      ['n = 96,', 'about 10^-10.4', 'n = 970,', 'about 10^-106.3', 'n = 9709,', 'about 10^-1064.7', 'ALL OK']),
     ('prior', ['$1.298322$, $1.296046$,', '$1.295864$ and $1.295516$'], 'prior/output.txt',
@@ -55,7 +55,7 @@ for row, inpaper, f, inoutput in ROWS:
         if s not in TEX: fail(row, 'in the paper:', repr(s))
     for s in inoutput:
         if s not in text: fail(row, f, repr(s))
-if read(BR).count(': rejected') != 14: fail('broken', '14 damaged certificates')
+if read(BR).count(': rejected') != 51: fail('broken', '51 rejections')
 if '4.1\\cdot10^{-4}' not in TEX or not 0 < F(1289093509, 10**9) - F(12886844618, 10**10) < F(41, 10**5): fail('distance to gamma*')
 
 # Table 1 and Table 2 of the paper against the certificate

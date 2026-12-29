@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Second check of the gadgets of Section 4 and of the distortion lemma: a program written separately from check_gadget.py,
-from the text of the proof and the numbers of the certificate, before that program was read. Both were written by the same
+from the text of the proof and the numbers of the certificate, before that program was read; both were later revised together. Both were written by the same
 AI system. Python 3 standard library only. Accept/reject decisions are made with integers (fixed point, S = 10^40) or
 fractions and explicit error bounds. Floating point only proposes centres of circles, their points of contact and starting
 values for roots, which are then verified, and is used to print.
@@ -9,6 +9,7 @@ import json,os,sys,math
 from fractions import Fraction as Fr
 from math import isqrt
 from itertools import combinations
+if not __debug__: sys.exit("run without -O: the checks are assert statements")
 S=10**40
 E=10**10            # bound for the error of a vertex (10^-30)
 SQ3=isqrt(3*S*S)    # sqrt(3) from below (error one unit)
@@ -34,12 +35,16 @@ def power_arg(z,p,q,arg):
         W=(W[0]-N[0]//(q*n2),W[1]-N[1]//(q*n2))
     A=cpow(W,q); D2=(A[0]-Zp[0]*S**(q-p))**2+(A[1]-Zp[1]*S**(q-p))**2
     res=isqrt(D2)+1                  # |w0^q - z^p|*S^q
-    # the other roots are at distance at least |w|*2 sin(pi/q): 0.618|w| for q=10, 0.867|w| for q=7
+    # The residual |w^q - z^p| is the product of the distances of w from the q roots of x^q = z^p. The roots lie on a circle about 0,
+    # 360/q degrees apart, so the nearest one is the one with the nearest argument, and the arguments of all others differ from
+    # that of w by at least 180/q degrees. A point at an angle phi from w has distance at least |w| sin(phi) from w (at least |w| if
+    # phi >= 90 degrees). For q <= 10 the q-1 other factors are at least |w| sin 18 deg = |w| (sqrt(5)-1)/4 > 0.3 |w|, hence
+    # the distance from the nearest root is at most residual/(0.3|w|)^(q-1).
     absw=isqrt(W[0]**2+W[1]**2)      # from below
-    k=Fr(absw,S)*Fr(1,2)
+    assert 2<=q<=10 and absw>0; k=Fr(absw,S)*Fr(3,10)
     err=Fr(res,S**q)/k**(q-1)
     assert err*S < E//4, "root err"
-    # the branch: the principal value of z^{1/q} = z/w has an argument of absolute value at most 180/q degrees, and for the
+    # the branch (the root is within 10^-30 of w): the principal value of z^{1/q} = z/w has an argument of absolute value at most 180/q degrees, and for the
     # other roots w it is at least 180/q >= 18 degrees; here it is less than 16.7 degrees
     assert p==q-1 and q<=10; t=cmul(z,(W[0],-W[1])); assert t[0]>0 and 10*abs(t[1])<3*t[0], "branch"
     return W
@@ -139,6 +144,9 @@ def g1vertex(kind,b,m,frac):
     y=(Fr(b)+(Fr(1,3) if kind=='s' else Fr(2,3)))
     return (m*S//2, y.numerator*SQ3//(2*y.denominator))
 P1=G1['p'];A1=G1['a']
+def regular(b,m):
+    """the cell of the lattice point (m/2, b*sqrt(3)/2), b>=4"""
+    return [g1vertex('s',b-1,m,0),g1vertex('t',b-1,m+1,0),g1vertex('s',b,m+1,0),g1vertex('t',b,m,0),g1vertex('s',b,m-1,0),g1vertex('t',b-1,m-1,0)]
 def g1cells():
     out={}
     out['house']=[(0,0),(2*S,0),(P1[0]+2*S,P1[1]),(2*S-A1[0],A1[1]),A1,P1]
@@ -147,7 +155,7 @@ def g1cells():
         # lower vertices, between rows b-1 and b: 's' straight below, 't' left and right
         # upper vertices, between rows b and b+1: 't' straight above, 's' left and right
         if b==3: raise ValueError
-        return [g1vertex('s',b-1,m,0),g1vertex('t',b-1,m+1,0),g1vertex('s',b,m+1,0),g1vertex('t',b,m,0),g1vertex('s',b,m-1,0),g1vertex('t',b-1,m-1,0)]
+        return regular(b,m)
     neg=lambda p:(-p[0],p[1])
     out['row 3 x=0']=[P1,A1,g1vertex('s',3,1,0),g1vertex('t',3,0,0),g1vertex('s',3,-1,0),neg(A1)]
     out['row 3 x=1']=[A1,(2*S-A1[0],A1[1]),g1vertex('s',3,3,0),g1vertex('t',3,2,0),g1vertex('s',3,1,0)]
@@ -161,19 +169,29 @@ def main():
     for k,p in cells.items():
         q,R,r=ratio_ub(p); types[k]=(p,q); mx=max(mx,q); print('G1',k,len(p),'sides, ratio ≤',up(q))
     print('G1 maximum ≤',up(mx)); assert mx<=Fr(126323,100000)
-    # matching on the cylinder of period 2: every oriented edge once, with its reverse
+    # Matching in the strip of period 2. The edges are sorted by the classes of their end points modulo the period, but two edges
+    # are matched only if their full displacement vectors are opposite (up to 10^-30), not just their end points modulo 2.
     def key(p): return ((p[0]+E)%(2*S)//(4*E),(p[1]+E)//(4*E))
-    ed={}
-    for k in cells:
-        p=cells[k]
-        for i in range(len(p)):
-            e=(key(p[i]),key(p[(i+1)%len(p)])); assert e not in ed,(k,e); ed[e]=k
-    # of rows 6 and 7 only one cell each is listed, so these have unmatched edges
-    free=[(e,k) for e,k in ed.items() if (e[1],e[0]) not in ed or e[0]==e[1]]   # modulo 2 both ends of the base of the house are the same point
-    lows=[k for e,k in free if e[0][1]==0 and e[1][1]==0]
-    others=set(k for e,k in free if not(e[0][1]==0 and e[1][1]==0))
-    print('G1 cells with unmatched edges:',sorted(set(lows)),sorted(others),'(rows 6 and 7 are listed only in part)')
-    assert set(lows)=={'house'} and others<={'row 6','row 7','row 5 x=0','row 5 x=1'}
+    def unmatched(cs):
+        ed={}
+        for k,p in cs.items():
+            for i in range(len(p)):
+                a,b=p[i],p[(i+1)%len(p)]; d=(b[0]-a[0],b[1]-a[1]); l=ed.setdefault((key(a),key(b)),[])
+                assert all(max(abs(d[0]-x[0]),abs(d[1]-x[1]))>E for x,_,_ in l),('edge used twice',k); l.append((d,k,(a,b)))
+        return [(k,e) for (u,v),l in ed.items() for d,k,e in l if sum(max(abs(d[0]+x[0]),abs(d[1]+x[1]))<E for x,_,_ in ed.get((v,u),[]))!=1]
+    rows={k:p for k,p in cells.items() if k not in('row 6','row 7')}
+    for b,ms in((6,(1,3)),(7,(0,2))):
+        for m in ms: rows[f'row {b} x={m}/2']=regular(b,m)
+    free=unmatched(rows); base=[(k,e) for k,e in free if e==((0,0),(2*S,0))]; top=[(k,e) for k,e in free if e!=((0,0),(2*S,0))]
+    print('G1 cells with unmatched edges, rows 3 to 7:',sorted({k for k,_ in base}),sorted({k for k,_ in top}))
+    assert [k for k,_ in base]==['house'] and len(top)==4 and all(k.startswith('row 7') and min(a[1],b[1])>=g1vertex('s',7,1,0)[1]-E for k,(a,b) in top)
+    # from row 5 on the upper and from row 6 on all vertices are those of regular hexagons, so the matching of rows 6 and 7 repeats
+    # mirror symmetry in x=0 and (with the period) in x=1: the mirror image of a cell is, up to a multiple of the period and 10^-30, a cell
+    def same(p,q):
+        k=round((sum(a[0] for a in p)-sum(a[0] for a in q))/(2*S*len(p)))*2*S if len(p)==len(q) else 0
+        return len(p)==len(q) and all(any(abs(a[0]-b[0]-k)<E and abs(a[1]-b[1])<E for b in q) for a in p)
+    assert all(any(same([(-a[0],a[1]) for a in p],q) for q in rows.values()) for p in rows.values()), "mirror symmetry"
+    print('G1 is symmetric under x -> -x and x -> 2-x')
     # no overlap: the areas of the cells of one period up to row 5 add up to the area of the region below the top of row 5
     ar=lambda p:sum(p[i][0]*p[(i+1)%len(p)][1]-p[i][1]*p[(i+1)%len(p)][0] for i in range(len(p)))
     tot=sum(ar(cells[k]) for k in ['house','row 3 x=0','row 3 x=1','row 4 x=1/2','row 4 x=3/2','row 5 x=0','row 5 x=1'])
@@ -308,6 +326,15 @@ def main():
         if len(ring)>1 and ring[0]==ring[-1]: ring.pop()
         return [F((c,ring[j-1],ring[j])) for j in range(len(ring))]
     N=24
+    # The list contains all near cells. The centre of the smallest enclosing circle is a convex combination of the vertices. All
+    # vertices of a cell (a,b) without a tabulated vertex are within 1.1 of a+b*omega (asserted below for the list; beyond it the
+    # flat cells are translates along a wall of cells in the list, or regular cells). With M=max(a,b) and n=min(a,b),
+    # |a+b*omega|^2 = M^2-Mn+n^2 = 3M^2/4+(n-M/2)^2 >= 3M^2/4. The house i lies at distance >= 3/2+2i from the origin.
+    assert 3*(2*N)**2>4*Fr(131,10)**2 and Fr(3,2)+2*N>12
+    assert all(c[2]<N if c[0]=='H' else max(c)<2*N for k in over for c in k if c not in('K','W1','W2'))
+    def reach(c,fp):
+        if c[0]=='H': return all((p[0] if c[1]==1 else (SQ3*p[1]-S*p[0])//(2*S))>=(3+4*c[2])*S//2-E for p in fp)     # component along the wall
+        x=c[0]*S-c[1]*S//2; y=c[1]*SQ3//2; return all(100*((p[0]-x)**2+(p[1]-y)**2)<121*S*S for p in fp)
     allc=['K']+[('H',w,i) for w in(1,2) for i in range(N)]+[(a,b) for a in range(3,2*N) for b in range(3,2*N)]
     near=[];mxn=Fr(0);arg=None; nover=0; worst=[]
     RHO12=12*S; edge=[]
@@ -317,7 +344,8 @@ def main():
         touched=any(k in over for k in ks)
         if touched: nover+=1
         else:
-            lo,hi=mec_dist([flatpt(k) for k in ks]); assert hi-lo<S//10**5
+            fp=[flatpt(k) for k in ks]; assert reach(c,fp),('far from its lattice point',c)
+            lo,hi=mec_dist(fp); assert hi-lo<S//10**5
             if lo>RHO12: continue
             if hi>=RHO12:       # not decided by the bounds: only allowed for a regular cell, whose centre is a+b*omega
                 assert c[0]!='H' and min(c)>=6; edge.append((c,c[0]**2-c[0]*c[1]+c[1]**2))
@@ -330,8 +358,7 @@ def main():
     print('G2 near cells',len(near),'(with a tabulated vertex:',nover,') maximum ≤',up(mxn),arg)
     assert mxn<=Fr(127273,100000)
     print('tabulated vertices used',len(used),'/',len(over)); assert used==set(over)
-    # the enumeration contains all cells with ρ<=12
-    assert max(a for c in near if c!='K' and c[0]!='H' for a in c)<2*N-3 and max(c[2] for c in near if c[0]=='H')<N-1
+    print('list of cells: a,b<',2*N,'and houses i<',N,'; near cells have a,b<=',max(a for c in near if c!='K' and c[0]!='H' for a in c),'and i<=',max(c[2] for c in near if c[0]=='H'))
     # incidences: count the cells at each vertex
     cnt={}
     for c in near:
@@ -373,6 +400,8 @@ def main():
     F=frozenset
     c0=pos(F(('K','W1','W2'))); feet=[pos(F(('W1','K',('H',1,0))))]+[pos(F(('W1',('H',1,i-1),('H',1,i)))) for i in range(1,6)]
     assert all(abs(p[1])<=E for p in feet) and all(feet[i+1][0]>feet[i][0]+S for i in range(5))
+    # all tabulated feet, also those beyond the first six (over contains both mirror images, so this covers wall 2)
+    assert all(abs(p[1])<=E for k,p in over.items() if 'W1' in k and 'W2' not in k), 'a tabulated foot off the wall'
     assert orient(c0,feet[0],feet[1])<-E*S*10
     print('corner vertex',c0[0]/S,c0[1]/S,'feet',[round(p[0]/S,6) for p in feet],'bend (degrees) %.4f'%math.degrees(math.atan2(-c0[1],feet[0][0]-c0[0])))
     m=max(mxn,far); print('G2 all cells ≤',up(m)); assert m<=Fr(128037,100000)<GAMMA_UB

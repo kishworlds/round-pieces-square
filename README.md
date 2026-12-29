@@ -26,7 +26,7 @@ desired (Conjecture 2 of their paper); this is what the paper proves. It also gi
 ## Earlier work
 
 - The question is [Problem 59 of The Open Problems Project](https://topp.openproblem.net/p59), listed as open on
-  December 23, 2026.
+  December 23, 2026 and as solved, with reference to the first version of this paper, on December 29, 2026.
 - Damian and O'Rourke (2003): the lower bound γ\*, and a partition into 92 pieces with ratio 1.29950. In Section 5.3
   (Figures 20 and 21) they also show pieces with ratio 1.28898 that cover the boundary of the square, with base angles
   that increase slowly to 90°, and explain that in this way γ\* can be approached for the boundary alone.
@@ -50,9 +50,10 @@ for which our search found a ratio below 1.29950; we do not claim that it is the
 The construction, the proofs, the programs and most of the paper text were produced by the AI system Claude (Anthropic),
 working under the author's direction. A draft of the proof was checked by two separate AI review passes, one of which
 wrote its own program for the gadgets (`gadget/check_gadget_second.py`) before reading the first one. A third AI
-review pass checked the first version of the paper. All programs
+review pass checked the first version of the paper, a fourth one the changes made since the version of December 23, 2026,
+and a fifth one the corrections that answer the fourth; after it only a few words were changed. All programs
 in this repository were written by the same AI system, so the agreement of two of them is not an independent confirmation.
-The paper has not been checked by a human expert.
+The proofs have not been checked by a human expert.
 
 ## What the result rests on
 
@@ -75,15 +76,15 @@ make check
 ```
 
 It ends with `ALL CHECKS PASSED`, or stops at the first output that differs from the saved one. New outputs go to `out/`;
-the saved ones are never changed. On December 23, 2026 it took between 10 and 18 seconds in a copy of this repository in an empty folder on an
-Apple M1 Pro with macOS 14.4.1 and Node.js 25.8.0, both with Python 3.15.2 and with Python 3.9.6.
+the saved ones are never changed. On December 29, 2026 it took about 30 seconds with Python 3.15.2 and about 50 seconds with Python 3.9.6 on an
+Apple M1 Pro with macOS 14.4.1 and Node.js 25.8.0.
 
 The single checks:
 
 ```sh
 python3 gadget/check_gadget.py             # the gadgets, first program
 python3 gadget/check_gadget_second.py      # the gadgets, second program
-python3 gadget/test_broken.py              # the first program rejects 14 damaged certificates
+python3 gadget/test_broken.py              # both programs reject damaged certificates
 python3 gadget/check_chain.py              # the inequalities of Sections 2 and 3, and a numerical test of the chains
 python3 partitions/check_first.py partitions/cert_1169.json     # a partition, first program
 node partitions/check_second.js partitions/cert_1169.json       # a partition, second program
@@ -93,6 +94,12 @@ python3 numbers_check.py                   # the numbers and tables of the paper
 To repeat the comparison with the four partitions of the draft mentioned above, download its files
 `rational_partition_certificate.json`, convert each with `python3 prior/convert.py in.json out.json` and run the two
 partition checkers on the result.
+
+## Changes since the version of December 23, 2026
+
+At least one of the two gadget checkers of that version accepted some damaged input, for example a shifted vertex on the side of wall 2 or a vertex
+listed twice; the new ones, which were revised together, reject it, and `gadget/test_broken.py` tests this. The certificates are unchanged, and the new
+checkers accept all of them. In the paper some arguments are given in more detail; the theorems and the numbers are the same.
 
 ## The certificate formats
 
@@ -112,7 +119,7 @@ paper/                    the paper (amsart; compiles on its own with tectonic)
 numbers.md                paper number -> program -> saved output
 numbers_check.py          compares the numbers and tables of the paper with the saved outputs and the certificates
 Makefile                  runs the checks
-gadget/                   the gadget certificate, its two checkers, the test of the first one, the inequalities; results/
+gadget/                   the gadget certificate, its two checkers, the test of both, the inequalities; results/
 partitions/               the three certificates and the two checkers; results/
 prior/                    converter for the certificates of the earlier draft, and the output of our checkers on them
 ```

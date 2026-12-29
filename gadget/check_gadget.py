@@ -7,7 +7,7 @@ propose the centres of circles, their points of contact and approximate roots, w
 combinatorics (which cell has which vertices) is rebuilt here from the neighbour table of the paper; the certificate only
 holds vertex coordinates, in units of 10^-9.
 """
-import cmath, itertools, json, math, os, sys
+import ast, cmath, itertools, json, math, os, sys
 from fractions import Fraction as Q
 
 BAD = []
@@ -87,18 +87,25 @@ def poly(P, name):
     return r - EPS, R + EPS, o, smallest, L
 def ratio(info): return info[1] / info[0]
 
+ROOT = Q(1, 10**9)
 def power(z, p, q):
-    """w with |w - z^(p/q)| < 10^-9 (principal branch). The residual w^q - z^p is computed exactly. The q roots are
-    2 sin(pi/q)|root| >= 0.61|w| apart, so all roots but the nearest are at distance >= 0.3|w|, and then (the nearest
-    one being closer than 1e-5) at distance >= |w|/2; hence |w - root| (|w|/2)^(q-1) <= residual. The branch: with
-    a = arg z in (-180, 180) deg (p = q - 1), z / w has the argument a/q for the principal value and a/q - 360k/q, k != 0,
-    for the others, whose absolute value is at least 180/q >= 18 deg; and tan 18 deg > 0.3."""
+    """w with |w - z^(p/q)| < ROOT = 10^-9 (principal branch).
+    Error. For |x - w| = e the binomial formula gives |x^q - w^q| >= m(e) = q e |w|^(q-1) - sum_{k>=2} C(q,k) e^k |w|^(q-k).
+    m is concave with m(0) = 0, so if m(ROOT) > 0, then m > 0 on (0, ROOT], and w is the only zero of x^q - w^q in the disk
+    |x - w| <= ROOT, and a simple one. If moreover |w^q - z^p| < m(ROOT), then by Rouche's theorem x^q - z^p also has exactly
+    one zero in the open disk. The residual w^q - z^p is computed exactly.
+    Branch. With a = arg z in (-180, 180) deg and p = q - 1, z / x has the argument a/q for the principal value x and
+    a/q - 360k/q, 0 < k < q, for the other zeros x; modulo 360 deg the absolute value of the former is less than 180/q and that
+    of the latter greater than 180/q >= 18 deg. Here |arg(z / w)| < arctan 0.3 < 17 deg, and since |w| >= 1/2 the zero in the
+    disk has an argument that differs from that of w by less than 10^-6 deg."""
     zz = complex(float(z[0]), float(z[1])); w = cmath.exp(p / q * cmath.log(zz))
     u = (Q(round(w.real * 10**14), 10**14), Q(round(w.imag * 10**14), 10**14))
     A = (Q(1), Q(0)); B = (Q(1), Q(0))
     for _ in range(q): A = mul(A, u)
     for _ in range(p): B = mul(B, z)
-    need(norm2(sub(A, B)) <= Q(1, 10**18) * (norm2(u) / 4)**(q - 1), f'power {p}/{q}')
+    lo = sqrt_down(norm2(u)); hi = lo + Q(1, 10**40)                          # lo <= |w| <= hi
+    m = q * ROOT * lo**(q - 1) - sum(math.comb(q, k) * ROOT**k * hi**(q - k) for k in range(2, q + 1))
+    need(lo >= Q(1, 2) and m > 0 and norm2(sub(A, B)) < m * m, f'power {p}/{q}: error of the root')
     v = mul(z, conj(u)); need(p == q - 1 and q <= 10 and abs(v[1]) < Q(3, 10) * v[0], f'branch of the power {p}/{q}')
     return u
 
@@ -133,23 +140,35 @@ print('G1, the strip'); info = {}
 for k, P in G1.items():
     info[k] = poly(P, k); print(f'  {k}: {len(P)} sides, ratio <= {up(ratio(info[k]), 6)}')
 CG1 = max(map(ratio, info.values())); print('G1: every ratio <=', up(CG1, 5))
-# edges match (period 2); the upper boundary of row 5 is the zigzag of regular hexagons
+# Edges match in the periodic arrangement. An edge is recorded as (starting point modulo the period, full displacement), which
+# determines it up to translations by multiples of (2, 0). Its reverse starts where it ends and has the opposite displacement.
 def modx(q): return (q[0] % 2, q[1])
-E1 = {}
-for name, P in G1.items():
-    if name.startswith('row 6'): continue
-    for i in range(len(P)):
-        e = (P[i], P[(i + 1) % len(P)]); e = (modx(e[0]), modx(e[1])); need(e not in E1, 'G1: edge used twice'); E1[e] = name
-top = 0
-for (u, v), name in E1.items():
-    if (v, u) not in E1 or u == v:
-        if u[1] == v[1] == 0: continue
-        top += 1; need(min(u[1], v[1]) == 5 * H + 1 / (2 * S3), f'G1: unmatched edge of {name}')
-need(top == 4, 'G1: four edges per period on top of row 5')
-# mirror symmetry in x = 0 and in x = 1
-def cellset(f): return {frozenset(modx(f(q)) for q in P) for P in G1.values()}
+def unmatched(cells):
+    """the edges of the periodic arrangement whose reverse is not an edge of a cell; no edge may occur twice"""
+    E = {}
+    for name, P in cells.items():
+        for i in range(len(P)):
+            u, v = P[i], P[(i + 1) % len(P)]; e = (modx(u), sub(v, u)); need(e not in E, f'G1: edge of {name} used twice'); E[e] = name
+    return {(u, d) for u, d in E if (modx(add(u, d)), scale(d, -1)) not in E}
+FLOOR = ((Q(0), Q(0)), (Q(2), Q(0)))        # the only boundary edge, from (0, 0) to (2, 0)
+top5, top6 = (unmatched({k: P for k, P in G1.items() if not k.startswith(skip)}) for skip in ('row 6', '-'))
+need(FLOOR in top5 and FLOOR in top6, 'G1: the boundary edge'); top5 -= {FLOOR}; top6 -= {FLOOR}
+need(len(top5) == 4 and all(min(u[1], u[1] + d[1]) == 5 * H + 1 / (2 * S3) for u, d in top5), 'G1: unmatched edges below the top of row 5')
+# rows 5 and 6 match; the rows from 6 on are translates of row 6 by multiples of (1/2, H), and so are the zigzags between them
+need({(modx(add(u, (Q(1, 2), H))), d) for u, d in top5} == top6, 'G1: the regular rows from row 6 on')
+for k, v in (('p', 0), ('t_3_0', 0), ('t_3_1', 1), ('s_4_0', 1), ('s_4_1', 2)): need(g1[k][0] == v, f'G1: abscissa of {k}')
+# mirror symmetry in x = 0 and in x = 1: a cell is recorded as the set of its vertices, translated so that 0 <= min x < 2
+def cellset(f):
+    out = set()
+    for P in G1.values(): S = [f(q) for q in P]; s = 2 * (min(q[0] for q in S) // 2); out.add(frozenset((q[0] - s, q[1]) for q in S))
+    return out
 need(cellset(lambda q: q) == cellset(lambda q: (-q[0], q[1])), 'G1: mirror symmetry')
+# the cell of the lattice point (x, j H) lies within REACH of it; the house lies above its base
+REACH = Q(11, 10); CENTRE = {k: (Q(k.split('=')[1]), int(k[4]) * H) for k in G1 if k != 'house'}
+for k, o in CENTRE.items(): need(all(norm2(sub(q, o)) < REACH**2 for q in G1[k]), f'G1: {k} is too far from its lattice point')
+need(all(0 <= q[0] <= 2 for q in G1['house']), 'G1: the house lies above its base')
 print('G1: edges match; symmetric under x -> -x and x -> 2-x')
+print('G1: compared as (start modulo 2, displacement); boundary edge (0,0)-(2,0); the regular rows continue from row 6 on')
 
 # ================================================================================= the distortion lemma, for z^e with e<1
 def powbound(x, p, q, upper):
@@ -205,6 +224,13 @@ def flat(k):
     return sh(strip('s', j, sum(2 * x[1] - j for x in low) // 2 - 3), Q(3, 2))
 key = lambda k: tuple(sorted(map(repr, k)))
 free = {tuple(v['k']): (scale(E54, Q(int(v['t']), 10**9)) if v['kind'] == 'bis' else nano(v['x'])) for v in CERT['G2']}
+# The certificate gives one vertex of each pair of mirror images, the one on the side of wall 1, and gives it once. So the positions on
+# the side of wall 2 are mirror images, and what is checked below for wall 1 holds for wall 2. Only the corner is its own mirror image.
+def side1(c): return c in ('K', 'W1') or c[0] == 'H' and c[1] == 1 or c[0] == 'c' and c[1] >= c[2]
+need(len({frozenset(v['k']) for v in CERT['G2']}) == len(CERT['G2']), 'a vertex is given twice')
+for v in CERT['G2']:
+    k = set(map(ast.literal_eval, v['k'])); is_corner = k == {'K', 'W1', 'W2'}
+    need((v['kind'] == 'bis') == is_corner and (is_corner or all(map(side1, k))), f'a vertex not on the side of wall 1: {v["k"]}')
 def isfree(k): return key(k) in free or key(map(mirror, k)) in free
 used = set(); memo = {}
 def pos(k):
@@ -215,8 +241,15 @@ def pos(k):
         else:
             q = flat(k); need(norm2(q) >= 48, 'a vertex near the corner has no position'); memo[k] = scale(power(q, 9, 10), Q(10, 9))
     return memo[k]
-M = 22
-cells = ['K'] + [('H', s, k) for s in (1, 2) for k in range(12)] + [('c', i, j) for i in range(3, M) for j in range(3, M)]
+# The list of cells below contains all near cells. The centre of the smallest enclosing circle of a polygon lies in the polygon.
+# The house k on wall 1 lies in the half plane x >= 3/2 + 2k. The cell (a, b) lies within REACH of a + b omega (checked for the
+# strip above and for each cell of the list below; regular cells have circumradius 1/sqrt(3)), and
+# |a + b omega|^2 = a^2 - ab + b^2 = (3/4) max^2 + (min - max/2)^2 >= (3/4) max(a, b)^2. So beyond the list all centres are at
+# distance greater than RHO. The cells with a tabulated vertex are among those that name it.
+M, HOUSES = 22, 12
+need(Q(3, 4) * M * M > (RHO + REACH)**2 and Q(3, 2) + 2 * HOUSES > RHO, 'the list of cells is too short')
+need(all(c == 'K' or c[0] == 'W' or (c[2] < HOUSES if c[0] == 'H' else max(c[1:]) < M) for k in free for c in map(ast.literal_eval, k)), 'a tabulated vertex outside the list')
+cells = ['K'] + [('H', s, k) for s in (1, 2) for k in range(HOUSES)] + [('c', i, j) for i in range(3, M) for j in range(3, M)]
 def centred(P):
     n = len(P); m = (sum(q[0] for q in P) / n, sum(q[1] for q in P) / n); return [sub(q, m) for q in P]
 def same_shape(P, S):
@@ -246,6 +279,8 @@ for c in cells:
     if any(map(isfree, ks)): nfree += 1
     else:
         P0 = [flat(k) for k in ks]
+        if c[0] == 'c': o = add((Q(c[1]), Q(0)), scale(OMEGA, c[2])); need(all(norm2(sub(q, o)) < REACH**2 for q in P0), f'{c} is too far from its lattice point')
+        else: need(all((q if c[1] == 1 else mul(conj(q), OMEGA))[0] >= Q(3, 2) + 2 * c[2] - Q(1, 10**30) for q in P0), f'{c} is not above its base')
         if c[0] == 'c' and c[1] >= c[2] or c[0] == 'H' and c[1] == 1:       # the other cells are mirror images
             nflat += 1; S = centred(P0); need(any(same_shape(S, T) for T in shapes), f'flat shape of {c}')
         d = norm2(centre(P0)) - RHO * RHO                                   # centre at distance > 12: distortion lemma
@@ -256,13 +291,14 @@ for c in cells:
         else: need(abs(d) > Q(1, 10**8), f'{c} is too close to the threshold'); gap = min(gap, abs(d) if d == n else abs(d) - Q(1, 10**9))
         if d > 0: continue
     near.append(c); CN = max(CN, ratio(poly([pos(k) for k in ks], str(c))))
-need(max(max(c[1:]) for c in near if c[0] == 'c') < M - 1 and max(c[2] for c in near if c[0] == 'H') < 11, 'range of the enumeration')
 print(f'G2, near cells: {len(near)} cells ({nfree} with a tabulated vertex), {len(CERT["G2"])} table rows, '
       f'{2 * len(free) - 1} tabulated vertices, every ratio <= {up(CN, 5)}')
 need(on == [('c', 12, 12)], 'cells on the threshold')
 print(f'G2: centre at distance exactly {RHO} (a near cell): {on[0][1:]}, 12^2 - 12*12 + 12^2 = 144; every other cell without '
       f'a tabulated vertex has | |centre|^2 - 144 | >= {math.floor(gap * 10**4) / 10**4:.4f}')
 print(f'G2: {nflat} cells without a tabulated vertex compared with the cells of G1 (translates and mirror images)')
+print(f'G2: a cell outside the list has its centre at distance > {RHO}: 3/4 * {M}^2 = {3 * M * M // 4} > ({RHO} + {float(REACH)})^2 and 3/2 + 2 * {HOUSES} > {RHO}; '
+      f'the near cells have a, b <= {max(max(c[1:]) for c in near if c[0] == "c")} and k <= {max(c[2] for c in near if c[0] == "H")}')
 need(len(used) == len(free), 'unused certificate vertex')
 for i in (3, 4):        # vertices whose position would depend on both strips are tabulated
     for j in (3, 4):

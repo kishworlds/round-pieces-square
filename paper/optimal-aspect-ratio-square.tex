@@ -1,5 +1,5 @@
 \documentclass[11pt]{amsart}
-% Version 2 (2026-12-23).
+% Version 5 (2026-12-29).
 % Programs, certificates and outputs: the repository \codeurl.
 % Every number in this paper that comes from a computation is traced to the program that prints it in the file
 % numbers.md of the repository. Compile with tectonic or pdfLaTeX.
@@ -41,7 +41,7 @@
 \title[Convex partitions of a square]{The optimal aspect ratio of convex partitions of a square}
 \author{Kish.}
 \address{Independent. ORCID: \href{https://orcid.org/0009-0000-6582-2054}{0009-0000-6582-2054}}
-\date{December 23, 2026}
+\date{December 29, 2026}
 \subjclass[2020]{Primary 52C20; Secondary 30C35, 30F45, 68U05}
 \keywords{convex partition, aspect ratio, circumscribed circle, inscribed circle, conformal mapping, flat surface, computer-assisted proof}
 
@@ -83,7 +83,7 @@ angle $\ts$ with
 Numerically $\ts=78.8728\ldots^\circ$, $\tan(\ts/2)=0.822475043\ldots$ and $\gs=1.2886844618\ldots$. By \cite[Theorem~12
 and Lemma~15]{DO} every convex partition of a square has ratio greater than $\gs$ (there $\gs$ is given as $1.28868$),
 and \cite[Figure~16]{DO} is a partition into $92$ pieces with ratio $1.29950$. An evolutionary search
-by Obermaier and Wagner \cite{OW} did not improve on this partition. The question is Problem~59 of The Open Problems Project \cite{TOPP}. Conjecture~2 of \cite{DO} says
+by Obermaier and Wagner \cite{OW} did not improve on this partition. The question is Problem~59 of The Open Problems Project \cite{TOPP}; it was listed there as open when this paper was first written, and on December 28, 2026 (UTC) the entry was changed to solved, with reference to an earlier version of this paper. Conjecture~2 of \cite{DO} says
 that no finite partition is optimal and that the lower bound can be approached as closely as desired. We
 prove it.
 
@@ -236,13 +236,13 @@ less than $1.2886$. The pieces are put together in Section~\ref{sec:assembly}.
 
 \subsection*{How this proof was found}
 The construction, the proofs, the programs and most of the text were produced by the AI system Claude (Anthropic),
-working under the author's direction. The paper has not been checked by a human expert.
+working under the author's direction. The proofs have not been checked by a human expert.
 
 \subsection*{Computations}
 The proof of Theorem~\ref{thm:main} uses a finite computation: the $127$ cells of the corner gadget near the corner,
 and a few other polygons, are checked in exact rational arithmetic to be strictly convex and to have the stated ratios
 (Section~\ref{sec:gadgets}). The check takes about a second. A second program, written separately, from the text of the proof and the
-certificate and without reading the first, repeats it with integer arithmetic and explicit error bounds. The inequalities
+certificate and without reading the first, repeats it with integer arithmetic and explicit error bounds. Both programs were later revised together, after a review. The inequalities
 between explicit numbers in Sections~\ref{sec:lower} and~\ref{sec:chain} are checked by a third program with exact fractions, square roots and tangents being
 replaced by rational bounds. In these three programs floating-point numbers serve only to propose circles and approximate roots, which are then verified exactly, to print values, and in a numerical test of the chains that is not part of the proof.
 Theorem~\ref{thm:explicit} rests on three certificates with rational coordinates, each checked by two programs that work in different ways
@@ -256,6 +256,8 @@ use
 \begin{equation}\label{eq:trig}
 \frac1s=\frac12\Bigl(t+\frac1t\Bigr),\qquad \cot\theta=\frac12\Bigl(\frac1t-t\Bigr),\qquad \frac{1-c}s=t,\qquad \frac{1+c}s=\frac1t .
 \end{equation}
+In this section the vertices of a polygon are its extreme points. So points of its boundary with angle $180^\circ$, for instance points in the interior of a side at which other pieces have a vertex,
+are removed from the list of its vertices before we speak of sides and of neighbouring vertices, and all interior angles are less than $180^\circ$.
 From \eqref{eq:gs}, evaluated at two rational points, one gets $0.8224<\tan(\ts/2)<0.8225$ and $1.2886<\gs<1.2887$.
 
 \begin{lemma}[one angle]\label{lem:angle}
@@ -819,7 +821,8 @@ reflections in the lines $x=k$, $k\in\Z$.
 \end{lemma}
 
 \begin{proof}
-The combinatorial statements are visible in \eqref{eq:strip}, and the symmetry follows from it, since $v_1,v_4,v_8$ are on $x=0$ and $v_5,v_7$ on $x=1$. Strict convexity and the
+The combinatorial statements are visible in \eqref{eq:strip}. (The programs check them as well. Since the arrangement is periodic, they record an oriented edge by its starting point modulo the period together with its full displacement vector, and two edges are matched
+if one starts, modulo the period, where the other ends and the displacements are opposite.) The symmetry follows from \eqref{eq:strip}, since $v_1,v_4,v_8$ are on $x=0$ and $v_5,v_7$ on $x=1$. Strict convexity and the
 ratio are checked for the finitely many cells up to translation in exact arithmetic; the largest ratio is that of the house.
 \end{proof}
 
@@ -879,6 +882,13 @@ The map $P$ takes the wedge of angle $120^\circ$ to that of angle $108^\circ$. F
 
 \emph{Near and far cells.} The \emph{near cells} are the cells with at least one tabulated vertex ($40$ cells) and the cells without tabulated vertices whose flat position has a smallest enclosing circle with centre of absolute value at most $12$ ($87$ cells). The bound is attained by one cell: $(12,12)$ is a regular cell with centre $12+12\omega$, and $|12+12\omega|^2=12^2-12\cdot12+12^2=144$. Every cell that is not near is a
 \emph{far cell}. It is the image, vertex by vertex under $P$, of a polygon which is a cell of the strip gadget, a mirror image of one, or a regular cell, up to rotation and translation, and which has an enclosing circle with centre at distance greater than $12$ from the origin.
+
+The near cells can be found in a finite list. The tabulated vertices belong to $K$ and to cells $H^s_k$ with $k\le2$ and $(a,b)$ with $a,b\le8$. Consider a cell without tabulated vertices. The centre of the smallest enclosing circle of a polygon lies in the polygon. The flat position of $H^1_k$ lies in the half plane
+$\operatorname{Re}z\ge\frac32+2k$, and that of $(a,b)$ lies within distance $1.1$ of $a+b\omega$, by Table~\ref{tab:strip} and because regular cells have circumradius $1/\sqrt3$. The flat position of $H^2_k$ is the mirror image of that of $H^1_k$ under $z\mapsto\omega\bar z$, which preserves absolute values. Moreover
+\[
+|a+b\omega|^2=a^2-ab+b^2=\tfrac34\max(a,b)^2+\bigl(\min(a,b)-\tfrac12\max(a,b)\bigr)^2\ge\tfrac34\max(a,b)^2 .
+\]
+So the centre has absolute value greater than $12$ if $k\ge6$, and also if $\max(a,b)\ge16$, because $8\sqrt3-1.1>12$. Hence all near cells are among the $H^s_k$ with $k\le5$, the $(a,b)$ with $a,b\le15$, and $K$.
 
 \begin{figure}[t]
 \centering
@@ -1056,7 +1066,15 @@ The map $P$ takes the wedge of angle $120^\circ$ to that of angle $108^\circ$. F
 \end{lemma}
 
 \begin{proof}
-(i) For the near cells this is a finite check in exact arithmetic. The images under $z^{9/10}$ are replaced by rational approximations with error less than $10^{-9}$, which is verified by comparing the tenth power of the approximation with $z^9$, and this error is taken into account in the test for convexity and in the ratio.
+(i) For the near cells this is a finite check in exact arithmetic. The images under $z^{9/10}$ are replaced by rational approximations with error less than $10^{-9}$, and this error is taken into account in the test for convexity and in the ratio. The error is verified as follows. Let $w$ be the approximation, $|w|\ge\frac12$, and $\epsilon=10^{-9}$. For $|x-w|=\epsilon'\le\epsilon$ the binomial formula gives
+\[
+|x^{10}-w^{10}|\ \ge\ M(\epsilon'):=10\,\epsilon'|w|^9-\sum_{k=2}^{10}\tbinom{10}k\epsilon'^{\,k}|w|^{10-k}.
+\]
+The function $M$ is concave and $M(0)=0$. The first program computes $w^{10}-z^9$ exactly (with $\sqrt3$ in $z$ replaced by a rational number with error less than $10^{-40}$; the program allows an error of $2\cdot10^{-9}$ in the position $\frac{10}9z^{9/10}$, which covers this) and checks that $|w^{10}-z^9|<M(\epsilon)$. Then $M>0$ on $(0,\epsilon]$, so $w$ is the only zero of $x^{10}-w^{10}$ in the disk $|x-w|\le\epsilon$, and since $w\ne0$ it is a simple zero. By Rouch\'e's theorem $x^{10}-z^9$ has exactly one zero $x$ with $|x-w|<\epsilon$.
+For the principal value $x=z^{9/10}$ the argument of $z/x$ is $\frac1{10}\arg z\in(-18^\circ,18^\circ)$, and for the other zeros it has absolute value greater than $18^\circ$. The program also checks that $|\arg(z/w)|<17^\circ$; since $x$ and $w$ have almost the same argument, $x$ is the principal value. The powers $z^{6/7}$ in
+Lemma~\ref{lem:cone} are treated in the same way, with $\frac{180^\circ}7$ in place of $18^\circ$.
+
+With these approximations the ratios of the near cells are computed.
 The largest value belongs to the cell $(7,4)$ and to its mirror image. For the far cells we apply Lemma~\ref{lem:dist} with $e=\frac9{10}$, $\rho\ge12$, to each of the finitely many polygons of Lemma~\ref{lem:strip} and to the regular cell. The condition of the lemma holds in each case, and the largest bound is that of the house, for which
 $\eta\le0.00752$. (ii) can be read from \eqref{eq:nbrs}. (iii) and (iv) follow from Table~\ref{tab:corner}: the tabulated feet are at $1.609423544$, $3.445516426$ and $5.142721556$, the next one is at $P(7.5)=6.812\ldots$, and the corner vertex is $-0.368951471\,e^{54^\circ i}\approx(-0.21686,-0.29849)$.
 \end{proof}
@@ -1143,8 +1161,14 @@ Since $1-\zeta=\zeta^{-1}$ is a unit, $A_1'\in\frac1N\Z[\zeta]$, and $A'_1$ is c
 invariant under the maps $\rho'(g)$, so the pull-backs of its lines to the triangles of $X'$ fit together. The corners and cone points of $X'$ correspond to lattice points, and the walls lie on lines of the tiling, since they contain lattice points and have directions $\zeta^{j-1}$.
 
 The pulled-back lines cut $X'$ into whole triangles. To see this, extend $\operatorname{dev}'$ affinely to the triangles of $\mathcal T$, so that it is the developing map of $X'$, and let $U$ be a component of the complement of the pulled-back lines in $X'$. It contains no corner, no cone point and no point of a wall. Let $\widehat U$ be a component of the
-preimage of $U$ in the universal cover. Then $\operatorname{dev}'$ maps $\widehat U$ by a local isometry into an open triangle $\Delta$ of the tiling. Every segment in $\Delta$ that starts at the image of a point of $\widehat U$ can be lifted to $\widehat U$ from this point, because the lift stays away from the pulled-back lines. So $\widehat U\to\Delta$ is a
-covering, hence an isometry. A deck transformation that maps $\widehat U$ to itself acts on it as an isometry of the triangle $\Delta$ that preserves orientation, so it has a fixed point in $\widehat U$ and is the identity. Hence $U$ is isometric to $\Delta$. This proves (2).
+preimage of $U$ in the universal cover. Then $\operatorname{dev}'$ maps $\widehat U$ by a local isometry into an open triangle $\Delta$ of the tiling. Every segment $\sigma\colon[0,1]\to\Delta$ that starts at the image of a point of $\widehat U$ can be lifted to $\widehat U$ from this point. Indeed, suppose that it has been lifted on $[0,s)$, $0<s\le1$, and let $\gamma(t)\in U$ be the projection of the lift. The image of $\sigma$ is compact, so it has a
+positive distance $d$ from the lines of the tiling. Then $\gamma(t)$ has distance at least $d$ from the pulled-back lines. Otherwise there is a path of length less than $d$ that starts at $\gamma(t)$ and ends at its first point on these lines. Before its end point it lies in $U$, so it can be lifted from the lift of $\gamma(t)$; and since $\operatorname{dev}'$ is continuous also at the preimages of the cone points, it takes the lift, including its end point, to a path of length less than $d$ from $\sigma(t)$ to a line of the tiling, a contradiction. As $X'$ is compact and $\gamma$ has finite length, $\gamma(t)$ converges to a point $x\in X'$ as $t\to s$.
+It has distance at least $d$ from the pulled-back lines, so $x\in U$. A small disk about $x$ lies in $U$ and is evenly covered by the universal cover, and for $t$ near $s$ the lift stays in one of the disks above it. So the lift extends to $s$, and beyond $s$ if $s<1$. Hence $\widehat U\to\Delta$ is a
+covering, and since $\Delta$ is simply connected it is an isometry. A deck transformation that maps $\widehat U$ to itself acts on it as an isometry of the triangle $\Delta$ that preserves orientation, so it has a fixed point in $\widehat U$ and is the identity. Hence $U$ is isometric to $\Delta$. The inverse isometry extends continuously to the closed triangle and takes its sides to the pulled-back lines. This proves (2).
+
+We do not need to know whether the closed triangles in (2) are embedded in $X'$; after a sufficiently fine subdivision they are. Indeed, by compactness there is a $\lambda>0$, depending on $X'$, such that every subset of $X'$ of diameter less than $\lambda$ lies in an open subset $W$ of $X'$ that is isometric to a disk, a half disk, a sector of angle
+$120^\circ$ with its vertex at a corner, or a disk about the apex of a cone of angle $420^\circ$. Subdivide the triangles into equilateral triangles of side less than $\lambda$; if each side is divided into an odd number of parts, (2) remains true. If $T$ is one of the closed small triangles and $W$ is of one of the first three kinds, then $W$ is a convex plane region and $T$ is a triangle in it. Let $W$ be a disk about the apex of a cone. If the apex is a vertex of $T$, then $T$
+fills a sector of angle $60^\circ$ up to the opposite side. Otherwise $T$ does not contain the apex, which is a vertex of the tiling; developed into the plane it is a triangle that does not contain the image of the apex, so it is seen from there under an angle less than $180^\circ<420^\circ$. In all cases $T$ is embedded.
 
 \emph{Step 5: the conformal shape.} Let $X'_N$ be the surface of Step 4, and let $\Theta_N\colon X\to X_N'$ be the homeomorphism which is affine on each triangle of $\mathcal T$. The finitely many affine maps tend to isometries as $N\to\infty$, so $\Theta_N$ is $K_N$-quasiconformal with
 $K_N\to1$ (the edges of the triangulation are removable). By the Riemann mapping theorem there is a homeomorphism $\psi'_N\colon X_N'\to\cH$, conformal in the interior, with $\psi_N'(P_j')=x_j$ for $j=1,2,3$. Then $\Psi_N=\psi'_N\circ\Theta_N\colon\cH\to\cH$ is $K_N$-quasiconformal and fixes $x_1,x_2,x_3$. Extend it to the Riemann sphere
@@ -1186,7 +1210,7 @@ $108^\circ=\frac35\cdot180^\circ$, reflection applied to $(g-p_j)^{5/3}$ gives $
 
 \subsection*{The mesh}
 Let $q$ be an odd positive integer and $\delta=1/(Nq)$. Subdividing the triangles of $X'$ we get a tiling by triangles of side $\delta$. The corners and cone points are among its vertices, and the length of each wall is $\delta$ times an odd integer, since both $q$ and the numbers in Proposition~\ref{prop:flat}(2) are odd. Let $\mathcal M_q$ be the following arrangement. Its cells are the Voronoi cells of the
-vertices of the tiling (hexagons, and heptagons at the cone points), except that along each wall they are replaced by the strip gadget, scaled by $\delta$, and at each corner by the corner gadget in its flat position, scaled by $\delta$. This is consistent for large $q$. The feet of the corner gadget have distances $\delta(\frac32+2k)$, $k\ge0$, from the corner. For a wall of length $\delta\ell$ the feet counted from the
+vertices of the tiling (hexagons, and heptagons at the cone points), except that along each wall they are replaced by the strip gadget, scaled by $\delta$, and at each corner by the corner gadget in its flat position, scaled by $\delta$. This is consistent for large $q$: by Step~4 of the proof of Proposition~\ref{prop:flat} the closed triangles are then embedded, and each cell that has a position in $X'$ lies, together with the cells next to it, in a disk, a half disk, a sector or a cone as described there. The feet of the corner gadget have distances $\delta(\frac32+2k)$, $k\ge0$, from the corner. For a wall of length $\delta\ell$ the feet counted from the
 other end are at $\delta(\ell-\frac32-2k)$, and these are the same points because $\ell$ is odd; and by the reflection symmetry in Lemma~\ref{lem:strip} the strips defined from the two ends agree. The strips have width less than $6\delta$, so for large $q$ those of different walls interfere only near common corners, where the
 arrangement is described by \eqref{eq:nbrs}. Away from the corners, $\mathcal M_q$ is an actual tiling of $X'$. The vertices that are tabulated in the corner gadget have no position in $X'$; they are only names.
 
@@ -1214,10 +1238,15 @@ Suppose first that $T$ has no tabulated vertex, and let $z_0$ be one of its vert
 \[
 C'|z|^{9/10}\bigl|E_j(z^{3/2})-E_j(z_0^{3/2})\bigr|\le C'|z_0|^{9/10}|z_0|^{1/2}\delta
 \]
-at each vertex. The circumradius of $V(T)$ is at least $|z_0|^{-1/10}\delta/C'$. So the relative error is at most $C'|z_0|^{3/2}\le C'\tau^{3/2}$. If $T$ has a tabulated vertex, then $|z|\le C\delta$ for all its vertices with a flat position, the factors $1+E_j(z^{3/2})$ are $1+O(\delta^{3/2})$, and the tabulated vertices are placed exactly as in the gadget. The relative error is $O(\delta^{3/2})$. Here we choose $\tau$, and then $q$ large, such that these errors are
+at each vertex. The circumradius of this multiple is at least $|z_0|^{-1/10}\delta/C'$. To see this, put $e=\frac9{10}$. Up to congruence and the factor $\delta$ there are finitely many possibilities for the flat position of $T$, so $T$ has two vertices $z_1,z_2$ with $|z_1-z_2|\ge\delta/C$. The points
+$w_i=z_i^e$ lie in the wedge $0\le\arg w\le108^\circ$, which is convex, and $|w|\le\max(|w_1|,|w_2|)\le(C|z_0|)^e$ on the segment $[w_1,w_2]$. There the inverse map $w\mapsto w^{1/e}$ has a derivative of absolute value $\frac1e|w|^{1/e-1}\le C|z_0|^{1-e}$. Integrating along the segment we get $|z_1-z_2|\le C|z_0|^{1-e}|w_1-w_2|$, that is,
+\begin{equation}\label{eq:diam}
+|z_1^e-z_2^e|\ \ge\ |z_0|^{e-1}\,\delta/C .
+\end{equation}
+The circumradius of a polygon is at least half the distance of two of its vertices, and the factor $\Lambda_j(1+E_j(z_0^{3/2}))$ is bounded below. So the relative error is at most $C'|z_0|^{3/2}\le C'\tau^{3/2}$. If $T$ has a tabulated vertex, then $|z|\le C\delta$ for all its vertices with a flat position, the factors $1+E_j(z^{3/2})$ are $1+O(\delta^{3/2})$, and the tabulated vertices are placed exactly as in the gadget. There are finitely many such cells in the gadget, so after multiplication by $\Lambda_j\frac9{10}\delta^{9/10}$ their circumradii are at least $\delta^{9/10}/C'$, and the relative error is $O(\delta^{3/2})$. Here we choose $\tau$, and then $q$ large, such that these errors are
 at most $\mu$.
 
-\emph{Cells within distance $\tau$ of a cone point.} The same argument, with (c) and the cone gadget, gives for the cells other than that of the cone point itself an error of at most $C'|z_0|^{6/7}\cdot|z_0|^{-1/7}\delta$ against a circumradius of at least $|z_0|^{-1/7}\delta/C'$, hence a relative error of at most $C'\tau^{6/7}$; and for the heptagon it is $O(\delta^{6/7})$.
+\emph{Cells within distance $\tau$ of a cone point.} The same argument, with (c) and the cone gadget, gives for the cells other than that of the cone point itself an error of at most $C'|z_0|^{6/7}\cdot|z_0|^{-1/7}\delta$ against a circumradius of at least $|z_0|^{-1/7}\delta/C'$. The latter follows as in \eqref{eq:diam} with $e=\frac67$: such a cell is seen from the cone point under an angle less than $180^\circ$, so its image under $z^{6/7}$ lies in a convex sector. So the relative error is at most $C'\tau^{6/7}$; and for the heptagon, whose circumradius is at least $\delta^{6/7}/C'$, it is $O(\delta^{6/7})$.
 
 \emph{All other cells.} Their vertices lie in the compact set $X'_\tau$ of points at distance at least $\tau/2$ from the corners and cone points. On $X'_\tau$ the derivative $D\Phi$ is uniformly continuous and $|\Lambda|$ is bounded below. A cell $T$ is, up to the factor $\delta$, a cell of the strip gadget or a regular cell, and it is contained in a convex flat region (a disk or half disk) of
 $X'$. With a vertex $z_0$ of $T$ we get
@@ -1284,12 +1313,14 @@ to find the order of magnitude of the smallest number of pieces with ratio less 
 \subsection*{Acknowledgments}
 This work was carried out with the AI system Claude (Anthropic), which produced the construction, the proofs, the
 computations and most of the text. The author takes full responsibility for the content.
+The author thanks Erik Demaine for an independent check of the three partition certificates of Theorem~\ref{thm:explicit} and for the notes of a review of the paper by an AI system (GPT-6.3 Astra), which led to several clarifications in Sections~\ref{sec:lower} and~\ref{sec:gadgets}--\ref{sec:assembly} and in the two checkers of the gadgets.
 
 \subsection*{Software Declaration}
-The computations on which the theorems rest use only programs written for this work: in Python~3 with its standard library (exact rational arithmetic by the module \texttt{fractions}), the checker of the gadgets, a test that this checker rejects damaged certificates, the second checker of the gadgets, the program for the inequalities of Sections~\ref{sec:lower} and~\ref{sec:chain}, and the first checker of the
+The computations on which the theorems rest use only programs written for this work: in Python~3 with its standard library (exact rational arithmetic by the module \texttt{fractions}), the two checkers of the gadgets, a test that both checkers reject damaged certificates, the program for the inequalities of Sections~\ref{sec:lower} and~\ref{sec:chain}, and the first checker of the
 partitions; and in JavaScript (Node.js, integers of the built-in type \texttt{BigInt}), the second checker of the partitions. All of them were written by the AI system named above. No computer algebra system was used. The coordinates in Tables~\ref{tab:strip} and~\ref{tab:corner} and the explicit partitions were found by numerical programs in Python with NumPy and SciPy (including its linear-programming solver) and in C++; their output is used only through the certificates, and nothing depends on their correctness. The
 checking programs, the certificates, their outputs and the commands that produce them are in \codeurl.
 
+\clearpage
 \appendix
 \section{The corner gadget and the largest partition}\label{app:table}
 
@@ -1944,7 +1975,7 @@ $(5,3), (5,4), (6,4)$ & $3.481679022$ & $2.544996444$ & $(7,5), (8,5), (8,6)$ & 
   2009 IEEE Congress on Evolutionary Computation, 2009, 1463--1469,
   \href{https://doi.org/10.1109/CEC.2009.4983115}{doi:10.1109/CEC.2009.4983115}.
 \bibitem{TOPP} \emph{Problem 59: Most circular partition of a square}, in: E.~D.~Demaine, J.~S.~B.~Mitchell, and J.~O'Rourke (eds.), The Open Problems Project,
-  \url{https://topp.openproblem.net/p59} (accessed December 23, 2026; listed there as open, last revision December 17, 2026).
+  \url{https://topp.openproblem.net/p59} (accessed December 23, 2026, listed as open, last revision December 17, 2026; accessed again December 29, 2026, listed as solved, last revision December 28, 2026).
 \bibitem{SS} E.~Shargorodsky and A.~V.~Sobolev, \emph{Quasiconformal mappings and periodic spectral problems in dimension two},
   J.\ Anal.\ Math.\ \textbf{91} (2003), 67--103, \href{https://doi.org/10.1007/BF02788782}{doi:10.1007/BF02788782};
   theorem numbers refer to arXiv:math/0109216v1.

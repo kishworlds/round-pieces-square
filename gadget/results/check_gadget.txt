@@ -10,6 +10,7 @@ G1, the strip
   row 6, x=3/2: 6 sides, ratio <= 1.154701
 G1: every ratio <= 1.26323
 G1: edges match; symmetric under x -> -x and x -> 2-x
+G1: compared as (start modulo 2, displacement); boundary edge (0,0)-(2,0); the regular rows continue from row 6 on
 distortion lemma, e = 9/10, rho >= 12
   house: eta <= 0.00752, ratio <= 1.28037
   row 3, x=0: eta <= 0.00231, ratio <= 1.25768
@@ -24,6 +25,7 @@ G2, far cells: every ratio <= 1.28037
 G2, near cells: 127 cells (40 with a tabulated vertex), 34 table rows, 67 tabulated vertices, every ratio <= 1.27273
 G2: centre at distance exactly 12 (a near cell): (12, 12), 12^2 - 12*12 + 12^2 = 144; every other cell without a tabulated vertex has | |centre|^2 - 144 | >= 3.0000
 G2: 180 cells without a tabulated vertex compared with the cells of G1 (translates and mirror images)
+G2: a cell outside the list has its centre at distance > 12: 3/4 * 22^2 = 363 > (12 + 1.1)^2 and 3/2 + 2 * 12 > 12; the near cells have a, b <= 13 and k <= 4
 corner vertex (-0.216864, -0.298488); 3 tabulated feet on the line of wall 1; first feet at 1.609424, 3.445516, 5.142722, 6.812596; fold 9.2823 deg
 G3, regular heptagon: ratio <= 1.10992
 G3, its neighbours: ratio <= 1.16182

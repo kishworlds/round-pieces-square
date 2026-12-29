@@ -22,7 +22,7 @@ outputs with the saved ones.
 | cone | 1.10992, 1.16182, 1.25336 (Lemma 15) | same | same | `gadget1` |
 | all | every gadget cell has ratio at most 1.28037 < 1.2886 | same | same | `gadget1` |
 | second | the same bounds from the second program; the cell (7,4); 59 outer edges, no overlap of the near cells | `python3 gadget/check_gadget_second.py` | `gadget/results/check_gadget_second.txt` | `gadget2` |
-| broken | the first program rejects 14 damaged certificates | `python3 gadget/test_broken.py` | `gadget/results/test_broken.txt` | `broken` |
+| broken | both programs reject damaged certificates (21 each), and copies of the programs with one step damaged fail (9); 51 rejections in all | `python3 gadget/test_broken.py` | `gadget/results/test_broken.txt` | `broken` |
 | Table 1, Table 2 | coordinates of the gadgets | compared by `numbers_check.py` | `gadget/gadget_cert.json` | `numbers` |
 | chain-test | n = 96, 970, 9709 and the inradii 10^−10.4, 10^−106.3, 10^−1064.7 (Remark 21; a numerical test, not used in the proof) | `python3 gadget/check_chain.py` | `gadget/results/check_chain.txt` | `chain` |
 

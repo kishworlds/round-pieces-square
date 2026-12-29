@@ -1,16 +1,60 @@
-unchanged: accepted
-third foot 0.01 above the wall: rejected
-third foot 0.03 below the wall: rejected
-third foot 1e-9 off the wall: rejected
-first foot 0.005 below the wall: rejected
-first foot 1e-9 off the wall: rejected
-second foot beyond the third: rejected
-an inner vertex moved by 0.15: rejected
-two inner vertices exchanged: rejected
-a vertex missing: rejected
-a vertex with a wrong name: rejected
-corner vertex inside the wedge: rejected
-corner vertex too far outside: rejected
-strip: vertex p moved up by 0.1: rejected
-strip: vertex s_4_0 moved down by 0.12: rejected
+check_gadget.py: unchanged: accepted
+check_gadget_second.py: unchanged: accepted
+check_gadget.py: seventh foot given too, on the wall: accepted
+check_gadget_second.py: seventh foot given too, on the wall: accepted
+check_gadget.py: third foot 0.01 above the wall: rejected [FAIL on the line of wall 1: ["'W1'", "('H', 1, 1)", "('H', 1, 2)"]]
+check_gadget_second.py: third foot 0.01 above the wall: rejected [assert mxn<=Fr(127273,100000)]
+check_gadget.py: third foot 0.03 below the wall: rejected [FAIL on the line of wall 1: ["'W1'", "('H', 1, 1)", "('H', 1, 2)"]]
+check_gadget_second.py: third foot 0.03 below the wall: rejected [assert mxn<=Fr(127273,100000)]
+check_gadget.py: third foot 1e-9 off the wall: rejected [FAIL on the line of wall 1: ["'W1'", "('H', 1, 1)", "('H', 1, 2)"]]
+check_gadget_second.py: third foot 1e-9 off the wall: rejected [assert all(abs(p[1])<=E for p in feet) and all(feet[i+1][0]>feet[i][0]+S for i in range(5)]
+check_gadget.py: first foot 0.005 below the wall: rejected [FAIL on the line of wall 1: ["'K'", "'W1'", "('H', 1, 0)"]]
+check_gadget_second.py: first foot 0.005 below the wall: rejected [assert mxn<=Fr(127273,100000)]
+check_gadget.py: first foot 1e-9 off the wall: rejected [FAIL on the line of wall 1: ["'K'", "'W1'", "('H', 1, 0)"]]
+check_gadget_second.py: first foot 1e-9 off the wall: rejected [assert all(abs(p[1])<=E for p in feet) and all(feet[i+1][0]>feet[i][0]+S for i in range(5)]
+check_gadget.py: second foot beyond the third: rejected [FAIL strict convexity: ('H', 1, 0)]
+check_gadget_second.py: second foot beyond the third: rejected [assert cr>4*e*L+4*e*e, "not strictly convex"]
+check_gadget.py: an inner vertex moved by 0.15: rejected [FAIL below 1.2886]
+check_gadget_second.py: an inner vertex moved by 0.15: rejected [assert mxn<=Fr(127273,100000)]
+check_gadget.py: two inner vertices exchanged: rejected [FAIL strict convexity: ('c', 3, 4)]
+check_gadget_second.py: two inner vertices exchanged: rejected [assert cr>4*e*L+4*e*e, "not strictly convex"]
+check_gadget.py: a vertex missing: rejected [FAIL a vertex near the corner has no position]
+check_gadget_second.py: a vertex missing: rejected [assert mxn<=Fr(127273,100000)]
+check_gadget.py: a vertex with a wrong name: rejected [FAIL a vertex near the corner has no position]
+check_gadget_second.py: a vertex with a wrong name: rejected [assert mxn<=Fr(127273,100000)]
+check_gadget.py: corner vertex inside the wedge: rejected [FAIL fold at the first foot below arctan 0.17 < 10 deg]
+check_gadget_second.py: corner vertex inside the wedge: rejected [assert mxn<=Fr(127273,100000)]
+check_gadget.py: corner vertex too far outside: rejected [FAIL fold at the first foot below arctan 0.17 < 10 deg]
+check_gadget_second.py: corner vertex too far outside: rejected [assert mxn<=Fr(127273,100000)]
+check_gadget.py: strip: vertex p moved up by 0.1: rejected [FAIL below 1.2886]
+check_gadget_second.py: strip: vertex p moved up by 0.1: rejected [assert mx<=Fr(126323,100000)]
+check_gadget.py: strip: vertex s_4_0 moved down by 0.12: rejected [FAIL below 1.2886]
+check_gadget_second.py: strip: vertex s_4_0 moved down by 0.12: rejected [assert mx<=Fr(126323,100000)]
+check_gadget.py: strip: abscissa of p 1e-9 off: rejected [FAIL G1: abscissa of p]
+check_gadget_second.py: strip: abscissa of p 1e-9 off: rejected [assert all(any(same([(-a[0],a[1]) for a in p],q) for q in rows.values()) for p in rows.val]
+check_gadget.py: strip: abscissa of s_4_1 1e-9 off: rejected [FAIL G1: abscissa of s_4_1]
+check_gadget_second.py: strip: abscissa of s_4_1 1e-9 off: rejected [assert x==2*S; return (base,y)]
+check_gadget.py: a vertex given twice, 0.001 apart: rejected [FAIL a vertex is given twice]
+check_gadget_second.py: a vertex given twice, 0.001 apart: rejected [assert k not in over; over[k]=v]
+check_gadget.py: a mirror image given too, 0.001 off: rejected [FAIL a vertex not on the side of wall 1: ["('c', 5, 5)", "('c', 5, 6)", "('c', 6, 6)"]]
+check_gadget_second.py: a mirror image given too, 0.001 off: rejected [assert k not in over; over[k]=v]
+check_gadget.py: first foot of wall 2 given too, 0.005 off the wall: rejected [FAIL a vertex not on the side of wall 1: ["'K'", "'W2'", "('H', 2, 0)"]]
+check_gadget_second.py: first foot of wall 2 given too, 0.005 off the wall: rejected [assert k not in over; over[k]=v]
+check_gadget.py: seventh foot given too, 0.005 off wall 1: rejected [FAIL on the line of wall 1: ["'W1'", "('H', 1, 5)", "('H', 1, 6)"]]
+check_gadget_second.py: seventh foot given too, 0.005 off wall 1: rejected [assert all(abs(p[1])<=E for k,p in over.items() if 'W1' in k and 'W2' not in k), 'a tabula]
+check_gadget.py: seventh foot of wall 2 given, 0.005 off the wall: rejected [FAIL a vertex not on the side of wall 1: ["'W2'", "('H', 2, 5)", "('H', 2, 6)"]]
+check_gadget_second.py: seventh foot of wall 2 given, 0.005 off the wall: rejected [assert all(abs(p[1])<=E for k,p in over.items() if 'W1' in k and 'W2' not in k), 'a tabula]
+damaged programs, undamaged certificate
+check_gadget.py: one vertex of a cell moved by a period in the matching: rejected [FAIL G1: unmatched edges below the top of row 5]
+check_gadget_second.py: one vertex of a cell moved by a period in the matching: rejected [assert [k for k,_ in base]==['house'] and len(top)==4 and all(k.startswith('row 7') and mi]
+check_gadget.py: list of cells up to a, b < 15: rejected [FAIL the list of cells is too short]
+check_gadget.py: list of cells up to a, b < 16: accepted
+check_gadget.py: list of 5 houses: rejected [FAIL the list of cells is too short]
+check_gadget_second.py: list of cells up to a, b < 14: rejected [assert 3*(2*N)**2>4*Fr(131,10)**2 and Fr(3,2)+2*N>12]
+check_gadget_second.py: list of cells up to a, b < 16: accepted
+check_gadget.py: roots moved by 0.9e-9: accepted
+check_gadget.py: roots moved by 1.1e-9: rejected [FAIL power 9/10: error of the root]
+check_gadget_second.py: roots moved by 1e-30: rejected [assert err*S < E//4, "root err"]
+check_gadget.py: a neighbouring root: rejected [FAIL branch of the power 9/10]
+check_gadget_second.py: a neighbouring root: rejected [assert p==q-1 and q<=10; t=cmul(z,(W[0],-W[1])); assert t[0]>0 and 10*abs(t[1])<3*t[0], "b]
 ALL AS EXPECTED
