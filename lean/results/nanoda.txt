@@ -1,0 +1,104 @@
+theorem RoundLean.main : RoundLean.MainStatement := _
+
+def RoundLean.MainStatement :
+  Prop :=
+  And
+    (forall (n : Nat) (P : Fin n → Set Complex),
+    RoundLean.IsConvexPartition P RoundLean.unitSquare → LT.lt RoundLean.gammaStar
+      (iSup (fun (i : Fin n) => RoundLean.aspect (P i))))
+    (And
+      (forall (ε : Real),
+      GT.gt ε (OfNat.ofNat 0) → Exists
+        (fun (n : Nat) =>
+        Exists
+          (fun (P : Fin n → Set Complex) =>
+          And (RoundLean.IsConvexPartition P RoundLean.unitSquare)
+            (LT.lt (iSup (fun (i : Fin n) => RoundLean.aspect (P i))) (HAdd.hAdd RoundLean.gammaStar ε)))))
+      (Eq RoundLean.bestRatio RoundLean.gammaStar))
+
+theorem RoundLean.main_every_square :
+  forall {a : Complex},
+  Ne a (OfNat.ofNat 0) → (forall (b : Complex),
+  And (IsGLB (RoundLean.ratios (RoundLean.square a b)) RoundLean.gammaStar)
+    (Not (Membership.mem (RoundLean.ratios (RoundLean.square a b)) RoundLean.gammaStar))) :=
+  _
+
+theorem RoundLean.exists_partition_68 :
+  Exists
+    (fun (P : Fin (OfNat.ofNat 68) → Set Complex) =>
+    And (RoundLean.IsConvexPartition P RoundLean.unitSquare)
+      (forall (i : Fin (OfNat.ofNat 68)),
+      LE.le (RoundLean.aspect (P i))
+        (HDiv.hDiv (OfNat.ofNat 1299329217) (HPow.hPow (OfNat.ofNat 10) (OfNat.ofNat 9))))) :=
+  _
+
+theorem RoundLean.exists_partition_92 :
+  Exists
+    (fun (P : Fin (OfNat.ofNat 92) → Set Complex) =>
+    And (RoundLean.IsConvexPartition P RoundLean.unitSquare)
+      (forall (i : Fin (OfNat.ofNat 92)),
+      LE.le (RoundLean.aspect (P i))
+        (HDiv.hDiv (OfNat.ofNat 1295724179) (HPow.hPow (OfNat.ofNat 10) (OfNat.ofNat 9))))) :=
+  _
+
+theorem RoundLean.exists_partition_1169 :
+  Exists
+    (fun (P : Fin (OfNat.ofNat 1169) → Set Complex) =>
+    And (RoundLean.IsConvexPartition P RoundLean.unitSquare)
+      (forall (i : Fin (OfNat.ofNat 1169)),
+      LE.le (RoundLean.aspect (P i))
+        (HDiv.hDiv (OfNat.ofNat 1289093509) (HPow.hPow (OfNat.ofNat 10) (OfNat.ofNat 9))))) :=
+  _
+
+def RoundLean.IsConvexPiece (P : Set Complex) : Prop :=
+  And (Exists (fun (s : Finset Complex) => Eq (DFunLike.coe (convexHull Real) (SetLike.coe s)) P))
+    (Set.Nonempty (interior P))
+
+def RoundLean.outRadius (P : Set Complex) : Real :=
+  InfSet.sInf
+    (Set.ofPred
+      (fun (R : Real) => And (LE.le (OfNat.ofNat 0) R) (Exists (fun (o : Complex) => LE.le P (Metric.closedBall o R)))))
+
+def RoundLean.inRadius (P : Set Complex) : Real :=
+  SupSet.sSup
+    (Set.ofPred
+      (fun (r : Real) => And (LE.le (OfNat.ofNat 0) r) (Exists (fun (c : Complex) => LE.le (Metric.closedBall c r) P))))
+
+def RoundLean.aspect (P : Set Complex) : Real := HDiv.hDiv (RoundLean.outRadius P) (RoundLean.inRadius P)
+
+inductive RoundLean.IsConvexPartition.{u_1} {ι : Type u_1} : (ι → Set Complex) → Set Complex → Prop
+
+def RoundLean.unitSquare :
+  Set Complex :=
+  Set.ofPred
+    (fun (z : Complex) =>
+    And (Membership.mem (Set.Icc (OfNat.ofNat 0) (OfNat.ofNat 1)) (Complex.re z))
+      (Membership.mem (Set.Icc (OfNat.ofNat 0) (OfNat.ofNat 1)) (Complex.im z)))
+
+def RoundLean.bestRatio :
+  Real :=
+  InfSet.sInf
+    (Set.ofPred
+      (fun (γ : Real) =>
+      Exists
+        (fun (n : Nat) =>
+        Exists
+          (fun (P : Fin n → Set Complex) =>
+          And (RoundLean.IsConvexPartition P RoundLean.unitSquare)
+            (Eq γ (iSup (fun (i : Fin n) => RoundLean.aspect (P i))))))))
+
+def RoundLean.F (a._@._internal._hyg.0 : Real) : Real :=
+  HAdd.hAdd (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))
+    (HDiv.hDiv (OfNat.ofNat 1) (HPow.hPow (Real.sin a._@._internal._hyg.0) (OfNat.ofNat 2)))
+
+def RoundLean.thetaStar : Real := Exists.choose _
+
+def RoundLean.gammaStar : Real := RoundLean.F RoundLean.thetaStar
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 62056 declarations with no errors

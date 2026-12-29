@@ -1,9 +1,10 @@
 # make check      run every check and compare its output with the saved one (about 30 seconds); -j is allowed
 # make paper      compile the paper with tectonic (optional)
-# make lean-data  compare the data files of the Lean project with the three certificates (Python only, about a second)
-# make lean       lean-data, then build the Lean project and compare the list of axioms with the saved one. Not part of
-#                 make check. Needs elan and first downloads the compiled Mathlib (several GB); see lean/README.md.
-#                 make lean CACHE=true skips the download, if Mathlib is already there.
+# make lean-data  compare the data files of the Lean project with the certificates (Python only; part of make check)
+# make lean       lean-data, then build the Lean project, compare the list of axioms with the saved one and search for sorry.
+#                 Not part of make check. Needs elan and first downloads the compiled Mathlib (several GB); see lean/README.md.
+#                 make lean CACHE=true skips the download, if Mathlib is already there. The build uses one process for each
+#                 processor; with little memory use  LEAN_NUM_THREADS=1 make lean
 # Every recipe writes to out/ and never changes a saved output. A difference stops make with an error.
 PY = python3
 NODE = node
@@ -11,14 +12,14 @@ CACHE = lake exe cache get
 SHELL = /bin/sh
 G = gadget
 P = partitions
-CHECKS = gadget1 gadget2 broken chain part1169 part92 part68 numbers
-.PHONY: check paper lean lean-data $(CHECKS)
+CHECKS = gadget1 gadget2 broken chain part1169 part92 part68 numbers lean-data
+.PHONY: check paper lean $(CHECKS)
 check: $(CHECKS)
 	@echo ALL CHECKS PASSED
 out:
 	mkdir -p out
 
-# --- Theorem 1: the gadgets (two programs, written separately), a test of both, the inequalities of Sections 2 and 3
+# --- Theorem 1: the gadgets (two programs, written separately), a test of both, the inequalities of Sections 2, 3 and 7
 gadget1: | out
 	$(PY) $(G)/check_gadget.py > out/check_gadget.txt
 	cmp out/check_gadget.txt $(G)/results/check_gadget.txt
@@ -48,9 +49,7 @@ paper:
 
 lean-data:
 	$(PY) lean/gen/mk_data.py --check
-lean: lean-data | out
+	$(PY) lean/gen/mk_gadget.py --check > /dev/null
+lean: lean-data
 	cd lean && $(CACHE)
-	cd lean && lake build > ../out/lean_build.txt 2>&1 || { tail -40 ../out/lean_build.txt; exit 1; }
-	grep 'depends on axioms' out/lean_build.txt | sed "s/^[^']*//" | LC_ALL=C sort > out/lean_axioms.txt
-	cmp out/lean_axioms.txt lean/results/axioms.txt
-	@echo LEAN BUILD PASSED
+	cd lean && ./check.sh

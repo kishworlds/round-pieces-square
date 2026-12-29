@@ -1,12 +1,24 @@
 name = "roundlean"
-version = "0.1.0"
+version = "0.2.0"
 keywords = ["math"]
 defaultTargets = ["RoundLean"]
+# The files of this project do not use the module system of Lean (they have no `module` header), but Mathlib is made for it.
+# Without the next line Lake warns about every import of Mathlib, repeats the warnings of a file in all files that import it, and
+# with about 30 levels of imports this log fills many GB of memory.  The line only turns the warning off.
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = false
+# hints about style (unused tactics, unused simp lemmas and the like); they say nothing about correctness
+weak.linter.unusedTactic = false
+weak.linter.unreachableTactic = false
+weak.linter.unnecessarySeqFocus = false
+weak.linter.unnecessarySimpa = false
+weak.linter.unusedSimpArgs = false
+weak.linter.unusedSectionVars = false
+weak.linter.unusedVariables = false
 maxSynthPendingDepth = 3
 
 [[require]]
@@ -16,6 +28,10 @@ rev = "v4.37.0-rc1"
 
 [[lean_lib]]
 name = "RoundLean"
-# Memory limit of 14000 MB per Lean process: a safeguard that stops a process that runs out of control. It has no
-# influence on what is accepted. The largest file, Data1169.lean, needs about 5.3 GB.
+# Memory limit of 14000 MB per Lean process: a safeguard that stops a process that runs out of control.  It has no
+# influence on what is accepted.
 weakLeanArgs = ["-M14000"]
+
+# Only for `lake comparator`; not built by `lake build`.  Contains the statement of the main theorem with `sorry` in place of the proof.
+[[lean_lib]]
+name = "Challenge"

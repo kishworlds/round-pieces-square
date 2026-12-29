@@ -1,3 +1,4 @@
+Section 2
 ok   0.82 < t* < 0.83
 ok   t* = 0.822475043...
 ok   gamma* = 1.2886844618...
@@ -9,35 +10,66 @@ ok   (1 + csc(22.5 deg))/2 > 1.8
 ok   one-angle bound > 1.2887 when tan(theta/2) <= 0.8196
 ok   1/2 < Y < 1 for 0.8196 <= tan(theta/2) <= t*
 ok   lambda_2 > 0 on the same interval
-ok   tan 54 deg < 1.3764
-ok   at theta*: tan(alpha + beta) > 1.3764
-ok   largest valley angle at theta*: 108.62... deg
-ok   2 u(90 deg) < 1.626
+Section 3
+ok   R: 1.28919 < 1.28920
+ok   2 u(90 deg): 1.62568 < 1.62600
 ok   at theta*: 2u - 1/t > 0
-ok   tan alpha < 0.63: 0.6257 < 0.6300
-ok   0.63 < tan 33 deg: 0.6300 < 0.6494
-ok   tan beta < 0.81: 0.8033 < 0.8100
-ok   0.81 < tan 40 deg: 0.8100 < 0.8390
-ok   R < 1.2892
-ok   first valley point inside the circle of the corner piece: 1.1865 < 1.4365
-ok   first valley point inside the circle of the first side piece: 0.6746 < 0.7252
-ok   unit disk inside the circle of the corner piece, 1/(2 t^2) < 1: 0.7392 < 1.0000
-ok   last valley: tan 27 deg: 0.5096 < 0.6256
-ok   0.62 < r_1: 0.6200 < 0.6276
-ok   r_1 < 0.64: 0.6277 < 0.6400
-ok   r_{i+1}/r_i for 1 <= i < n, upper bound: 1.1750 < 1.1800
-ok   r_{i+1}/r_i, lower bound: 0.4000 < 0.5290
-ok   k: 0.8137 < 0.8200
-ok   k + R: 2.1092 < 2.1100
-ok   sqrt(2) R: 1.8233 < 1.8300
-ok   2.11 cot theta*: 0.4151 < 0.4300
-ok   largest abscissa of the corner piece: 2.2000 < 2.2100
-ok   b_2: 3.0500 < 3.0624
-ok   below the diagonal, i = 1: 1.0560 < 1.8200
-ok   below the diagonal, i >= 2: 1.9470 < 2.0000
-ok   pieces that are not consecutive: 0.5074 < 2.0000
+ok   tan betabar: 0.80321 < 0.81000
+ok   tan 40 deg > 0.81: 0.81000 < 0.83909
+ok   tan 54 deg: 1.37639 < 1.37640
+ok   tan(alphabar + betabar) at theta* > 1.3764: 1.37640 < 1.39220
+ok   largest valley angle at theta*: 108.62... deg
+ok   1 + 1/t*^2: 2.47828 < 2.47900
+ok   derivative of the sine: 0.23024 < 0.23030
+ok   u(theta*) > 0.7738: 0.77380 < 0.77385
+ok   difference of 2u, divided by h: 0.98853 < 0.98900
+ok   difference of the directions, divided by h: 1.93980 < 1.94100
+ok   sum of the four terms: 6.40900 < 6.50000
+ok   1 - t*: 0.17753 < 0.17760
+ok   6.5 h/eps for n >= 2.4/eps: 0.48100 < 0.50000
+ok   theta* < 78.873 deg
+ok   the head of a piece i >= 1 turns by a positive angle: 44.00000 < 78.87280
+ok   the head of the corner piece turns by a positive angle: 157.74600 < 162.00000
+ok   (1 + sqrt 2)/2 < gamma*: 1.20711 < 1.28868
+ok   (1 + t_0)(sin theta_0 - cos theta_0) = 1.436...
+ok   t_0 + tan 27 deg: 1.33201 < 1.33300
+ok   r_1 = 0.591...
+ok   b_1 > 1.822: 1.82200 < 1.82247
+ok   L > 3: 3.00000 < 3.00200
+ok   height of the centre: 0.81284 < 0.82000
+ok   0.82 + R: 2.10920 < 2.11000
+ok   2.11 r_1: 1.26600 < 1.27000
+ok   coordinates of the corner piece: 2.20044 < 2.21000
+ok   smallest normal direction > 16.8 deg: 16.80000 < 16.87280
+ok   sin 16.8 deg > 0.289: 0.28900 < 0.28903
+ok   0.289 (3 - 0.60) > 0.69: 0.69000 < 0.69360
+ok   sin 54 deg > 0.8: 0.80000 < 0.80901
+ok   sin 54 deg > cos 54 deg
+ok   0.8 * 1.82 > 0.60: 0.60000 < 1.45600
+Section 7
+ok   cells of the strip: diameter: 2.52646 < 3.00000
+ok   distance of a vertex of the cell of a + b omega from this point: 1.05439 < 1.10000
+ok   houses H_0, H_1, H_2: squared absolute value: 58.63298 < 64.00000
+ok   flat vertices of the cells with a tabulated vertex: 9.10000 < 10.00000
+ok   5h + 1/sqrt(3): 4.90748 < 4.91000
+ok   5h + 1/(2 sqrt(3)) > 4.6: 4.60000 < 4.61880
+ok   (5 - 1/sqrt(3))/h > 5: 5.00000 < 5.10683
+ok   (5 - 1.1)/h > 4: 4.00000 < 4.50333
+ok   7h - 1.1 > 4.9: 4.90000 < 4.96217
+ok   7.5 h > 6: 6.00000 < 6.49519
+ok   flat vertices of the cells a, b <= 5: 6.10000 < 10.00000
+ok   the heights of the feet and of v_1, ..., v_8 are different and less than 3.8904
+ok   v_1, v_4, v_8 on x = 0; v_5, v_7 on x = 1; v_2, v_3, v_6 between
+ok   34 different names in Table 3; with the mirror images 67 tabulated vertices, all of them vertices of cells
+ok   40 cells have a tabulated vertex: K, houses with k <= 2, and cells (a,b) with a, b <= 8
+ok   the cells (a,b) with a, b <= 5 are among them; all vertices of K are tabulated
+ok   every other vertex is of exactly one of the three kinds
+ok   those of the first kind belong to a cell (a,b) with a >= 7 or to a house with k >= 3
+ok   r/2 + 10 <= r - 50 for r >= 200
+ok   50 sin 60 deg > 43: 43.00000 < 43.30127
+ok   chord at distance 10 in a disk of radius 50 > 90: 90.00000 < 97.97958
 numerical test (not part of the proof): chains
-     eps = 0.01: n = 96, half side 5.1093, valleys m = 772, smallest inradius about 10^-10.4
-     eps = 0.001: n = 970, half side 4.9891, valleys m = 7764, smallest inradius about 10^-106.3
-     eps = 0.0001: n = 9709, half side 4.9779, valleys m = 77676, smallest inradius about 10^-1064.7
+     eps = 0.01: n = 240, half side 4.7886, valley points m = 1924, smallest inradius about 10^-36.4, all points inside the circles: True
+     eps = 0.001: n = 2400, half side 4.7764, valley points m = 19204, smallest inradius about 10^-363.5, all points inside the circles: True
+     eps = 0.0001: n = 24000, half side 4.7752, valley points m = 192004, smallest inradius about 10^-3634.3, all points inside the circles: True
 ALL OK

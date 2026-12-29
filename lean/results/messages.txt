@@ -1,35 +1,54 @@
-Messages of the commands #check and #print axioms in RoundLean/Main.lean and RoundLean/Stage2.lean, printed by `lake build`
-(Lean 4.37.0-rc1, December 29, 2026; the warnings of the build are left out).
-
-RoundLean/Main.lean:9:0: RoundLean.exists_partition_68 : ∃ P,
-  RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ∀ (i : Fin 68), RoundLean.aspect (P i) ≤ 1299329217 / 10 ^ 9
-RoundLean/Main.lean:10:0: RoundLean.exists_partition_92 : ∃ P,
-  RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ∀ (i : Fin 92), RoundLean.aspect (P i) ≤ 1295724179 / 10 ^ 9
-RoundLean/Main.lean:11:0: RoundLean.exists_partition_1169 : ∃ P,
-  RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ∀ (i : Fin 1169), RoundLean.aspect (P i) ≤ 1289093509 / 10 ^ 9
-RoundLean/Main.lean:12:0: 'RoundLean.exists_partition_68' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Main.lean:13:0: 'RoundLean.exists_partition_92' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Main.lean:14:0: 'RoundLean.exists_partition_1169' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Main.lean:15:0: 'RoundLean.cert_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Main.lean:16:0: 'RoundLean.partition_of_cnt' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Main.lean:17:0: 'RoundLean.ConvPoly.hull_eq_halfplanes' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Main.lean:18:0: 'RoundLean.aspect_le_of_circles' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Main.lean:19:0: 'RoundLean.IsConvexPiece.inRadius_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Main.lean:20:0: 'RoundLean.IsConvexPiece.one_le_aspect' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Main.lean:21:0: 'RoundLean.Control.broken_edge' depends on axioms: [propext, Classical.choice]
-RoundLean/Main.lean:22:0: 'RoundLean.Control.double_piece' depends on axioms: [propext, Classical.choice]
-RoundLean/Stage2.lean:39:0: RoundLean.existsUnique_thetaStar : ∃! θ, θ ∈ Ioc 0 (Real.pi / 2) ∧ (1 + Real.tan (θ / 2)) / √2 = RoundLean.F θ
-RoundLean/Stage2.lean:40:0: RoundLean.gammaStar_mem : RoundLean.gammaStar ∈ Ioo 1.2886 1.2887
-RoundLean/Stage2.lean:41:0: @RoundLean.lower_bound : ∀ {ι : Type u_1} [Finite ι] {P : ι → Set ℂ},
-  RoundLean.IsConvexPartition P RoundLean.unitSquare → ∃ i, RoundLean.gammaStar < RoundLean.aspect (P i)
-RoundLean/Stage2.lean:42:0: RoundLean.lower_and_upper : (∀ (n : ℕ) (P : Fin n → Set ℂ),
+def RoundLean.MainStatement : Prop :=
+(∀ (n : ℕ) (P : Fin n → Set ℂ),
     RoundLean.IsConvexPartition P RoundLean.unitSquare → RoundLean.gammaStar < ⨆ i, RoundLean.aspect (P i)) ∧
-  ∃ P, RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ⨆ i, RoundLean.aspect (P i) ≤ 1289093509 / 10 ^ 9
-RoundLean/Stage2.lean:43:0: RoundLean.bestRatio_mem : RoundLean.bestRatio ∈ Icc RoundLean.gammaStar (1289093509 / 10 ^ 9)
-RoundLean/Stage2.lean:44:0: 'RoundLean.existsUnique_thetaStar' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Stage2.lean:45:0: 'RoundLean.gammaStar_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Stage2.lean:46:0: 'RoundLean.side_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Stage2.lean:47:0: 'RoundLean.corner_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Stage2.lean:48:0: 'RoundLean.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Stage2.lean:49:0: 'RoundLean.lower_and_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
-RoundLean/Stage2.lean:50:0: 'RoundLean.bestRatio_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+  (∀ ε > 0,
+      ∃ n P,
+        RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ⨆ i, RoundLean.aspect (P i) < RoundLean.gammaStar + ε) ∧
+    RoundLean.bestRatio = RoundLean.gammaStar
+RoundLean.main : RoundLean.MainStatement
+'RoundLean.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RoundLean.lower_bound : ∀ {ι : Type u_1} [Finite ι] {P : ι → Set ℂ},
+  RoundLean.IsConvexPartition P RoundLean.unitSquare → ∃ i, RoundLean.gammaStar < RoundLean.aspect (P i)
+'RoundLean.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RoundLean.upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RoundLean.main_every_square : ∀ {a : ℂ},
+  a ≠ 0 →
+    ∀ (b : ℂ),
+      IsGLB (RoundLean.ratios (RoundLean.square a b)) RoundLean.gammaStar ∧
+        RoundLean.gammaStar ∉ RoundLean.ratios (RoundLean.square a b)
+'RoundLean.main_every_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean.every_square_iff : RoundLean.MainStatement ↔
+  ∀ (a b : ℂ),
+    a ≠ 0 →
+      IsGLB (RoundLean.ratios (RoundLean.square a b)) RoundLean.gammaStar ∧
+        RoundLean.gammaStar ∉ RoundLean.ratios (RoundLean.square a b)
+'RoundLean.every_square_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RoundLean.radii : ∀ {P : Set ℂ},
+  RoundLean.IsConvexPiece P →
+    0 < RoundLean.inRadius P ∧
+      IsLeast {R | ∃ o, P ⊆ Metric.closedBall o R} (RoundLean.outRadius P) ∧
+        IsGreatest {r | 0 ≤ r ∧ ∃ c, Metric.closedBall c r ⊆ P} (RoundLean.inRadius P)
+'RoundLean.radii' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean.gammaStar_digits : RoundLean.gammaStar ∈ Set.Ioo 1.28868 1.28869
+'RoundLean.gammaStar_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RoundLean.gammaStar_unique : ∀ {γ θ : ℝ},
+  0 < θ → θ ≤ Real.pi / 2 → γ = (1 + Real.tan (θ / 2)) / √2 → γ = 1 / 4 + 1 / Real.sin θ ^ 2 → γ = RoundLean.gammaStar
+'RoundLean.gammaStar_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RoundLean.damian_orourke_radius : ∀ {θ : ℝ},
+  0 < θ →
+    θ ≤ Real.pi / 2 →
+      have x := (1 / Real.tan (θ / 2) + Real.tan (θ / 2)) / 2;
+      have y := (4 * x ^ 2 - 1) / 4;
+      √(x ^ 2 + y ^ 2) = RoundLean.F θ
+'RoundLean.damian_orourke_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean.exists_partition_68 : ∃ P,
+  RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ∀ (i : Fin 68), RoundLean.aspect (P i) ≤ 1299329217 / 10 ^ 9
+'RoundLean.exists_partition_68' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean.exists_partition_92 : ∃ P,
+  RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ∀ (i : Fin 92), RoundLean.aspect (P i) ≤ 1295724179 / 10 ^ 9
+'RoundLean.exists_partition_92' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean.exists_partition_1169 : ∃ P,
+  RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ∀ (i : Fin 1169), RoundLean.aspect (P i) ≤ 1289093509 / 10 ^ 9
+'RoundLean.exists_partition_1169' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean.bestRatio_mem : RoundLean.bestRatio ∈ Set.Icc RoundLean.gammaStar (1289093509 / 10 ^ 9)
+'RoundLean.bestRatio_mem' depends on axioms: [propext, Classical.choice, Quot.sound]

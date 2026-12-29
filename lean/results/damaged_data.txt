@@ -1,0 +1,13 @@
+0. nothing changed (control)
+   lean RoundLean/Explicit/Data68.lean: exit 0
+   lean RoundLean/Gadgets/Data.lean: exit 0
+   lean RoundLean/Gadgets/CornerPositions.lean: exit 0
+1. Explicit/Data68.lean: one coordinate of one vertex of one piece changed by 10^-14
+   12210616528750853404585683347 -> 12210616528750853404585683348
+   lean RoundLean/Explicit/Data68.lean: exit 1; 1 error(s); first: RoundLean/Explicit/Data68.lean:168:55: error: Tactic `decide` failed to reduce
+2. Gadgets/Data.lean: one coordinate of the table of the corner gadget changed by 0.1
+   (.ridge .one 0, (1693070213, 1375797921)) -> (.ridge .one 0, (1793070213, 1375797921))
+   lean RoundLean/Gadgets/Data.lean: exit 0
+   lean RoundLean/Gadgets/StripMargin.lean: exit 0
+   lean RoundLean/Gadgets/CornerPositions.lean: exit 0
+   lean RoundLean/Gadgets/CornerMargin.lean: exit 1; 1 error(s); first: RoundLean/Gadgets/CornerMargin.lean:273:50: error: Tactic `decide` proved that the proposition

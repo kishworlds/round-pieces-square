@@ -1,11 +1,10 @@
 \documentclass[11pt]{amsart}
-% Version 6 (2026-12-29).
 % Programs, certificates, outputs and Lean code: the repository \codeurl.
 % Every number in this paper that comes from a computation is traced to the program that prints it in the file
-% numbers.md of the repository. Compile with tectonic or pdfLaTeX.
+% numbers.md of the repository. The names of Lean theorems are set with \lean{...}. Compile with tectonic or pdfLaTeX.
 \usepackage[T1]{fontenc}
 \usepackage{amssymb,amsmath,amsthm}
-\usepackage{booktabs}
+\usepackage{array,booktabs}
 \usepackage{tikz}
 \usepackage[margin=1in]{geometry}
 \usepackage[hidelinks]{hyperref}
@@ -34,16 +33,18 @@
 \newcommand{\hB}{\widehat B}
 \newcommand{\tB}{\widetilde B}
 \newcommand{\tp}{\tilde p}
-\newcommand{\tQ}{\widetilde Q}
-\newcommand{\tJ}{\widetilde J}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+% Data of the run of the second kernel (replace them after a new run).
+\newcommand{\leandecls}{62019}
+\newcommand{\nanodaversion}{0.4.31}
 \newcommand{\codeurl}{\url{https://github.com/kishworlds/round-pieces-square}}
 
 \title[Convex partitions of a square]{The optimal aspect ratio of convex partitions of a square}
 \author{Kish.}
 \address{Independent. ORCID: \href{https://orcid.org/0009-0000-6582-2054}{0009-0000-6582-2054}}
-\date{December 29, 2026}
-\subjclass[2020]{Primary 52C20; Secondary 30C35, 30F45, 68U05}
-\keywords{convex partition, aspect ratio, circumscribed circle, inscribed circle, conformal mapping, flat surface, computer-assisted proof}
+\date{December 30, 2026}
+\subjclass[2020]{Primary 52C20; Secondary 30C35, 30F45, 68U05, 68V20}
+\keywords{convex partition, aspect ratio, circumscribed circle, inscribed circle, conformal mapping, flat surface, computer-assisted proof, formal proof}
 
 \begin{document}
 
@@ -54,10 +55,10 @@ made when a square is partitioned into finitely many convex polygons. They showe
 exceeds a constant $\gs=1.28868\ldots$, and conjectured that $\gs$ can be
 approached as closely as desired. We prove this conjecture: the infimum over all finite convex partitions of
 the square is exactly $\gs$, and it is not attained. The pieces along the boundary are built so that the
-region they leave has only corners of angle $108^\circ$; this region is filled by the image of a hexagonal mesh on a
+region they leave is a polygon with corners of angle $108^\circ$ whose other angles are close to $180^\circ$; this region is filled by the image of a hexagonal mesh on a
 flat surface with cone points of angle $420^\circ$, modified near its boundary and at the cone points by three explicit
 gadgets that are checked in exact arithmetic. We also give explicit partitions into $1169$, $92$ and $68$ convex pieces with ratios at most
-$1.289093509$, $1.295724179$ and $1.299329217$.
+$1.289093509$, $1.295724179$ and $1.299329217$. The theorem on $\gs$ and the three explicit partitions are formalized in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -83,13 +84,13 @@ angle $\ts$ with
 Numerically $\ts=78.8728\ldots^\circ$, $\tan(\ts/2)=0.822475043\ldots$ and $\gs=1.2886844618\ldots$. By \cite[Theorem~12
 and Lemma~15]{DO} every convex partition of a square has ratio greater than $\gs$ (there $\gs$ is given as $1.28868$),
 and \cite[Figure~16]{DO} is a partition into $92$ pieces with ratio $1.29950$. An evolutionary search
-by Obermaier and Wagner \cite{OW} did not improve on this partition. The question is Problem~59 of The Open Problems Project \cite{TOPP}; it was listed there as open when this paper was first written, and on December 28, 2026 (UTC) the entry was changed to solved, with reference to an earlier version of this paper. Conjecture~2 of \cite{DO} says
-that no finite partition is optimal and that the lower bound can be approached as closely as desired. We
+by Obermaier and Wagner \cite{OW} did not improve on this partition. The question is Problem~59 of The Open Problems Project \cite{TOPP}. Conjecture~2 of \cite{DO} says
+that no finite partition is optimal and that the lower bound can be approached as closely as desired (in \cite{DO} the symbol $\gs$ is used both for this bound and for the optimal ratio). We
 prove it.
 
 \begin{theorem}\label{thm:main}
-\textup{(i)} Every convex partition of a square has ratio greater than $\gs$.
-\textup{(ii)} For every $\eps>0$ there is a convex partition of the square with ratio less than $\gs+\eps$.
+\textup{(i)} Every finite convex partition of a square has ratio greater than $\gs$.
+\textup{(ii)} For every $\eps>0$ there is a finite convex partition of the square with ratio less than $\gs+\eps$.
 \end{theorem}
 
 So the infimum of the ratio is $\gs$, and it is not attained by any finite partition. This closes the gap of Problem~1 in
@@ -103,7 +104,7 @@ That the boundary of the square alone can be covered with ratios close to $\gs$ 
 ratio $1.28898$ that cover the boundary, with base angles that increase slowly from $78.9^\circ$ to $90^\circ$ along a side, and they explain that in this way the lower bound can be approached as the number of pieces goes to
 infinity, ``but only covering the square boundary'', while it becomes less clear how to fill the interior with the same ratio.
 
-When the proof was complete we learned of a draft by Kriebel \cite{Kr}, made public on GitHub on October 13, 2026. It is
+A draft by Kriebel \cite{Kr} was made public on GitHub on October 13, 2026. It is
 AI-assisted and, as it says itself, has not been reviewed by human referees; it calls the problem unresolved. It contains, among other things, the following.
 \begin{itemize}
 \item Partitions of the square into $92$, $100$, $121$ and $121$ convex pieces with ratios less than $1.298322$, $1.296046$,
@@ -116,8 +117,8 @@ at most $\gs+\eps$, cover the boundary of the square. The interior is left open.
 cover about $32\%$ of the area of the square, and a convex partition of the square with ratio less than $\sqrt2$ that contains all of them has at least $446$ pieces. Whether there is such a partition with ratio near $\gs$ is left open.
 \end{itemize}
 We have read the proofs of the last three items but have not verified them, and we do not use them. Our Section~\ref{sec:lower} and the chain of boundary pieces in
-Section~\ref{sec:chain} overlap with \cite{Kr}. We wrote them before we knew of that draft, but they are not the first of their kind, and the idea of the chain is already in \cite{DO}. In Section~\ref{sec:chain} we need more than a cover of the
-boundary, namely that the region left open has a smooth boundary with corners of one fixed angle. New in this paper are the filling of the interior, which proves
+Section~\ref{sec:chain} overlap with \cite{Kr}. We learned of that draft only when our proof was complete, but these parts of our paper are not the first of their kind, and the idea of the chain is already in \cite{DO}. In Section~\ref{sec:chain} we need more than a cover of the
+boundary, namely that the region left open is a polygon that has corners of one fixed angle and otherwise only angles close to $180^\circ$. New in this paper are the filling of the interior, which proves
 Conjecture~2, and the partition into $1169$ pieces in the next theorem.
 
 \subsection*{Explicit partitions}
@@ -132,7 +133,7 @@ There are convex partitions of the unit square into $1169$, $92$ and $68$ pieces
 respectively.
 \end{theorem}
 
-The first value is within $4.1\cdot10^{-4}$ of $\gs$ and is smaller than all the ratios quoted above. The ratio of the $92$ pieces is smaller than those of
+The first value is within $4.1\cdot10^{-4}$ of $\gs$ and is smaller than the ratios of all the partitions of the whole square quoted above. The ratio of the $92$ pieces is smaller than those of
 the partitions into $92$ and $100$ pieces in \cite{DO} and \cite{Kr}, but larger than the ratio $1.295516$ of the $121$ pieces in \cite{Kr}.
 The number $68$ is the smallest number of pieces for which our search found a ratio below $1.29950$; we do not know whether fewer pieces suffice.
 The partitions are shown in Figures~\ref{fig:small} and~\ref{fig:big}. We do not claim that
@@ -224,38 +225,34 @@ with ratio at most $1.299329217$ (right).}\label{fig:small}
 Only the pieces that meet the boundary of the square have to come close to $\gs$. In Section~\ref{sec:chain} we build
 a chain of such pieces around the boundary. The base angles increase slowly from $\ts$ to $90^\circ$ along each half
 side. Each piece lies between a disk and a circle whose radii have ratio close to $\gs$, and this leaves enough freedom
-to make its outer side smooth and to make all the angles between consecutive pieces equal to
-$108^\circ$. The remaining region $Q$ thus has a smooth boundary except at $m$ corners of angle
-$108^\circ$. In Section~\ref{sec:flat} we construct a flat surface, tiled by small equilateral triangles, which is a disk
-with $m$ corners of angle $120^\circ$ and $m-6$ interior cone points of angle $420^\circ$ and which has
-nearly the same conformal shape as $Q$. A nearly conformal map to $Q$ carries the hexagonal
-mesh of this surface to a partition of $Q$. The mesh has to be changed near the straight walls, near the corners and at the cone
-points, and this is what the three gadgets of Section~\ref{sec:gadgets} do. All cells
+to make all the angles between consecutive pieces equal to $108^\circ$. The inner side of each piece is a polygonal line with many tiny bends. The remaining region $Q$ is thus a polygon with $m$ corners of angle
+$108^\circ$, whose other angles are only slightly larger than $180^\circ$.
+
+In Section~\ref{sec:flat} we construct a flat surface which has $m$ corners of angle $120^\circ$ and $m-6$ interior cone points of angle $420^\circ$, which has
+nearly the same conformal shape as $Q$, and which fits to a lattice of small equilateral triangles. It is the upper half plane with a metric $|f(z)|\,|dz|$, where $f$ is an explicit product of powers of linear functions, and the inverse function theorem shows that its parameters can be moved slightly
+such that it fits to the lattice. In Section~\ref{sec:map} we study the conformal map from the half plane to $Q$ near the boundary. Since $Q$ is a polygon, the Riemann mapping theorem and reflection are sufficient. A nearly conformal map from the surface to $Q$ carries a hexagonal
+mesh on this surface to a partition of $Q$. The mesh has to be changed near the straight walls, near the corners and at the cone
+points, and this is what the three gadgets of Section~\ref{sec:gadgets} do; they are put on the surface in Section~\ref{sec:mesh}. All cells
 of the gadgets have ratio at most $1.28037<1.2886<\gs$, so in the limit of a fine mesh all pieces inside $Q$ have ratio
-less than $1.2886$. The pieces are put together in Section~\ref{sec:assembly}.
+less than $1.2886$. The pieces are put together in Section~\ref{sec:assembly}. That they form a partition of the square is seen from the fact that all their edges cancel, except for the boundary of the square.
 
 \subsection*{How this proof was found}
 The construction, the proofs, the programs, the Lean code and most of the text were produced by the AI system Claude (Anthropic),
-working under the author's direction. The proofs have not been checked by a human expert.
+working under the author's direction. The proofs have not been checked by a human expert, and no human mathematician has reviewed the Lean code.
 
 \subsection*{Computations}
 The proof of Theorem~\ref{thm:main} uses a finite computation: the $127$ cells of the corner gadget near the corner,
 and a few other polygons, are checked in exact rational arithmetic to be strictly convex and to have the stated ratios
-(Section~\ref{sec:gadgets}). The check takes about a second. A second program, written separately, from the text of the proof and the
-certificate and without reading the first, repeats it with integer arithmetic and explicit error bounds. Both programs were later revised together, after a review. The inequalities
-between explicit numbers in Sections~\ref{sec:lower} and~\ref{sec:chain} are checked by a third program with exact fractions, square roots and tangents being
+(Section~\ref{sec:gadgets}). A second program, written separately, from the text of the proof and the
+certificate and without reading the first, repeats it with integer arithmetic and explicit error bounds. It also checks that these $127$ cells do not overlap: their outer boundary is a simple closed polygon with $59$ edges. For the strip, which is periodic, the programs record an oriented edge by its starting point modulo the period together with its full displacement vector. The inequalities
+between explicit numbers in Sections~\ref{sec:lower}, \ref{sec:chain} and~\ref{sec:mesh} are checked by a third program with exact fractions, square roots and tangents being
 replaced by rational bounds. In these three programs floating-point numbers serve only to propose circles and approximate roots, which are then verified exactly, to print values, and in a numerical test of the chains that is not part of the proof.
 Theorem~\ref{thm:explicit} rests on three certificates with rational coordinates, each checked by two programs that work in different ways
-(Section~\ref{sec:explicit}). All these programs were written by the same AI system, so their agreement is not an independent confirmation. Programs, certificates, outputs, and a table giving for each number of this paper the
+(Section~\ref{sec:explicit}). All these programs were written by the same AI system, and the two checkers of the gadgets were revised together, so their agreement is not an independent confirmation. Programs, certificates, outputs, and a table giving for each number of this paper the
 program that prints it: \codeurl. The software used is listed in the Software Declaration at the end.
 
 \subsection*{Formalization}
-Theorem~\ref{thm:explicit}, Theorem~\ref{thm:main}(i) and the bounds $1.2886<\gs<1.2887$ are formalized in Lean~4 with Mathlib, for the unit square. The
-Lean proofs are complete and use no axioms other than the standard ones \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In them the three
-certificates are checked by evaluation in the Lean kernel, and the proof of (i) follows Section~\ref{sec:lower} with small changes, for example slopes in place of angles.
-Theorem~\ref{thm:main}(ii), and with it Conjecture~2 of \cite{DO}, is not formalized; it rests on the written proof in
-Sections~\ref{sec:chain}--\ref{sec:assembly} and on the computations described above. Lean does not check that its definitions of a convex piece, the aspect ratio, a partition and
-$\gs$ agree with those of this paper; these definitions are short and are listed in the file \texttt{lean/README.md} of the repository.
+Theorems~\ref{thm:main} and~\ref{thm:explicit} are formalized in Lean~4 with Mathlib, for the unit square. This includes the statements about the gadgets and the certificates of Theorem~\ref{thm:explicit}, which are evaluated once more in the Lean kernel. Section~\ref{sec:lean} describes what is proved there, which definitions a reader has to compare with those of this paper, and which theorems take the place of the statements of this paper.
 
 \section{The lower bound}\label{sec:lower}
 
@@ -360,10 +357,15 @@ the lower right corner of the square, so its right base angle is at most $90^\ci
 \section{The chain of boundary pieces}\label{sec:chain}
 
 From here on we prove Theorem~\ref{thm:main}(ii). The idea of this section, a row of pieces along each side whose base angles increase slowly from about $\ts$ to $90^\circ$, is that of \cite[Section~5.3]{DO}; a proof that the boundary
-can be covered in this way is also given in \cite{Kr}. We need in addition that the inner boundary of the row is smooth except for corners of angle $108^\circ$.
+can be covered in this way is also given in \cite{Kr}. We need in addition that the inner boundary of the row is a polygon of a special kind: it has corners of angle $108^\circ$, all its other angles are as close to $180^\circ$ as we like, and
+every point of it can be seen from the centre of the square.
 
-Fix $\eps\in(0,10^{-3})$ and put $R=\gs+\eps/2$, so $R<1.2892$. In this section
-angles are between $\ts$ and $90^\circ$; we keep the notation $s,c,t$ of \eqref{eq:trig} and put
+Fix $\eps\in(0,10^{-3})$ and put $R=\gs+\eps/2$, so $R<1.2892$. Fix also a number $\tau>0$, the largest bend that we allow, with
+\begin{equation}\label{eq:tau}
+\sec(\tau/2)<1+\eps/2 .
+\end{equation}
+A second upper bound for $\tau$, which depends only on the gadgets of Section~\ref{sec:gadgets}, will be imposed in Section~\ref{sec:assembly}. In this section
+$\theta$ is an angle between $\ts$ and $90^\circ$; we keep the notation $s,c,t$ of \eqref{eq:trig}, write $e(\phi)=(\cos\phi,\sin\phi)$, and put
 \[
 u=u(\theta)=\sqrt{\gs^2\sin^2\theta-1},\qquad \theta\in[\ts,90^\circ].
 \]
@@ -371,7 +373,7 @@ This is real, and increasing in $\theta$, because $\csc^2\theta\le\csc^2\ts=\gs-
 
 \begin{lemma}[disk and circle]\label{lem:circles}
 Let $\theta\in[\ts,90^\circ]$. Let $\ell_0$, $\ell_1$ be the parallel lines through $(0,0)$ and $(w,0)$, $w=t+1/t=2/s$, in the direction
-$(\cos\theta,\sin\theta)$. The unit disk $D$ with centre $(1/t,1)$ touches the $x$-axis, $\ell_0$ and $\ell_1$, the latter two at
+$e(\theta)$. The unit disk $D$ with centre $(1/t,1)$ touches the $x$-axis, $\ell_0$ and $\ell_1$, the latter two at
 distance $1/t$ from $(0,0)$ and at distance $t$ from $(w,0)$. The circle $C$ of radius $\gs$ through $(0,0)$ and $(w,0)$
 with centre $(1/s,k)$, $k=\sqrt{\gs^2-\csc^2\theta}>0$, encloses $D$, and it cuts from $\ell_1$ and $\ell_0$ chords, starting at $(w,0)$ and $(0,0)$, of lengths
 \[
@@ -390,36 +392,59 @@ So beyond the points where $D$ touches them, $\ell_1$ and $\ell_0$ stay inside $
 \]
 
 \begin{lemma}[valley angle]\label{lem:valley}
-For $\theta\in[\ts,90^\circ]$ we have $\bar\alpha+\bar\beta>54^\circ$, $0<\bar\alpha<33^\circ$ and $\bar\beta<40^\circ$.
+For $\theta\in[\ts,90^\circ]$ we have $\bar\alpha+\bar\beta>54^\circ$, $\bar\alpha>0$ and $27^\circ<\bar\beta<40^\circ$.
 \end{lemma}
 
 \begin{proof}
-Let $\sigma=t+1/t=2/s\ge2>2u$. Since $(2u-1/t)(2u-t)=1-2u(\sigma-2u)$,
+The number $2u-1/t$ is increasing in $\theta$ and positive at $\ts$, so $\bar\alpha>0$. Since $1/t\ge t$, we have $\bar\alpha\le\bar\beta$. Further
+$2u-t\le2u(90^\circ)-\tan(\ts/2)<0.81<\tan40^\circ$, so $\bar\beta<40^\circ$ and $\bar\alpha+\bar\beta<90^\circ$. Let $\sigma=t+1/t=2/s\ge2>2u$. Since $(2u-1/t)(2u-t)=1-2u(\sigma-2u)$,
 \[
 \tan(\bar\alpha+\bar\beta)=f(u,\sigma)=\frac{4u-\sigma}{2u(\sigma-2u)} .
 \]
 Here $\partial f/\partial\sigma<0$, and the numerator of $\partial f/\partial u$ is $2((\sigma-2u)^2+4u^2)>0$. As $\theta$ increases,
-$u$ increases and $\sigma$ decreases, so $f$ increases. At $\ts$ one has $f>1.3764>\tan54^\circ$. Further, $2u-1/t$ is
-increasing in $\theta$, positive at $\ts$, and at most $2u(90^\circ)-1<0.63<\tan33^\circ$, and
-$2u-t\le2u(90^\circ)-\tan(\ts/2)<0.81<\tan40^\circ$.
+$u$ increases and $\sigma$ decreases, so $f$ increases. At $\ts$ one has $f>1.3764>\tan54^\circ$. Hence $\bar\alpha+\bar\beta>54^\circ$, and $\bar\beta\ge\frac12(\bar\alpha+\bar\beta)>27^\circ$.
 \end{proof}
 
 At $\ts$ one has $2(\bar\alpha+\bar\beta)=108.62\ldots^\circ$ (this opening angle also occurs in \cite{Kr}); this is the reason for the choice of $108^\circ$ below.
 
+In the chain the two lines through the ends of a base are not quite parallel. The next lemma shows that this does little harm.
+
+\begin{lemma}[one step]\label{lem:tube}
+Let $\ts\le\theta\le\phi\le90^\circ$, $t=\tan(\theta/2)$, $t'=\tan(\phi/2)$ and $h=t'-t$. Let $z_\theta=(1/s,k)$ be the centre of the circle $C$ of Lemma~\ref{lem:circles} for the angle $\theta$, and let
+$b'=(1/t+t',0)$. The unit disk with centre $(1/t,1)$ touches the line through $0$ in the direction $e(\theta)$ at distance $1/t$ from $0$, and the line through $b'$ in the direction $e(\phi)$ at distance $t'$ from $b'$. Moreover
+\begin{enumerate}
+\item[(a)] $|(1/t,1)-z_\theta|\le\gs-1$ and $|z_\theta|=\gs$;
+\item[(b)] $|l\,e(\theta)-z_\theta|\le\gs$ for $0\le l\le 1/t+2u(\theta)-t$;
+\item[(c)] $|b'+l\,e(\phi)-z_\theta|\le\gs+6.5\,h$ for $0\le l\le t'+2u(\phi)-1/t'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The first statements follow from \eqref{eq:trig}. (a) and (b) are contained in Lemma~\ref{lem:circles}. For (c) put $g(\theta)=2u(\theta)+t-1/t$, so that $g(\phi)=2u(\phi)+t'-1/t'$. Since a disk is convex, it is enough to consider $l=0$ and
+$l=g(\phi)$. By Lemma~\ref{lem:circles} the points $(w,0)$ and $(w,0)+g(\theta)e(\theta)$, $w=1/t+t$, have distance $\gs$ from $z_\theta$. The point $b'$ has distance $h$ from $(w,0)$, and
+\[
+\bigl|b'+g(\phi)e(\phi)-(w,0)-g(\theta)e(\theta)\bigr|\ \le\ h+|g(\phi)-g(\theta)|+g(\theta)\,|e(\phi)-e(\theta)| .
+\]
+Write $t^*=\tan(\ts/2)$. We have $1/t-1/t'=h/(tt')\le h/t^{*2}$, so the terms $t-1/t$ of $g$ contribute at most $(1+1/t^{*2})h<2.479\,h$. Since $\sin\theta=2t/(1+t^2)$ has the derivative
+$2(1-t^2)/(1+t^2)^2<0.2303$ with respect to $t\in[t^*,1]$, and since $u(\theta),u(\phi)\ge u(\ts)>0.7738$,
+\[
+2u(\phi)-2u(\theta)=\frac{2\gs^2(\sin^2\phi-\sin^2\theta)}{u(\phi)+u(\theta)}\ \le\ \frac{2\gs^2\cdot2\cdot0.2303\,h}{2\cdot0.7738}\ <\ 0.989\,h .
+\]
+Finally $|e(\phi)-e(\theta)|\le\phi-\theta=2(\arctan t'-\arctan t)\le2h/(1+t^{*2})$ (angles in radians) and $g(\theta)\le2u(\theta)<1.626$, so the last term is less than $1.941\,h$. The sum is less than $(1+2.479+0.989+1.941)h<6.5\,h$.
+\end{proof}
+
 \subsection*{Construction}
-Choose $\theta_0>\ts$ with $(1+\tan(\theta_0/2))/\sqrt2<R$, close to $\ts$. The numerical inequalities below that involve
-$\theta_0$ are strict at $\theta_0=\ts$, so they hold for $\theta_0$ close enough to $\ts$. Let $n\ge1$ be large, to be fixed below, and put
+Put $t^*=\tan(\ts/2)$, let $n\ge2.4/\eps$ be an integer, and let
 \[
-\eta=(90^\circ-\theta_0)/n,\qquad \theta_i=\theta_0+i\eta,\qquad t_i=\tan(\theta_i/2)\qquad(0\le i\le n),
+t_i=t^*+\frac in(1-t^*),\qquad \theta_i=2\arctan t_i\qquad(0\le i\le n),
 \]
-so that $\theta_n=90^\circ$, $t_n=1$. Choose the angles $\alpha_i$, $\beta_i$, $0\le i\le n$, as follows: $\alpha_0=20^\circ$, $\beta_0=34^\circ$;
-$\alpha_n=\beta_n=27^\circ$; and for $1\le i<n$
+so that $\theta_0=\ts$, $\theta_n=90^\circ$, $t_n=1$. Since $1-t^*<0.1776$, the step $h=t_{i+1}-t_i$ satisfies $6.5\,h<\eps/2$. Put
 \[
-\alpha_i=\bar\alpha(\theta_i)-\delta_i,\quad \beta_i=\bar\beta(\theta_i)-\delta_i,\quad \delta_i=\tfrac12\bigl(\bar\alpha(\theta_i)+\bar\beta(\theta_i)-54^\circ\bigr)>0 .
+\beta_i=\bar\beta(\theta_i),\quad\alpha_i=54^\circ-\beta_i\quad(0\le i<n),\qquad \alpha_n=\beta_n=27^\circ .
 \]
-Always $\alpha_i+\beta_i=54^\circ$, and by Lemma~\ref{lem:valley}
+By Lemma~\ref{lem:valley}, for $0\le i\le n$,
 \begin{equation}\label{eq:ab}
-14^\circ<\alpha_i<33^\circ,\qquad 21^\circ<\beta_i<40^\circ\qquad(0\le i\le n).
+14^\circ<\alpha_i\le27^\circ\le\beta_i<40^\circ,\quad \alpha_i+\beta_i=54^\circ,\quad \tan\alpha_i\le2u(\theta_i)-1/t_i,\quad \tan\beta_i\le2u(\theta_i)-t_i .
 \end{equation}
 
 Define $r_0=1$, $b_0=0$, $b_1=1+t_0$ and, for $1\le i\le n$,
@@ -427,341 +452,267 @@ Define $r_0=1$, $b_0=0$, $b_1=1+t_0$ and, for $1\le i\le n$,
 r_{i-1}(t_{i-1}+\tan\alpha_{i-1})=r_i(1/t_{i-1}+\tan\beta_{i-1}),\qquad b_{i+1}=b_i+r_i(1/t_{i-1}+t_i).
 \end{equation}
 We identify $b_i$ with the point $(b_i,0)$. For $1\le i\le n+1$ let $p_i$ be the point at distance $r_{i-1}(t_{i-1}+\tan\alpha_{i-1})$ from $b_i$ in the direction $\theta_{i-1}$. Let $D_0$ be the unit disk with
-centre $(1,1)$, and for $1\le i\le n$ let $D_i$ be the disk of radius $r_i$ and centre $(b_i+r_i/t_{i-1},r_i)$; it touches the $x$-axis, the line
-$b_ip_i$ and the line $b_{i+1}p_{i+1}$. By \eqref{eq:rec}, $p_{i+1}$ lies on the line through $b_{i+1}$ beyond the points where the disks $D_i$ and $D_{i+1}$ touch it, at the distances
-$r_i\tan\alpha_i$ and $r_{i+1}\tan\beta_i$ from these points (Figure~\ref{fig:chain}). Finally let $p'_1$ be the reflection of $p_1$ in the line
-$x=y$, and put
+centre $d_0=(1,1)$, and for $1\le i\le n$ let $D_i$ be the disk of radius $r_i$ and centre $d_i=(b_i+r_i/t_{i-1},r_i)$; it touches the $x$-axis, the line
+$b_ip_i$ and the line $b_{i+1}p_{i+1}$. The point $p_{i+1}$ lies on the line through $b_{i+1}$ beyond the point where the disk $D_i$ touches it, at the distance
+$r_i\tan\alpha_i$ from this point. If $i<n$, it also lies beyond the point where $D_{i+1}$ touches this line, at the distance $r_{i+1}\tan\beta_i$, by \eqref{eq:rec} (Figure~\ref{fig:chain}).
+
+It remains to choose the inner sides of the pieces, the \emph{heads}. For $1\le i\le n$ put
 \[
-\hB_0=\operatorname{conv}(D_0\cup\{b_0,b_1,p_1,p_1',(0,b_1)\}),\qquad \hB_i=\operatorname{conv}(D_i\cup\{b_i,b_{i+1},p_i,p_{i+1}\})\quad(1\le i\le n).
+\nu_i^-=\theta_i-90^\circ+2\alpha_i,\qquad \nu_i^+=\theta_{i-1}+90^\circ-2\beta_{i-1},
 \]
+and $\nu_0^-=\theta_0-90^\circ+2\alpha_0$, $\nu_0^+=90^\circ-\nu_0^-$. The tangent of $D_i$ with outer normal $e(\nu_i^-)$ is the second tangent from $p_{i+1}$, the one different from $b_{i+1}p_{i+1}$, because the length of the tangents from $p_{i+1}$ is
+$r_i\tan\alpha_i$. In the same way the tangent with outer normal $e(\nu_i^+)$, $i\ge1$, is the second tangent from $p_i$. We shall see in Lemma~\ref{lem:piece} that $\nu_i^-<\nu_i^+$. Choose an integer $n_i\ge1$ such that
+\[
+\eta_i=(\nu_i^+-\nu_i^-)/n_i\le\tau ,
+\]
+and let $q_{i,1},\dots,q_{i,n_i}$ be the intersection points of consecutive ones among the $n_i+1$ tangents of $D_i$ with outer normals $e(\nu_i^-+k\eta_i)$, $0\le k\le n_i$. They have distance $r_i\sec(\eta_i/2)$ from $d_i$. Finally let a prime denote
+reflection in the line $x=y$, and let $\hB_i$ be the polygons with the vertices, in this order,
+\begin{equation}\label{eq:pieces}
+\begin{aligned}
+\hB_0&:\quad b_0,\ b_1,\ p_1,\ q_{0,1},\dots,q_{0,n_0},\ p_1',\ b_1';\\
+\hB_i&:\quad b_i,\ b_{i+1},\ p_{i+1},\ q_{i,1},\dots,q_{i,n_i},\ p_i\qquad(1\le i\le n).
+\end{aligned}
+\end{equation}
+The \emph{head} $h_i$ is the part of the boundary of $\hB_i$ from $p_{i+1}$ through the points $q_{i,k}$ to $p_i$ (to $p_1'$ if $i=0$). The points $q_{i,k}$ are called \emph{bends}. The piece $\hB_0$ is symmetric in the diagonal $x=y$.
 
 \begin{figure}[t]
 \centering
-\raisebox{0mm}{\begin{tikzpicture}[scale=0.628,line join=round]
-\fill[black!10] (1.166,2.051)--(1.485,1.875)--(1.509,1.861)--(1.533,1.846)--(1.556,1.831)--(1.579,1.815)--
-(1.602,1.799)--(1.624,1.782)--(1.645,1.764)--(1.667,1.745)--(1.687,1.727)--(1.707,1.707)--(1.727,1.687)--
-(1.745,1.667)--(1.764,1.645)--(1.782,1.624)--(1.799,1.602)--(1.815,1.579)--(1.831,1.556)--(1.846,1.533)--
-(1.861,1.509)--(1.875,1.485)--(2.051,1.166)--(2.468,1.247)--(2.510,1.254)--(2.552,1.258)--(2.595,1.259)--
-(2.638,1.257)--(2.680,1.252)--(2.722,1.245)--(2.763,1.234)--(2.804,1.221)--(2.843,1.205)--(2.882,1.186)--
-(2.919,1.165)--(2.954,1.142)--(2.988,1.116)--(3.020,1.087)--(3.253,0.867)--(3.491,0.997)--(3.531,1.017)--
-(3.573,1.034)--(3.617,1.046)--(3.661,1.055)--(3.706,1.061)--(3.751,1.062)--(3.796,1.060)--(3.841,1.054)--
-(3.885,1.044)--(3.928,1.030)--(3.970,1.012)--(4.010,0.992)--(4.049,0.967)--(4.085,0.940)--(4.293,0.767)--
-(4.503,0.900)--(4.539,0.921)--(4.577,0.938)--(4.616,0.953)--(4.656,0.964)--(4.697,0.971)--(4.738,0.975)--
-(4.780,0.976)--(4.821,0.972)--(4.862,0.966)--(4.902,0.956)--(4.942,0.942)--(4.980,0.926)--(5.016,0.906)--
-(5.051,0.883)--(5.252,0.737)--(5.453,0.883)--(5.488,0.906)--(5.524,0.926)--(5.562,0.942)--(5.601,0.956)--
-(5.642,0.966)--(5.683,0.972)--(5.724,0.976)--(5.766,0.975)--(5.807,0.971)--(5.848,0.964)--(5.888,0.953)--
-(5.927,0.938)--(5.965,0.921)--(6.001,0.900)--(6.211,0.767)--(6.419,0.940)--(6.455,0.967)--(6.493,0.992)--
-(6.533,1.012)--(6.575,1.030)--(6.618,1.044)--(6.662,1.054)--(6.707,1.060)--(6.752,1.062)--(6.798,1.061)--
-(6.843,1.055)--(6.887,1.046)--(6.930,1.034)--(6.972,1.017)--(7.013,0.997)--(7.250,0.867)--(7.484,1.087)--
-(7.516,1.116)--(7.549,1.142)--(7.585,1.165)--(7.622,1.186)--(7.660,1.205)--(7.700,1.221)--(7.740,1.234)--
-(7.782,1.245)--(7.824,1.252)--(7.866,1.257)--(7.909,1.259)--(7.951,1.258)--(7.994,1.254)--(8.036,1.247)--
-(8.453,1.166)--(8.629,1.485)--(8.643,1.509)--(8.658,1.533)--(8.673,1.556)--(8.689,1.579)--(8.705,1.602)--
-(8.722,1.624)--(8.740,1.645)--(8.758,1.667)--(8.777,1.687)--(8.797,1.707)--(8.817,1.727)--(8.837,1.745)--
-(8.858,1.764)--(8.880,1.782)--(8.902,1.799)--(8.924,1.815)--(8.947,1.831)--(8.971,1.846)--(8.995,1.861)--
-(9.019,1.875)--(9.337,2.051)--(9.256,2.468)--(9.249,2.510)--(9.246,2.552)--(9.245,2.595)--(9.247,2.638)--
-(9.251,2.680)--(9.259,2.722)--(9.270,2.763)--(9.283,2.804)--(9.299,2.843)--(9.317,2.882)--(9.338,2.919)--
-(9.362,2.954)--(9.388,2.988)--(9.416,3.020)--(9.636,3.253)--(9.507,3.491)--(9.487,3.531)--(9.470,3.573)--
-(9.457,3.617)--(9.448,3.661)--(9.443,3.706)--(9.441,3.751)--(9.444,3.796)--(9.450,3.841)--(9.460,3.885)--
-(9.474,3.928)--(9.491,3.970)--(9.512,4.010)--(9.536,4.049)--(9.564,4.085)--(9.736,4.293)--(9.604,4.503)--
-(9.583,4.539)--(9.565,4.577)--(9.551,4.616)--(9.540,4.656)--(9.533,4.697)--(9.529,4.738)--(9.528,4.780)--
-(9.531,4.821)--(9.538,4.862)--(9.548,4.902)--(9.561,4.942)--(9.578,4.980)--(9.598,5.016)--(9.621,5.051)--
-(9.767,5.252)--(9.621,5.453)--(9.598,5.488)--(9.578,5.524)--(9.561,5.562)--(9.548,5.601)--(9.538,5.642)--
-(9.531,5.683)--(9.528,5.724)--(9.529,5.766)--(9.533,5.807)--(9.540,5.848)--(9.551,5.888)--(9.565,5.927)--
-(9.583,5.965)--(9.604,6.001)--(9.736,6.211)--(9.564,6.419)--(9.536,6.455)--(9.512,6.493)--(9.491,6.533)--
-(9.474,6.575)--(9.460,6.618)--(9.450,6.662)--(9.444,6.707)--(9.441,6.752)--(9.443,6.798)--(9.448,6.843)--
-(9.457,6.887)--(9.470,6.930)--(9.487,6.972)--(9.507,7.013)--(9.636,7.250)--(9.416,7.484)--(9.388,7.516)--
-(9.362,7.549)--(9.338,7.585)--(9.317,7.622)--(9.299,7.660)--(9.283,7.700)--(9.270,7.740)--(9.259,7.782)--
-(9.251,7.824)--(9.247,7.866)--(9.245,7.909)--(9.246,7.951)--(9.249,7.994)--(9.256,8.036)--(9.337,8.453)--
-(9.019,8.629)--(8.995,8.643)--(8.971,8.658)--(8.947,8.673)--(8.924,8.689)--(8.902,8.705)--(8.880,8.722)--
-(8.858,8.740)--(8.837,8.758)--(8.817,8.777)--(8.797,8.797)--(8.777,8.817)--(8.758,8.837)--(8.740,8.858)--
-(8.722,8.880)--(8.705,8.902)--(8.689,8.924)--(8.673,8.947)--(8.658,8.971)--(8.643,8.995)--(8.629,9.019)--
-(8.453,9.337)--(8.036,9.256)--(7.994,9.249)--(7.951,9.246)--(7.909,9.245)--(7.866,9.247)--(7.824,9.251)--
-(7.782,9.259)--(7.740,9.270)--(7.700,9.283)--(7.660,9.299)--(7.622,9.317)--(7.585,9.338)--(7.549,9.362)--
-(7.516,9.388)--(7.484,9.416)--(7.250,9.636)--(7.013,9.507)--(6.972,9.487)--(6.930,9.470)--(6.887,9.457)--
-(6.843,9.448)--(6.798,9.443)--(6.752,9.441)--(6.707,9.444)--(6.662,9.450)--(6.618,9.460)--(6.575,9.474)--
-(6.533,9.491)--(6.493,9.512)--(6.455,9.536)--(6.419,9.564)--(6.211,9.736)--(6.001,9.604)--(5.965,9.583)--
-(5.927,9.565)--(5.888,9.551)--(5.848,9.540)--(5.807,9.533)--(5.766,9.529)--(5.724,9.528)--(5.683,9.531)--
-(5.642,9.538)--(5.601,9.548)--(5.562,9.561)--(5.524,9.578)--(5.488,9.598)--(5.453,9.621)--(5.252,9.767)--
-(5.051,9.621)--(5.016,9.598)--(4.980,9.578)--(4.942,9.561)--(4.902,9.548)--(4.862,9.538)--(4.821,9.531)--
-(4.780,9.528)--(4.738,9.529)--(4.697,9.533)--(4.656,9.540)--(4.616,9.551)--(4.577,9.565)--(4.539,9.583)--
-(4.503,9.604)--(4.293,9.736)--(4.085,9.564)--(4.049,9.536)--(4.010,9.512)--(3.970,9.491)--(3.928,9.474)--
-(3.885,9.460)--(3.841,9.450)--(3.796,9.444)--(3.751,9.441)--(3.706,9.443)--(3.661,9.448)--(3.617,9.457)--
-(3.573,9.470)--(3.531,9.487)--(3.491,9.507)--(3.253,9.636)--(3.020,9.416)--(2.988,9.388)--(2.954,9.362)--
-(2.919,9.338)--(2.882,9.317)--(2.843,9.299)--(2.804,9.283)--(2.763,9.270)--(2.722,9.259)--(2.680,9.251)--
-(2.638,9.247)--(2.595,9.245)--(2.552,9.246)--(2.510,9.249)--(2.468,9.256)--(2.051,9.337)--(1.875,9.019)--
-(1.861,8.995)--(1.846,8.971)--(1.831,8.947)--(1.815,8.924)--(1.799,8.902)--(1.782,8.880)--(1.764,8.858)--
-(1.745,8.837)--(1.727,8.817)--(1.707,8.797)--(1.687,8.777)--(1.667,8.758)--(1.645,8.740)--(1.624,8.722)--
-(1.602,8.705)--(1.579,8.689)--(1.556,8.673)--(1.533,8.658)--(1.509,8.643)--(1.485,8.629)--(1.166,8.453)--
-(1.247,8.036)--(1.254,7.994)--(1.258,7.951)--(1.259,7.909)--(1.257,7.866)--(1.252,7.824)--(1.245,7.782)--
-(1.234,7.740)--(1.221,7.700)--(1.205,7.660)--(1.186,7.622)--(1.165,7.585)--(1.142,7.549)--(1.116,7.516)--
-(1.087,7.484)--(0.867,7.250)--(0.997,7.013)--(1.017,6.972)--(1.034,6.930)--(1.046,6.887)--(1.055,6.843)--
-(1.061,6.798)--(1.062,6.752)--(1.060,6.707)--(1.054,6.662)--(1.044,6.618)--(1.030,6.575)--(1.012,6.533)--
-(0.992,6.493)--(0.967,6.455)--(0.940,6.419)--(0.767,6.211)--(0.900,6.001)--(0.921,5.965)--(0.938,5.927)--
-(0.953,5.888)--(0.964,5.848)--(0.971,5.807)--(0.975,5.766)--(0.976,5.724)--(0.972,5.683)--(0.966,5.642)--
-(0.956,5.601)--(0.942,5.562)--(0.926,5.524)--(0.906,5.488)--(0.883,5.453)--(0.737,5.252)--(0.883,5.051)--
-(0.906,5.016)--(0.926,4.980)--(0.942,4.942)--(0.956,4.902)--(0.966,4.862)--(0.972,4.821)--(0.976,4.780)--
-(0.975,4.738)--(0.971,4.697)--(0.964,4.656)--(0.953,4.616)--(0.938,4.577)--(0.921,4.539)--(0.900,4.503)--
-(0.767,4.293)--(0.940,4.085)--(0.967,4.049)--(0.992,4.010)--(1.012,3.970)--(1.030,3.928)--(1.044,3.885)--
-(1.054,3.841)--(1.060,3.796)--(1.062,3.751)--(1.061,3.706)--(1.055,3.661)--(1.046,3.617)--(1.034,3.573)--
-(1.017,3.531)--(0.997,3.491)--(0.867,3.253)--(1.087,3.020)--(1.116,2.988)--(1.142,2.954)--(1.165,2.919)--
-(1.186,2.882)--(1.205,2.843)--(1.221,2.804)--(1.234,2.763)--(1.245,2.722)--(1.252,2.680)--(1.257,2.638)--
-(1.259,2.595)--(1.258,2.552)--(1.254,2.510)--(1.247,2.468)--cycle;
-\draw[thick] (1.166,2.051)--(1.485,1.875)--(1.509,1.861)--(1.533,1.846)--(1.556,1.831)--(1.579,1.815)--(1.602,1.799)--
-(1.624,1.782)--(1.645,1.764)--(1.667,1.745)--(1.687,1.727)--(1.707,1.707)--(1.727,1.687)--(1.745,1.667)--
-(1.764,1.645)--(1.782,1.624)--(1.799,1.602)--(1.815,1.579)--(1.831,1.556)--(1.846,1.533)--(1.861,1.509)--
-(1.875,1.485)--(2.051,1.166)--(2.468,1.247)--(2.510,1.254)--(2.552,1.258)--(2.595,1.259)--(2.638,1.257)--
-(2.680,1.252)--(2.722,1.245)--(2.763,1.234)--(2.804,1.221)--(2.843,1.205)--(2.882,1.186)--(2.919,1.165)--
-(2.954,1.142)--(2.988,1.116)--(3.020,1.087)--(3.253,0.867)--(3.491,0.997)--(3.531,1.017)--(3.573,1.034)--
-(3.617,1.046)--(3.661,1.055)--(3.706,1.061)--(3.751,1.062)--(3.796,1.060)--(3.841,1.054)--(3.885,1.044)--
-(3.928,1.030)--(3.970,1.012)--(4.010,0.992)--(4.049,0.967)--(4.085,0.940)--(4.293,0.767)--(4.503,0.900)--
-(4.539,0.921)--(4.577,0.938)--(4.616,0.953)--(4.656,0.964)--(4.697,0.971)--(4.738,0.975)--(4.780,0.976)--
-(4.821,0.972)--(4.862,0.966)--(4.902,0.956)--(4.942,0.942)--(4.980,0.926)--(5.016,0.906)--(5.051,0.883)--
-(5.252,0.737)--(5.453,0.883)--(5.488,0.906)--(5.524,0.926)--(5.562,0.942)--(5.601,0.956)--(5.642,0.966)--
-(5.683,0.972)--(5.724,0.976)--(5.766,0.975)--(5.807,0.971)--(5.848,0.964)--(5.888,0.953)--(5.927,0.938)--
-(5.965,0.921)--(6.001,0.900)--(6.211,0.767)--(6.419,0.940)--(6.455,0.967)--(6.493,0.992)--(6.533,1.012)--
-(6.575,1.030)--(6.618,1.044)--(6.662,1.054)--(6.707,1.060)--(6.752,1.062)--(6.798,1.061)--(6.843,1.055)--
-(6.887,1.046)--(6.930,1.034)--(6.972,1.017)--(7.013,0.997)--(7.250,0.867)--(7.484,1.087)--(7.516,1.116)--
-(7.549,1.142)--(7.585,1.165)--(7.622,1.186)--(7.660,1.205)--(7.700,1.221)--(7.740,1.234)--(7.782,1.245)--
-(7.824,1.252)--(7.866,1.257)--(7.909,1.259)--(7.951,1.258)--(7.994,1.254)--(8.036,1.247)--(8.453,1.166)--
-(8.629,1.485)--(8.643,1.509)--(8.658,1.533)--(8.673,1.556)--(8.689,1.579)--(8.705,1.602)--(8.722,1.624)--
-(8.740,1.645)--(8.758,1.667)--(8.777,1.687)--(8.797,1.707)--(8.817,1.727)--(8.837,1.745)--(8.858,1.764)--
-(8.880,1.782)--(8.902,1.799)--(8.924,1.815)--(8.947,1.831)--(8.971,1.846)--(8.995,1.861)--(9.019,1.875)--
-(9.337,2.051)--(9.256,2.468)--(9.249,2.510)--(9.246,2.552)--(9.245,2.595)--(9.247,2.638)--(9.251,2.680)--
-(9.259,2.722)--(9.270,2.763)--(9.283,2.804)--(9.299,2.843)--(9.317,2.882)--(9.338,2.919)--(9.362,2.954)--
-(9.388,2.988)--(9.416,3.020)--(9.636,3.253)--(9.507,3.491)--(9.487,3.531)--(9.470,3.573)--(9.457,3.617)--
-(9.448,3.661)--(9.443,3.706)--(9.441,3.751)--(9.444,3.796)--(9.450,3.841)--(9.460,3.885)--(9.474,3.928)--
-(9.491,3.970)--(9.512,4.010)--(9.536,4.049)--(9.564,4.085)--(9.736,4.293)--(9.604,4.503)--(9.583,4.539)--
-(9.565,4.577)--(9.551,4.616)--(9.540,4.656)--(9.533,4.697)--(9.529,4.738)--(9.528,4.780)--(9.531,4.821)--
-(9.538,4.862)--(9.548,4.902)--(9.561,4.942)--(9.578,4.980)--(9.598,5.016)--(9.621,5.051)--(9.767,5.252)--
-(9.621,5.453)--(9.598,5.488)--(9.578,5.524)--(9.561,5.562)--(9.548,5.601)--(9.538,5.642)--(9.531,5.683)--
-(9.528,5.724)--(9.529,5.766)--(9.533,5.807)--(9.540,5.848)--(9.551,5.888)--(9.565,5.927)--(9.583,5.965)--
-(9.604,6.001)--(9.736,6.211)--(9.564,6.419)--(9.536,6.455)--(9.512,6.493)--(9.491,6.533)--(9.474,6.575)--
-(9.460,6.618)--(9.450,6.662)--(9.444,6.707)--(9.441,6.752)--(9.443,6.798)--(9.448,6.843)--(9.457,6.887)--
-(9.470,6.930)--(9.487,6.972)--(9.507,7.013)--(9.636,7.250)--(9.416,7.484)--(9.388,7.516)--(9.362,7.549)--
-(9.338,7.585)--(9.317,7.622)--(9.299,7.660)--(9.283,7.700)--(9.270,7.740)--(9.259,7.782)--(9.251,7.824)--
-(9.247,7.866)--(9.245,7.909)--(9.246,7.951)--(9.249,7.994)--(9.256,8.036)--(9.337,8.453)--(9.019,8.629)--
-(8.995,8.643)--(8.971,8.658)--(8.947,8.673)--(8.924,8.689)--(8.902,8.705)--(8.880,8.722)--(8.858,8.740)--
-(8.837,8.758)--(8.817,8.777)--(8.797,8.797)--(8.777,8.817)--(8.758,8.837)--(8.740,8.858)--(8.722,8.880)--
-(8.705,8.902)--(8.689,8.924)--(8.673,8.947)--(8.658,8.971)--(8.643,8.995)--(8.629,9.019)--(8.453,9.337)--
-(8.036,9.256)--(7.994,9.249)--(7.951,9.246)--(7.909,9.245)--(7.866,9.247)--(7.824,9.251)--(7.782,9.259)--
-(7.740,9.270)--(7.700,9.283)--(7.660,9.299)--(7.622,9.317)--(7.585,9.338)--(7.549,9.362)--(7.516,9.388)--
-(7.484,9.416)--(7.250,9.636)--(7.013,9.507)--(6.972,9.487)--(6.930,9.470)--(6.887,9.457)--(6.843,9.448)--
-(6.798,9.443)--(6.752,9.441)--(6.707,9.444)--(6.662,9.450)--(6.618,9.460)--(6.575,9.474)--(6.533,9.491)--
-(6.493,9.512)--(6.455,9.536)--(6.419,9.564)--(6.211,9.736)--(6.001,9.604)--(5.965,9.583)--(5.927,9.565)--
-(5.888,9.551)--(5.848,9.540)--(5.807,9.533)--(5.766,9.529)--(5.724,9.528)--(5.683,9.531)--(5.642,9.538)--
-(5.601,9.548)--(5.562,9.561)--(5.524,9.578)--(5.488,9.598)--(5.453,9.621)--(5.252,9.767)--(5.051,9.621)--
-(5.016,9.598)--(4.980,9.578)--(4.942,9.561)--(4.902,9.548)--(4.862,9.538)--(4.821,9.531)--(4.780,9.528)--
-(4.738,9.529)--(4.697,9.533)--(4.656,9.540)--(4.616,9.551)--(4.577,9.565)--(4.539,9.583)--(4.503,9.604)--
-(4.293,9.736)--(4.085,9.564)--(4.049,9.536)--(4.010,9.512)--(3.970,9.491)--(3.928,9.474)--(3.885,9.460)--
-(3.841,9.450)--(3.796,9.444)--(3.751,9.441)--(3.706,9.443)--(3.661,9.448)--(3.617,9.457)--(3.573,9.470)--
-(3.531,9.487)--(3.491,9.507)--(3.253,9.636)--(3.020,9.416)--(2.988,9.388)--(2.954,9.362)--(2.919,9.338)--
-(2.882,9.317)--(2.843,9.299)--(2.804,9.283)--(2.763,9.270)--(2.722,9.259)--(2.680,9.251)--(2.638,9.247)--
-(2.595,9.245)--(2.552,9.246)--(2.510,9.249)--(2.468,9.256)--(2.051,9.337)--(1.875,9.019)--(1.861,8.995)--
-(1.846,8.971)--(1.831,8.947)--(1.815,8.924)--(1.799,8.902)--(1.782,8.880)--(1.764,8.858)--(1.745,8.837)--
-(1.727,8.817)--(1.707,8.797)--(1.687,8.777)--(1.667,8.758)--(1.645,8.740)--(1.624,8.722)--(1.602,8.705)--
-(1.579,8.689)--(1.556,8.673)--(1.533,8.658)--(1.509,8.643)--(1.485,8.629)--(1.166,8.453)--(1.247,8.036)--
-(1.254,7.994)--(1.258,7.951)--(1.259,7.909)--(1.257,7.866)--(1.252,7.824)--(1.245,7.782)--(1.234,7.740)--
-(1.221,7.700)--(1.205,7.660)--(1.186,7.622)--(1.165,7.585)--(1.142,7.549)--(1.116,7.516)--(1.087,7.484)--
-(0.867,7.250)--(0.997,7.013)--(1.017,6.972)--(1.034,6.930)--(1.046,6.887)--(1.055,6.843)--(1.061,6.798)--
-(1.062,6.752)--(1.060,6.707)--(1.054,6.662)--(1.044,6.618)--(1.030,6.575)--(1.012,6.533)--(0.992,6.493)--
-(0.967,6.455)--(0.940,6.419)--(0.767,6.211)--(0.900,6.001)--(0.921,5.965)--(0.938,5.927)--(0.953,5.888)--
-(0.964,5.848)--(0.971,5.807)--(0.975,5.766)--(0.976,5.724)--(0.972,5.683)--(0.966,5.642)--(0.956,5.601)--
-(0.942,5.562)--(0.926,5.524)--(0.906,5.488)--(0.883,5.453)--(0.737,5.252)--(0.883,5.051)--(0.906,5.016)--
-(0.926,4.980)--(0.942,4.942)--(0.956,4.902)--(0.966,4.862)--(0.972,4.821)--(0.976,4.780)--(0.975,4.738)--
-(0.971,4.697)--(0.964,4.656)--(0.953,4.616)--(0.938,4.577)--(0.921,4.539)--(0.900,4.503)--(0.767,4.293)--
-(0.940,4.085)--(0.967,4.049)--(0.992,4.010)--(1.012,3.970)--(1.030,3.928)--(1.044,3.885)--(1.054,3.841)--
-(1.060,3.796)--(1.062,3.751)--(1.061,3.706)--(1.055,3.661)--(1.046,3.617)--(1.034,3.573)--(1.017,3.531)--
-(0.997,3.491)--(0.867,3.253)--(1.087,3.020)--(1.116,2.988)--(1.142,2.954)--(1.165,2.919)--(1.186,2.882)--
-(1.205,2.843)--(1.221,2.804)--(1.234,2.763)--(1.245,2.722)--(1.252,2.680)--(1.257,2.638)--(1.259,2.595)--
-(1.258,2.552)--(1.254,2.510)--(1.247,2.468)--cycle;
-\draw[thick] (0,0) rectangle (10.504,10.504);
-\draw (1.824,0.000)--(2.051,1.166);
-\draw (8.679,0.000)--(8.453,1.166);
-\draw (3.142,0.000)--(3.253,0.867);
-\draw (7.362,0.000)--(7.250,0.867);
-\draw (4.244,0.000)--(4.293,0.767);
-\draw (6.260,0.000)--(6.211,0.767);
-\draw (5.252,0.000)--(5.252,0.737);
-\draw (10.504,1.824)--(9.337,2.051);
-\draw (10.504,8.679)--(9.337,8.453);
-\draw (10.504,3.142)--(9.636,3.253);
-\draw (10.504,7.362)--(9.636,7.250);
-\draw (10.504,4.244)--(9.736,4.293);
-\draw (10.504,6.260)--(9.736,6.211);
-\draw (10.504,5.252)--(9.767,5.252);
-\draw (8.679,10.504)--(8.453,9.337);
-\draw (1.824,10.504)--(2.051,9.337);
-\draw (7.362,10.504)--(7.250,9.636);
-\draw (3.142,10.504)--(3.253,9.636);
-\draw (6.260,10.504)--(6.211,9.736);
-\draw (4.244,10.504)--(4.293,9.736);
-\draw (5.252,10.504)--(5.252,9.767);
-\draw (0.000,8.679)--(1.166,8.453);
-\draw (0.000,1.824)--(1.166,2.051);
-\draw (0.000,7.362)--(0.867,7.250);
-\draw (0.000,3.142)--(0.867,3.253);
-\draw (0.000,6.260)--(0.767,6.211);
-\draw (0.000,4.244)--(0.767,4.293);
-\draw (0.000,5.252)--(0.737,5.252);
+\raisebox{0mm}{\begin{tikzpicture}[scale=0.737,line join=round]
+\fill[black!10] (1.127,2.044)--(1.528,1.857)--(1.712,1.712)--(1.857,1.528)--(2.044,1.127)--(2.556,1.189)--
+(2.728,1.160)--(2.884,1.082)--(3.011,0.962)--(3.154,0.715)--(3.480,0.784)--(3.592,0.775)--(3.698,0.735)--
+(3.787,0.666)--(3.904,0.507)--(4.136,0.584)--(4.229,0.584)--(4.318,0.556)--(4.476,0.441)--(4.634,0.556)--
+(4.722,0.584)--(4.815,0.584)--(5.047,0.507)--(5.164,0.666)--(5.254,0.735)--(5.359,0.775)--(5.471,0.784)--
+(5.798,0.715)--(5.940,0.962)--(6.067,1.082)--(6.223,1.160)--(6.395,1.189)--(6.907,1.127)--(7.094,1.528)--
+(7.239,1.712)--(7.423,1.857)--(7.824,2.044)--(7.762,2.556)--(7.791,2.728)--(7.869,2.884)--(7.989,3.011)--
+(8.237,3.154)--(8.168,3.480)--(8.176,3.592)--(8.217,3.698)--(8.285,3.787)--(8.444,3.904)--(8.367,4.136)--
+(8.367,4.229)--(8.395,4.318)--(8.510,4.476)--(8.395,4.634)--(8.367,4.722)--(8.367,4.815)--(8.444,5.047)--
+(8.285,5.164)--(8.217,5.254)--(8.176,5.359)--(8.168,5.471)--(8.237,5.798)--(7.989,5.940)--(7.869,6.067)--
+(7.791,6.223)--(7.762,6.395)--(7.824,6.907)--(7.423,7.094)--(7.239,7.239)--(7.094,7.423)--(6.907,7.824)--
+(6.395,7.762)--(6.223,7.791)--(6.067,7.869)--(5.940,7.989)--(5.798,8.237)--(5.471,8.168)--(5.359,8.176)--
+(5.254,8.217)--(5.164,8.285)--(5.047,8.444)--(4.815,8.367)--(4.722,8.367)--(4.634,8.395)--(4.476,8.510)--
+(4.318,8.395)--(4.229,8.367)--(4.136,8.367)--(3.904,8.444)--(3.787,8.285)--(3.698,8.217)--(3.592,8.176)--
+(3.480,8.168)--(3.154,8.237)--(3.011,7.989)--(2.884,7.869)--(2.728,7.791)--(2.556,7.762)--(2.044,7.824)--
+(1.857,7.423)--(1.712,7.239)--(1.528,7.094)--(1.127,6.907)--(1.189,6.395)--(1.160,6.223)--(1.082,6.067)--
+(0.962,5.940)--(0.715,5.798)--(0.784,5.471)--(0.775,5.359)--(0.735,5.254)--(0.666,5.164)--(0.507,5.047)--
+(0.584,4.815)--(0.584,4.722)--(0.556,4.634)--(0.441,4.476)--(0.556,4.318)--(0.584,4.229)--(0.584,4.136)--
+(0.507,3.904)--(0.666,3.787)--(0.735,3.698)--(0.775,3.592)--(0.784,3.480)--(0.715,3.154)--(0.962,3.011)--
+(1.082,2.884)--(1.160,2.728)--(1.189,2.556)--cycle;
+\draw[thick] (1.127,2.044)--(1.528,1.857)--(1.712,1.712)--(1.857,1.528)--(2.044,1.127)--(2.556,1.189)--(2.728,1.160)--
+(2.884,1.082)--(3.011,0.962)--(3.154,0.715)--(3.480,0.784)--(3.592,0.775)--(3.698,0.735)--(3.787,0.666)--
+(3.904,0.507)--(4.136,0.584)--(4.229,0.584)--(4.318,0.556)--(4.476,0.441)--(4.634,0.556)--(4.722,0.584)--
+(4.815,0.584)--(5.047,0.507)--(5.164,0.666)--(5.254,0.735)--(5.359,0.775)--(5.471,0.784)--(5.798,0.715)--
+(5.940,0.962)--(6.067,1.082)--(6.223,1.160)--(6.395,1.189)--(6.907,1.127)--(7.094,1.528)--(7.239,1.712)--
+(7.423,1.857)--(7.824,2.044)--(7.762,2.556)--(7.791,2.728)--(7.869,2.884)--(7.989,3.011)--(8.237,3.154)--
+(8.168,3.480)--(8.176,3.592)--(8.217,3.698)--(8.285,3.787)--(8.444,3.904)--(8.367,4.136)--(8.367,4.229)--
+(8.395,4.318)--(8.510,4.476)--(8.395,4.634)--(8.367,4.722)--(8.367,4.815)--(8.444,5.047)--(8.285,5.164)--
+(8.217,5.254)--(8.176,5.359)--(8.168,5.471)--(8.237,5.798)--(7.989,5.940)--(7.869,6.067)--(7.791,6.223)--
+(7.762,6.395)--(7.824,6.907)--(7.423,7.094)--(7.239,7.239)--(7.094,7.423)--(6.907,7.824)--(6.395,7.762)--
+(6.223,7.791)--(6.067,7.869)--(5.940,7.989)--(5.798,8.237)--(5.471,8.168)--(5.359,8.176)--(5.254,8.217)--
+(5.164,8.285)--(5.047,8.444)--(4.815,8.367)--(4.722,8.367)--(4.634,8.395)--(4.476,8.510)--(4.318,8.395)--
+(4.229,8.367)--(4.136,8.367)--(3.904,8.444)--(3.787,8.285)--(3.698,8.217)--(3.592,8.176)--(3.480,8.168)--
+(3.154,8.237)--(3.011,7.989)--(2.884,7.869)--(2.728,7.791)--(2.556,7.762)--(2.044,7.824)--(1.857,7.423)--
+(1.712,7.239)--(1.528,7.094)--(1.127,6.907)--(1.189,6.395)--(1.160,6.223)--(1.082,6.067)--(0.962,5.940)--
+(0.715,5.798)--(0.784,5.471)--(0.775,5.359)--(0.735,5.254)--(0.666,5.164)--(0.507,5.047)--(0.584,4.815)--
+(0.584,4.722)--(0.556,4.634)--(0.441,4.476)--(0.556,4.318)--(0.584,4.229)--(0.584,4.136)--(0.507,3.904)--
+(0.666,3.787)--(0.735,3.698)--(0.775,3.592)--(0.784,3.480)--(0.715,3.154)--(0.962,3.011)--(1.082,2.884)--
+(1.160,2.728)--(1.189,2.556)--cycle;
+\draw[thick] (0,0) rectangle (8.951,8.951);
+\draw (1.822,0.000)--(2.044,1.127);
+\draw (7.129,0.000)--(6.907,1.127);
+\draw (3.063,0.000)--(3.154,0.715);
+\draw (5.888,0.000)--(5.798,0.715);
+\draw (3.873,0.000)--(3.904,0.507);
+\draw (5.078,0.000)--(5.047,0.507);
+\draw (4.476,0.000)--(4.476,0.441);
+\draw (8.951,1.822)--(7.824,2.044);
+\draw (8.951,7.129)--(7.824,6.907);
+\draw (8.951,3.063)--(8.237,3.154);
+\draw (8.951,5.888)--(8.237,5.798);
+\draw (8.951,3.873)--(8.444,3.904);
+\draw (8.951,5.078)--(8.444,5.047);
+\draw (8.951,4.476)--(8.510,4.476);
+\draw (7.129,8.951)--(6.907,7.824);
+\draw (1.822,8.951)--(2.044,7.824);
+\draw (5.888,8.951)--(5.798,8.237);
+\draw (3.063,8.951)--(3.154,8.237);
+\draw (5.078,8.951)--(5.047,8.444);
+\draw (3.873,8.951)--(3.904,8.444);
+\draw (4.476,8.951)--(4.476,8.510);
+\draw (0.000,7.129)--(1.127,6.907);
+\draw (0.000,1.822)--(1.127,2.044);
+\draw (0.000,5.888)--(0.715,5.798);
+\draw (0.000,3.063)--(0.715,3.154);
+\draw (0.000,5.078)--(0.507,5.047);
+\draw (0.000,3.873)--(0.507,3.904);
+\draw (0.000,4.476)--(0.441,4.476);
 \draw[black!45,densely dotted] (1.000,1.000) circle (1.000);
-\draw[black!45,densely dotted] (2.588,0.630) circle (0.630);
-\draw[black!45,densely dotted] (3.746,0.531) circle (0.531);
-\draw[black!45,densely dotted] (4.764,0.488) circle (0.488);
-\node at (5.252,5.252) {$Q$};
+\draw[black!45,densely dotted] (2.542,0.592) circle (0.592);
+\draw[black!45,densely dotted] (3.506,0.390) circle (0.390);
+\draw[black!45,densely dotted] (4.183,0.292) circle (0.292);
+\fill (4.476,4.476) circle (1.6pt);
+\node[right] at (4.476,4.476) {$O$};
+\node at (2.876,6.076) {$Q$};
 \node at (1.000,1.000) {$\widehat B_0$};
-\node at (2.588,0.630) {$\scriptstyle\widehat B_1$};
-\node[below] at (5.252,0.000) {$L$};
-\node[below] at (10.504,0.000) {$2L$};
+\node at (2.542,0.592) {$\scriptstyle\widehat B_1$};
+\node[below] at (4.476,0.000) {$L$};
+\node[below] at (8.951,0.000) {$2L$};
 \node[below] at (0,0) {$0$};
-\node[below] at (1.824,0) {$b_1$};
+\node[below] at (1.822,0) {$b_1$};
 \end{tikzpicture}}
 \hfil
 \raisebox{3mm}{\begin{tikzpicture}[scale=2.35,line join=round]
 \clip (0.35,-0.42) rectangle (3.25,2.05);
 \draw[thick] (0,0)--(4,0);
-\draw[thick] (2.051,1.166)--(1.875,1.485)--(1.861,1.509)--(1.846,1.533)--(1.831,1.556)--(1.815,1.579)--(1.799,1.602)--
-(1.782,1.624)--(1.764,1.645)--(1.745,1.667)--(1.727,1.687)--(1.707,1.707)--(1.687,1.727)--(1.667,1.745)--
-(1.645,1.764)--(1.624,1.782)--(1.602,1.799)--(1.579,1.815)--(1.556,1.831)--(1.533,1.846)--(1.509,1.861)--
-(1.485,1.875);
-\draw[thick] (3.253,0.867)--(3.020,1.087)--(2.988,1.116)--(2.954,1.142)--(2.919,1.165)--(2.882,1.186)--(2.843,1.205)--
-(2.804,1.221)--(2.763,1.234)--(2.722,1.245)--(2.680,1.252)--(2.638,1.257)--(2.595,1.259)--(2.552,1.258)--
-(2.510,1.254)--(2.468,1.247)--(2.051,1.166);
-\draw[thick] (4.293,0.767)--(4.085,0.940)--(4.049,0.967)--(4.010,0.992)--(3.970,1.012)--(3.928,1.030)--(3.885,1.044)--
-(3.841,1.054)--(3.796,1.060)--(3.751,1.062)--(3.706,1.061)--(3.661,1.055)--(3.617,1.046)--(3.573,1.034)--
-(3.531,1.017)--(3.491,0.997)--(3.253,0.867);
-\draw (1.824,0.000)--(2.051,1.166);
-\draw (3.142,0.000)--(3.253,0.867);
+\draw[thick] (2.044,1.127)--(1.857,1.528)--(1.712,1.712)--(1.528,1.857)--(1.127,2.044);
+\draw[thick] (3.154,0.715)--(3.011,0.962)--(2.884,1.082)--(2.728,1.160)--(2.556,1.189)--(2.044,1.127);
+\draw[thick] (3.904,0.507)--(3.787,0.666)--(3.698,0.735)--(3.592,0.775)--(3.480,0.784)--(3.154,0.715);
+\draw (1.822,0.000)--(2.044,1.127);
+\draw (3.063,0.000)--(3.154,0.715);
 \draw[black!45,densely dotted] (1.000,1.000) circle (1.000);
-\draw[black!45,densely dotted] (2.588,0.630) circle (0.630);
-\draw[black!45,densely dotted] (3.746,0.531) circle (0.531);
-\draw[<->] (1.906,1.429) arc[start angle=119.00,end angle=11.00,radius=0.3];
-\node at (2.271,1.638) {$108^\circ$};
-\draw[densely dashed] (1.000,1.000)--(2.051,1.166);
+\draw[black!45,densely dotted] (2.542,0.592) circle (0.592);
+\draw[black!45,densely dotted] (3.506,0.390) circle (0.390);
+\draw[<->] (1.917,1.399) arc[start angle=114.97,end angle=6.97,radius=0.3];
+\node at (2.296,1.581) {$108^\circ$};
+\draw[densely dashed] (1.000,1.000)--(2.044,1.127);
 \draw[densely dashed] (1.000,1.000)--
-(1.982,0.809);\fill (1.982,0.809) circle (0.8pt);\fill (1.000,1.000) circle (0.8pt);
-\draw (1.412,0.920) arc[start angle=-11.00,end angle=9.00,radius=0.42];
-\node at (1.570,0.990) {$\scriptstyle\alpha_0$};
-\draw[densely dashed] (2.588,0.630)--(2.051,1.166);
-\draw[densely dashed] (2.588,0.630)--
-(1.970,0.750);\fill (1.970,0.750) circle (0.8pt);\fill (2.588,0.630) circle (0.8pt);
-\draw (2.323,0.681) arc[start angle=169.00,end angle=135.00,radius=0.27];
-\node at (2.217,0.827) {$\scriptstyle\beta_0$};
-\fill (2.051,1.166) circle (1.1pt);\node[above] at (2.031,1.166) {};
-\node[below] at (1.824,0) {$b_1$};
-\node[below] at (3.142,0) {$b_2$};
-\node at (2.024,0.12) {$\scriptstyle\theta_0$};
-\node at (2.62,1.12) {$p_1$};\draw[->,black!60] (2.5,1.12)--(2.101,1.156);
+(1.981,0.807);\fill (1.981,0.807) circle (0.8pt);\fill (1.000,1.000) circle (0.8pt);
+\draw (1.412,0.919) arc[start angle=-11.13,end angle=6.92,radius=0.42];
+\node at (1.570,0.979) {$\scriptstyle\alpha_0$};
+\draw[densely dashed] (2.542,0.592)--(2.044,1.127);
+\draw[densely dashed] (2.542,0.592)--
+(1.961,0.706);\fill (1.961,0.706) circle (0.8pt);\fill (2.542,0.592) circle (0.8pt);
+\draw (2.277,0.644) arc[start angle=168.87,end angle=132.92,radius=0.27];
+\node at (2.175,0.796) {$\scriptstyle\beta_0$};
+\fill (2.044,1.127) circle (1.1pt);
+\node[below] at (1.822,0) {$b_1$};
+\node[below] at (3.063,0) {$b_2$};
+\node at (2.022,0.12) {$\scriptstyle\theta_0$};
+\node at (2.72,1.27) {$p_1$};
+\draw[->,black!60] (2.6,1.26)--(2.104,1.147);
 \end{tikzpicture}}
-\caption{Left: the chain of boundary pieces, drawn schematically for $n=3$, and the region $Q$ (grey). Right: the valley at $p_1$. The two
+\caption{Left: the chain of boundary pieces and the region $Q$ (grey), drawn schematically for $n=3$ and with bends of up to $20^\circ$; in the proof $n$ is large and the bends are tiny. Right: the valley at $p_1$. The two
 heads leave $p_1$ along tangents of the disks, and the angle between them is $2(\alpha_0+\beta_0)=108^\circ$.}\label{fig:chain}
 \end{figure}
 
+\subsection*{Weakly convex polygons}
+We call a closed polygon, given by a cyclic list $v_0,\dots,v_{N-1}$ of points, \emph{weakly convex} if no $v_j$ lies strictly to the right of a directed edge $v_iv_{i+1}$, and some $v_j$ lies strictly to the left of some edge. So angles of $180^\circ$ and
+edges of length $0$ are allowed. The convex hull $P$ of the points then has interior points, each edge of positive length lies on the boundary of $P$, and $P$ is on its left. The following criterion will be used twice.
+
+\begin{lemma}[increasing directions]\label{lem:turn}
+Let $v_0,\dots,v_{N-1}$ be a closed polygon with $v_{i+1}-v_i=l_i\,e(\phi_i)$, $l_i\ge0$, and
+\[
+\phi_0\le\phi_1\le\dots\le\phi_{N-1}\le\phi_0+360^\circ .
+\]
+Then no $v_j$ lies strictly to the right of an edge $v_iv_{i+1}$. If two edges of positive length are not parallel, then the polygon is weakly convex.
+\end{lemma}
+
+\begin{proof}
+Fix $i$, go around the polygon beginning with the edge $v_iv_{i+1}$, and let $\chi_k$ be the direction of the edge $v_kv_{k+1}$ minus $\phi_i$, where $360^\circ$ is added after passing $v_0$. Then $0=\chi_i\le\chi_{i+1}\le\dots\le360^\circ$, and
+\[
+\det(v_{i+1}-v_i,\ v_j-v_i)=l_i\sum_{k=i}^{j-1}l_k\sin\chi_k .
+\]
+The terms with $\chi_k\le180^\circ$ come first and are nonnegative, the others are nonpositive. So the partial sums first increase and then decrease. The first one and the one for the whole polygon are $0$; hence all of them are nonnegative. If all these determinants are $0$ for all
+$i$ and $j$, then all points lie on the line of each edge of positive length, so all these edges are parallel.
+\end{proof}
+
 \begin{lemma}[one piece]\label{lem:piece}
-If $n$ is large, then for $0\le i\le n$:
-\textup{(i)} $\hB_i$ contains a disk of radius $r_i$ and is contained in the interior of a disk of radius $Rr_i$, except possibly for the points $b_0,b_1,(0,b_1)$ and $b_i,b_{i+1}$, which may lie on the circle.
-\textup{(ii)} The boundary of $\hB_i$ consists of the segments $[b_i,b_{i+1}]$, $[b_{i+1},p_{i+1}]$, a curve $h_i$ from $p_{i+1}$ to $p_i$, and $[p_i,b_i]$; for $i=0$
-the curve $h_0$ goes from $p_1$ to $p_1'$, and the last segment is replaced by $[p_1',(0,b_1)]$ and $[(0,b_1),b_0]$. The curve $h_i$ (the \emph{head}) consists of a segment, an arc of the circle $\partial D_i$ and a segment,
-and is $C^{1,1}$.
-\textup{(iii)} The interior angle of $\hB_i$ at $p_{i+1}$ is $180^\circ-2\alpha_i$, and for $i\ge1$ the interior angle at $p_i$ is $180^\circ-2\beta_{i-1}$.
+Let $0\le i\le n$.
+\textup{(i)} We have $\nu_i^-<\nu_i^+<\nu_i^-+180^\circ$, and $\hB_i$ is a weakly convex polygon, run through counterclockwise, that contains $D_i$ and is contained in an open disk of radius $Rr_i$ with a centre $c_i$.
+\textup{(ii)} The interior angle of $\hB_i$ at $p_{i+1}$ is $180^\circ-2\alpha_i$, for $i\ge1$ the interior angle at $p_i$ is $180^\circ-2\beta_{i-1}$, that of $\hB_0$ at $p_1'$ is $180^\circ-2\alpha_0$, and at the bends it is $180^\circ-\eta_i$.
 \end{lemma}
 
 \begin{proof}
-(i) Let first $i\ge1$ and scale by $1/r_i$. As $n\to\infty$ the two lines through $b_i$ and $b_{i+1}$ become parallel, uniformly in $i$, and the
-figure formed by $D_i$, the two lines and the circle $C_i$ of radius $Rr_i$ through $b_i$ and $b_{i+1}$ with centre above the $x$-axis approaches the figure of
-Lemma~\ref{lem:circles} for $\theta=\theta_i$, with $C$ replaced by the larger circle of radius $R>\gs$. In that figure $D$ is in the interior, and the chords are longer than in Lemma~\ref{lem:circles}, by an amount bounded below for
-$\theta\in[\ts,90^\circ]$. Hence for large $n$ the disk $D_i$ is inside $C_i$, and the points of the two lines up to the distances $r_i\tan\bar\alpha(\theta_i)$ and
-$r_i\tan\bar\beta(\theta_{i-1})$ beyond the points where $D_i$ touches them are inside $C_i$. For $1\le i<n$ this covers $p_{i+1}$, and for $2\le i\le n$ it covers $p_i$. For $p_1$ and $i=1$ it is enough
-that $\tan34^\circ<2u(\theta_0)-t_0$, and for $p_{n+1}$ that $\tan27^\circ<2u(90^\circ)-1$. Both hold.
-
-For $i=0$ let $C_0$ be the circle with centre $(\frac{1+t_0}2,\frac{1+t_0}2)$ and radius $(1+t_0)/\sqrt2<R$. It contains $b_0$, $b_1$, $(0,b_1)$. The centres of $D_0$ and $C_0$ have
-distance $(1-t_0)/\sqrt2$, and $1+(1-t_0)/\sqrt2<(1+t_0)/\sqrt2$ since $\sqrt2\,t_0>1$. The line through $b_1$ in the direction $\theta_0$ stays inside $C_0$ for the length
-$(1+t_0)(\sin\theta_0-\cos\theta_0)$, which is $1.436\ldots$ at $\ts$, while $|p_1-b_1|=t_0+\tan20^\circ$ is $1.186\ldots$ there.
-
-(ii), (iii) The disk $D_i$ touches the lines $b_ib_{i+1}$, $b_ip_i$ and $b_{i+1}p_{i+1}$. The two tangents from $p_{i+1}$ to $D_i$ form the angle $180^\circ-2\alpha_i$, because the tangent length is
-$r_i\tan\alpha_i$; in the same way the angle at $p_i$ is $180^\circ-2\beta_{i-1}$. Going around, the exterior angles of $\hB_i$ at $b_i$, $b_{i+1}$, $p_{i+1}$, $p_i$ are $180^\circ-\theta_{i-1}$, $\theta_i$, $2\alpha_i$ and $2\beta_{i-1}$, so the arc of $\partial D_i$ between the two outer tangents has to turn by
+Let $i\ge1$. In the order of \eqref{eq:pieces} the edges of $\hB_i$ have the directions
+\begin{equation}\label{eq:dirs}
+0,\quad \theta_i,\quad \nu_i^-+90^\circ=\theta_i+2\alpha_i,\ \dots,\ \nu_i^++90^\circ=\theta_{i-1}+180^\circ-2\beta_{i-1},\quad \theta_{i-1}+180^\circ ,
+\end{equation}
+where the dots stand for steps of $\eta_i$. By \eqref{eq:ab} and $\theta_i-\theta_{i-1}\le90^\circ-\ts$,
 \[
-180^\circ-\eta-2\alpha_i-2\beta_{i-1}>180^\circ-\eta-66^\circ-80^\circ>0 .
+\nu_i^+-\nu_i^-=180^\circ-(\theta_i-\theta_{i-1})-2\alpha_i-2\beta_{i-1}>\ts+90^\circ-54^\circ-80^\circ>0 ,
 \]
-For $i=0$ the exterior angles are $90^\circ$, twice $\theta_0$ and twice $40^\circ$, and the arc turns by $190^\circ-2\theta_0>0$. So the tangents and
-the arc follow each other in the stated order and bound the convex hull.
+and the left side is less than $180^\circ$. For $i=0$ the directions are
+\begin{equation}\label{eq:dirs0}
+0,\quad\theta_0,\quad\nu_0^-+90^\circ=\theta_0+2\alpha_0,\ \dots,\ \nu_0^++90^\circ=270^\circ-\theta_0-2\alpha_0,\quad270^\circ-\theta_0,\quad270^\circ ,
+\end{equation}
+and $\nu_0^+-\nu_0^-=270^\circ-2\theta_0-4\alpha_0\ge162^\circ-2\ts>0$; this number is also less than $180^\circ$. All edges lie on tangents of $D_i$, and each edge is composed of the two tangent segments from its ends to the point of contact (of lengths $r_i/t_{i-1}$ and $r_it_i$ on the base,
+$r_i\tan\alpha_i$ and $r_i\tan(\eta_i/2)$ on the first edge of the head, and so on), so the lengths are positive and the directions are as stated. The directions increase by less than $360^\circ$ in total. By Lemma~\ref{lem:turn} the polygon is weakly convex. It is the intersection of the half planes to the left of its
+edges, and each of them contains $D_i$. This proves (i) except for the statement on the circle, and (ii) is read off from the directions.
+
+\emph{The circle for $i\ge1$.} Apply Lemma~\ref{lem:tube} to $\theta=\theta_{i-1}$ and $\phi=\theta_i$, scale by $r_i$, translate by $b_i$, and let $c_i$ be the image of $z_\theta$. The unit disk goes to $D_i$. By (a) and (c) with $l=0$ the points $b_i$, $b_{i+1}$ have distance at most $(\gs+6.5h)r_i<Rr_i$ from $c_i$. The point $p_i$ has distance
+$r_i(1/t_{i-1}+\tan\beta_{i-1})$ from $b_i$, and $p_{i+1}$ has distance $r_i(t_i+\tan\alpha_i)$ from $b_{i+1}$; by \eqref{eq:ab} the statements (b) and (c) apply. Finally
+\[
+|q_{i,k}-c_i|\le|q_{i,k}-d_i|+|d_i-c_i|\le r_i\bigl(\sec(\eta_i/2)+\gs-1\bigr)<Rr_i
+\]
+by (a) and \eqref{eq:tau}. So all vertices are in the open disk of radius $Rr_i$ about $c_i$.
+
+\emph{The circle for $i=0$.} Let $c_0=\frac{1+t_0}2(1,1)$. The points $b_0$, $b_1$, $b_1'$ have distance $(1+t_0)/\sqrt2=\gs<R$ from $c_0$, and $|d_0-c_0|=(1-t_0)/\sqrt2=\sqrt2-\gs<\gs-1$, since $\gs>\frac12(1+\sqrt2)$. For the points $q_{0,k}$ we conclude as before. The line through
+$b_1$ in the direction $\theta_0$ stays in the disk of radius $\gs$ about $c_0$ for the length $(1+t_0)(\sin\theta_0-\cos\theta_0)=1.436\ldots$, while $|p_1-b_1|=t_0+\tan\alpha_0\le t_0+\tan27^\circ<1.333$. The point $p_1'$ is the mirror image of $p_1$.
 \end{proof}
 
-Let $L=b_{n+1}$, and let $S=[0,2L]^2$. The line $b_{n+1}p_{n+1}$ is $x=L$. Reflect the pieces $\hB_0,\dots,\hB_n$ by the $8$ symmetries of $S$. The piece $\hB_0$ is symmetric in the
-diagonal, so we get $m=4(2n+1)$ pieces, whose bases cover the boundary of $S$ in cyclic order. The images of the $p_i$ are $m$ points, which we call \emph{valley points}.
-Note that $m\ge12$.
-
-\begin{lemma}[arrangement]\label{lem:arr}
-If $n$ is large, the $m$ pieces have pairwise disjoint interiors. Two pieces that are consecutive along the boundary of $S$ meet exactly in their common edge
-$[b,p]$ from a base point $b$ to a valley point $p$; all other pairs of pieces are disjoint.
+\begin{lemma}[sizes]\label{lem:sizes}
+We have $b_1>1.82$, $0.59<r_1<0.60$, $r_{i+1}\le r_i$ for $0\le i<n$, and $b_{i+1}\ge b_i+2r_i$ for $1\le i\le n$; hence $L:=b_{n+1}>3$. The points of $\hB_i$, $i\ge1$, have ordinate less than $2.11\,r_i<1.27$, and both coordinates of the points of $\hB_0$ are less than $2.21$.
 \end{lemma}
 
 \begin{proof}
-\emph{Sizes.} For $1\le i<n$,
+$b_1=1+t^*$, and by \eqref{eq:rec} and \eqref{eq:ab}
 \[
-0.40<\frac{r_{i+1}}{r_i}=\frac{t_i+\tan\alpha_i}{1/t_i+\tan\beta_i}<\frac{2u(\theta_i)+t_i-1/t_i}{1+\tan21^\circ}<\frac{1.626}{1.38}<1.18
+\frac{r_{i+1}}{r_i}=\frac{t_i+\tan\alpha_i}{1/t_i+\tan\beta_i}\le1 ,
 \]
-by \eqref{eq:ab} and $\alpha_i<\bar\alpha(\theta_i)$; for the lower bound use $\tan\alpha_i>\tan14^\circ$ and $\tan\beta_i<\tan\bar\beta(\theta_i)<0.81$. The first ratio does not satisfy $\alpha_0<\bar\alpha(\theta_0)$; it is
-$r_1/r_0=(t_0+\tan20^\circ)/(1/t_0+\tan34^\circ)$, which is $0.627\ldots$ at $\ts$, so $0.62<r_1<0.64$. Since $t_{i-1}<t_i$,
-\[
-b_{i+1}-b_i=r_i(1/t_{i-1}+t_i)>r_i(1/t_i+t_i)\ge2r_i\quad(i\ge1),\qquad b_1=1+t_0>1.82 .
-\]
-The centre of the circle $C_i$, $i\ge1$, has height $k_ir_i$ with $k_i\le\sqrt{R^2-1}<0.82$. So all points of $\hB_i$ have height at most $(0.82+1.29)r_i=2.11r_i$. Also
-$2.11\cot\theta_0<0.43$.
-
-\emph{Pieces $\hB_i$, $\hB_j$ with $0\le i<j\le n$.} Let $\lambda_j$ be the line $b_jp_j$. The piece $\hB_i$ lies to the left of $\lambda_{i+1}$ and meets it in $[b_{i+1},p_{i+1}]$, and $\hB_j$ lies to
-the right of $\lambda_j$ and meets it in $[b_j,p_j]$. If $j=i+1$ we are done. If $j>i+1$, then at height $y\le2.11r_j$ the line $\lambda_j$ is to the right of
-$\lambda_{i+1}$ by
-\[
-b_j-b_{i+1}-y(\cot\theta_i-\cot\theta_{j-1})\ \ge\ 2r_{j-1}-0.43\,r_j\ \ge\ (2-0.43\cdot1.18)\,r_{j-1}>0 ,
-\]
-so $\hB_i\cap\hB_j=\emptyset$.
-
-\emph{The fundamental triangle.} Let $\Delta=\{0\le y\le x\le L\}$. We show that for $i\ge1$ the piece $\hB_i$ lies in $\Delta$, that it does not meet the line $x=y$, and that it meets the line $x=L$ only if $i=n$,
-in the edge $[b_{n+1},p_{n+1}]$; and that $\hB_0\subset[0,L)^2$. Since the $8$ images of $\Delta$ tile $S$, and since $\hB_0$ is its own mirror image in $x=y$, this and the previous paragraph prove the lemma.
-
-For $1\le i<n$ the points of $\hB_i$ have $x\le b_{i+1}+0.43r_i$, while $L-b_{i+1}\ge2r_{i+1}\ge0.8r_i$; and $\hB_n$ lies to the left of $\lambda_{n+1}=\{x=L\}$. The points of
-$\hB_0$ have $x\le(1+t_0)(\frac12+\frac1{\sqrt2})<2.21$, and $L\ge b_2>1.82+2\cdot0.62>3.05$. Finally let $i\ge1$. For points of the disk bounded by $C_i$,
-\[
-y-x\ \le\ r_i\Bigl(k_i-\tfrac12(1/t_{i-1}+t_i)+\sqrt2R\Bigr)-b_i\ \le\ r_i(0.82-1+1.83)-b_i=1.65\,r_i-b_i .
-\]
-For $i=1$ this is at most $1.65\cdot0.64-1.82<0$. For $i\ge2$ it is at most $1.65\cdot1.18\,r_{i-1}-b_i<2r_{i-1}-(b_i-b_{i-1})\le0$.
+since $t_i\le1$ and $\alpha_i\le\beta_i$. For $i=0$ this is $r_1$; here $\tan\beta_0=2u(\ts)-t^*$ and $\alpha_0=54^\circ-\beta_0$, which gives $r_1=0.591\ldots$. Since $t_{i-1}<t_i$, $b_{i+1}-b_i=r_i(1/t_{i-1}+t_i)>r_i(1/t_i+t_i)\ge2r_i$. So $L\ge b_2>1.822+2\cdot0.59>3$.
+The centre $c_i$, $i\ge1$, has ordinate at most $r_i\sqrt{\gs^2-1}<0.82\,r_i$, and $0.82+R<2.11$. For $i=0$, $\frac12(1+t_0)+R<2.21$.
 \end{proof}
 
-From now on $\theta_0$ and $n$ are fixed. By Lemma~\ref{lem:arr} the $m$ heads, joined at the valley points, form a simple closed curve $J$ in the interior of $S$. Let $Q$ be the
-interior of $J$.
+Let $S=[0,2L]^2$ and $O=(L,L)$. The line $b_{n+1}p_{n+1}$ is $x=L$. Reflect the pieces $\hB_0,\dots,\hB_n$ by the $8$ symmetries of $S$. The piece $\hB_0$ is symmetric in the
+diagonal, so we get $m=4(2n+1)$ pieces, whose bases cover the boundary of $S$ in cyclic order. Each of them has the properties of Lemma~\ref{lem:piece}. The images of the $p_i$ are $m$ points, which we call \emph{valley points}; at each of them two consecutive pieces have a common edge $[b,p]$.
+The $m$ heads, joined at the valley points, form a closed polygon $J$. We orient $J$ such that each head is run through in the direction opposite to the counterclockwise direction of its piece; so the head $h_i$ is run through from $p_i$ to $p_{i+1}$, and $h_0$ from $p_1'$ to $p_1$.
 
-\begin{lemma}\label{lem:Q}
-\textup{(i)} The pieces and the closure of $Q$ tile $S$. \textup{(ii)} $Q$ is a Jordan domain. Near each valley point $\partial Q$ consists of two segments,
-and the interior angle of $Q$ there is $108^\circ$; away from the valley points $\partial Q$ is $C^{1,1}$.
+We do not need to know that the $m$ pieces do not overlap; this will follow at the end from the way in which their edges fit together.
+
+\begin{lemma}[the region $Q$]\label{lem:Q}
+\textup{(i)} The point $O$ lies strictly to the left of each edge of $J$.
+\textup{(ii)} $J$ runs around $O$ exactly once, with increasing direction as seen from $O$. So there is a positive continuous function $\rho$ with period $360^\circ$ such that $J=\{O+\rho(\omega)e(\omega)\}$. Let
+\[
+Q=\{O+s\,e(\omega):\ 0\le s<\rho(\omega)\} .
+\]
+Then $Q$ is open, bounded and star-shaped with respect to $O$, and $\partial Q=J$.
+\textup{(iii)} Each point $w\in J$ is the centre of a disk whose intersection with $Q$ is an open circular sector bounded by the two edges of $J$ at $w$ (a half disk if $w$ is not a vertex). The angle of the sector is $108^\circ$ if $w$ is a valley point, and it is $180^\circ+\eta_i$ if $w$ is a bend of the
+head $h_i$ or of one of its images.
 \end{lemma}
 
 \begin{proof}
-(i) Orient the boundary of each piece counterclockwise. The common edges cancel, and the sum of the boundaries is the $1$-cycle $\partial S-J$ with a suitable orientation of
-$J$. Comparing winding numbers, $\sum1_{\hB}=1_S\mp1_Q$ off these curves. The sum on the left is at most $1$ by Lemma~\ref{lem:arr}, so the sign is minus. (ii) By Lemma~\ref{lem:piece}(iii) the interior angle of $Q$ at a valley point is
-$360^\circ-(180^\circ-2\alpha_i)-(180^\circ-2\beta_i)=108^\circ$. The rest is Lemma~\ref{lem:piece}(ii).
+(i) Since $O$ is fixed by the symmetries, it is enough to consider the heads $h_0,\dots,h_n$. The line of an edge of $h_i$ is a tangent of $D_i$ with an outer normal $e(\nu)$, $\nu_i^-\le\nu\le\nu_i^+$, and by our orientation of $J$ the side of the line that does not contain $D_i$ is on the left. So we have to show
+\[
+(O-d_i)\cdot e(\nu)>r_i .
+\]
+Let $i\ge1$. The abscissa $x$ of $d_i$ satisfies $b_i+r_i\le x\le b_{i+1}\le L$, and $r_i\le0.60$. By \eqref{eq:ab}
+\[
+\nu_i^-\ge\ts-90^\circ+28^\circ>16.8^\circ,\qquad \nu_i^+\le90^\circ+90^\circ-54^\circ=126^\circ .
+\]
+If $\nu\le90^\circ$, then, because $L-x\ge0$,
+\[
+(O-d_i)\cdot e(\nu)\ge(L-r_i)\sin16.8^\circ>0.289\,(3-0.60)>0.69>r_i .
+\]
+If $\nu\ge90^\circ$, then $(O-d_i)\cdot e(\nu)=(L-r_i)\sin\nu-(L-x)|\cos\nu|$ is decreasing in $\nu$, so it is at least its value at $126^\circ$. Since $L-x\le(L-r_i)-b_i$ and $L-r_i\ge b_{i+1}-r_i>b_i$, this value is at least
+\[
+(\sin54^\circ-\cos54^\circ)(L-r_i)+b_i\cos54^\circ\ \ge\ b_i\sin54^\circ>0.8\cdot1.82>r_i .
+\]
+For $i=0$ we have $0^\circ<\nu_0^-\le\nu\le\nu_0^+<90^\circ$ and $(O-d_0)\cdot e(\nu)=(L-1)(\cos\nu+\sin\nu)\ge L-1>1$.
+
+(ii) By (i), along each edge of $J$ the direction as seen from $O$ increases, by less than $180^\circ$. The head $h_0$ is symmetric in the diagonal $x=y$; let $o$ be the point where it meets the diagonal. (There is only one, because on $J$ the edges of $h_0$ have directions $\nu-90^\circ$ between $-90^\circ$ and $0^\circ$, so $x-y$ increases.) Follow $J$ from $o$ along the rest of $h_0$ and along $h_1,\dots,h_n$ to $p_{n+1}$. By Lemma~\ref{lem:sizes} this path lies
+below the horizontal line through $O$. So the direction from $O$ stays between $180^\circ$ and $360^\circ$; it is $225^\circ$ at $o$ and $270^\circ$ at $p_{n+1}$. It has increased by exactly $45^\circ$. The rest of $J$ consists of $7$ images of this path, and the total increase is $360^\circ$. The other statements of (ii) follow.
+
+(iii) If $w$ is in the interior of an edge, this follows from (i) and (ii). Let $w$ be a vertex. By (i) the ray from $w$ to $O$ forms angles strictly between $0^\circ$ and $180^\circ$ with both edges at $w$, with one edge on each side of the ray, and near $w$ the set $Q$ consists of these two sectors and the ray. So the intersection is a sector whose angle is between $0^\circ$ and $360^\circ$, and it is
+$180^\circ-\chi$ modulo $360^\circ$ if $J$ turns to the left by $\chi$ at $w$. At a bend of $h_i$ we have $\chi=-\eta_i$. At $p_{i+1}$, $0\le i<n$, the arriving edge has the direction $\nu_i^--90^\circ=\theta_i-180^\circ+2\alpha_i$ and the leaving edge has the direction
+$\nu_{i+1}^+-90^\circ=\theta_i-2\beta_i$, so $\chi=180^\circ-2(\alpha_i+\beta_i)=72^\circ$ and the angle is $108^\circ$. At $p_{n+1}$ the arriving edge has the direction $-90^\circ+54^\circ=-36^\circ$, and the leaving edge, its mirror image in the line $x=L$, has the direction $36^\circ$; again $\chi=72^\circ$.
 \end{proof}
 
-The final boundary pieces are obtained by a small change of the heads.
-
-\begin{lemma}[polygonal heads]\label{lem:poly}
-For each valley point $p$ let $\tp$ be a point near $p$. Replace each head by a polygonal line that starts and ends at the points $\tp$ corresponding to its
-ends and whose other vertices are finitely many points of the head, in their order along it. Let $\tB$ be the polygons obtained in this way from the pieces $\hB$, with the points $b$
-unchanged, and suppose that they are convex, with angles less than $180^\circ$ at the points $b$ and $\tp$. Let $\nu$ be the maximum of all $|p-\tp|$ and of all distances of consecutive vertices on the new heads. If $\nu$ is small enough,
-then the polygons $\tB$ have pairwise disjoint interiors, the new heads form a simple closed polygon $\tJ$, and the $\tB$ together with the closed interior of $\tJ$ tile $S$. As
-$\nu\to0$, the upper limit of the largest ratio $\gamma_1(\tB)$ is at most $R$.
-\end{lemma}
-
-\begin{proof}
-As $\nu\to0$ the polygons $\tB$ converge to the pieces $\hB$ in the Hausdorff metric. The inradius and the circumradius of convex bodies are continuous in this metric, so the last statement follows from
-Lemma~\ref{lem:piece}(i). Pieces $\hB$ that are not consecutive have positive distance, and there are finitely many, so the corresponding $\tB$ are disjoint for small $\nu$. Consecutive ones have a common
-edge $[b,\tp]$ and lie on different sides of it, hence they meet only in this edge. So the new heads form a simple closed polygon, and the tiling follows from winding numbers as in Lemma~\ref{lem:Q}.
-\end{proof}
+From now on the chain, $J$ and $Q$ are fixed.
 
 \section{The gadgets}\label{sec:gadgets}
 
-Let $\omega=e^{2\pi i/3}$ and $h=\sqrt3/2$. The \emph{regular cells} are the Voronoi cells of the lattice $\Z[\omega]$ (and of its images under similarities); for minimal distance $1$ they are regular hexagons with inradius $\frac12$ and circumradius
-$1/\sqrt3$, and have ratio $2/\sqrt3=1.1547\ldots$. The gadgets are arrangements of convex polygons (\emph{cells}). In each of them the cells are matched along edges: every edge of a cell is
-either contained in the boundary of the arrangement or it is, with the opposite orientation, an edge of exactly one other cell. All cells are listed counterclockwise.
+The \emph{circumradius} of a polygon is the radius of its smallest enclosing circle. Let $\omega=e^{2\pi i/3}$ and $h=\sqrt3/2$. The \emph{regular cells} are the Voronoi cells of the lattice $\Z[\omega]$ (and of its images under similarities); for minimal distance $1$ they are regular hexagons with inradius $\frac12$ and circumradius
+$1/\sqrt3$, and have ratio $2/\sqrt3=1.1547\ldots$. The gadgets are arrangements of convex polygons (\emph{cells}). All cells are listed counterclockwise. In each gadget the cells are \emph{matched along edges}. This means:
+no oriented edge occurs in two cells; an edge whose reverse does not occur is called a \emph{boundary edge}; every other edge occurs, with the opposite orientation, in exactly one other cell. This is a statement about the lists of vertices. That the cells do not overlap is not part of it, and we shall not need it.
 
 \subsection{The strip}
 The strip gadget is an arrangement in the half plane $y\ge0$ with period $2$ in the $x$-direction. The points $(2k,0)$, $k\in\Z$, are called \emph{feet}. For $x\in\Z+\frac12$ let $w_x=(x,5h+\frac1{2\sqrt3})$, and for $x\in\Z$ let
@@ -783,6 +734,8 @@ second and third cell of \eqref{eq:strip} are in \emph{row} $3$, those of the se
 \caption{The vertices of the strip gadget.}\label{tab:strip}
 \begin{tabular}{cll@{\qquad}cll}
 \toprule
+vertex & $x$ & $y$ & vertex & $x$ & $y$\\
+\midrule
 $v_1$ & $0$ & $1.543689013$ & $v_5$ & $1$ & $2.955671401$\\
 $v_2$ & $0.704402257$ & $2$ & $v_6$ & $0.488114709$ & $3.890369255$\\
 $v_3$ & $0.514259424$ & $2.627599354$ & $v_7$ & $1$ & $3.628763578$\\
@@ -830,8 +783,7 @@ reflections in the lines $x=k$, $k\in\Z$.
 \end{lemma}
 
 \begin{proof}
-The combinatorial statements are visible in \eqref{eq:strip}. (The programs check them as well. Since the arrangement is periodic, they record an oriented edge by its starting point modulo the period together with its full displacement vector, and two edges are matched
-if one starts, modulo the period, where the other ends and the displacements are opposite.) The symmetry follows from \eqref{eq:strip}, since $v_1,v_4,v_8$ are on $x=0$ and $v_5,v_7$ on $x=1$. Strict convexity and the
+The combinatorial statements are visible in \eqref{eq:strip}. The symmetry follows from \eqref{eq:strip}, since $v_1,v_4,v_8$ are on $x=0$ and $v_5,v_7$ on $x=1$. Strict convexity and the
 ratio are checked for the finitely many cells up to translation in exact arithmetic; the largest ratio is that of the house.
 \end{proof}
 
@@ -844,13 +796,13 @@ of its longest edge and $\Xi>0$ the smallest cross product of two consecutive ed
 \[
 \eta_e(\rho)=\frac{1-e}2\,R_T^2\,\rho^{1-e}(\rho-R_T)^{e-2} .
 \]
-Let $P(z)=z^e/e$, with a branch on the disk, and let $T'$ be the polygon obtained from $T$ by replacing each vertex $v$ by $P(v)$. Up to the similarity $z\mapsto P(o)+P'(o)(z-o)$, each vertex of $T'$ has distance
+Let $P(z)=z^e/e$, with a branch on the disk of radius $R_T$ about $o$, and let $T'$ be the polygon obtained from $T$ by replacing each vertex $v$ by $P(v)$. Up to the similarity $z\mapsto P(o)+P'(o)(z-o)$, each vertex of $T'$ has distance
 at most $\eta=\eta_e(\rho)$ from the corresponding vertex of $T$. If a polygon $T'$ has this last property for some $\eta<r$ with $\Xi>4\eta L_T+4\eta^2$, then $T'$ is strictly convex, counterclockwise, and
 $\gamma_1(T')\le(R_T+\eta)/(r-\eta)$. The function $\eta_e$ is decreasing in $\rho$.
 \end{lemma}
 
 \begin{proof}
-By Taylor's formula $P(v)=P(o)+P'(o)(v-o)+E$ with $|E|\le\frac12R_T^2\sup|P''|$. On the disk $|P''(z)|=(1-e)|z|^{e-2}\le(1-e)(\rho-R_T)^{e-2}$, and $|P'(o)|=\rho^{e-1}$. This is the first claim. Let now the vertices of $T$ move
+By Taylor's formula $P(v)=P(o)+P'(o)(v-o)+E$ with $|E|\le\frac12R_T^2\sup|P''|$, where the supremum is over the disk of radius $R_T$ about $o$. There $|P''(z)|=(1-e)|z|^{e-2}\le(1-e)(\rho-R_T)^{e-2}$, and $|P'(o)|=\rho^{e-1}$. This is the first claim. Let now the vertices of $T$ move
 linearly to those of (the normalized) $T'$. During the motion each edge vector changes by at most $2\eta$, so each cross product of consecutive edge vectors changes by at most $4\eta L_T+4\eta^2$ and stays positive. The total turning of the closed polygon
 is a multiple of $2\pi$ and changes continuously, so it remains $2\pi$. (Positive cross products alone would also allow star polygons.) Hence all polygons of the motion are strictly convex and counterclockwise. Their edges stay in the $\eta$-neighbourhood of the boundary of $T$, so
 the open disk of radius $r-\eta$ about the centre of the disk in $T$ never meets an edge and stays inside. The disk of radius $R_T+\eta$ about $o$ contains all vertices. For the last statement write
@@ -890,7 +842,8 @@ P(z)=\tfrac{10}9\,z^{9/10} .
 The map $P$ takes the wedge of angle $120^\circ$ to that of angle $108^\circ$. Figure~\ref{fig:corner} shows the gadget near the corner.
 
 \emph{Near and far cells.} The \emph{near cells} are the cells with at least one tabulated vertex ($40$ cells) and the cells without tabulated vertices whose flat position has a smallest enclosing circle with centre of absolute value at most $12$ ($87$ cells). The bound is attained by one cell: $(12,12)$ is a regular cell with centre $12+12\omega$, and $|12+12\omega|^2=12^2-12\cdot12+12^2=144$. Every cell that is not near is a
-\emph{far cell}. It is the image, vertex by vertex under $P$, of a polygon which is a cell of the strip gadget, a mirror image of one, or a regular cell, up to rotation and translation, and which has an enclosing circle with centre at distance greater than $12$ from the origin.
+\emph{far cell}. It is the image, vertex by vertex under $P$, of a polygon which is a cell of the strip gadget, a mirror image of one, or a regular cell, up to rotation and translation, and which has an enclosing circle with centre at distance greater than $12$ from the origin. Indeed, for a house without tabulated vertices all vertices have their positions in one strip. Let $(a,b)$ have no tabulated vertex. Then $\max(a,b)\ge6$, because by Table~\ref{tab:corner} all cells $(a,b)$ with $a,b\le5$ have tabulated vertices.
+If $a\ge6$, all its vertices are formed with cells $(a',b')$, $a'\ge5$, or houses $H^1_k$. So they have their positions in the strip along wall $1$, or they are common vertices of three regular cells, which for the rows $b'\ge5$ is the same. Hence $(a,b)$ is the cell of the strip that belongs to the point $a+b\omega$. If $a\le5$, then $b\ge6$ and the mirrored argument applies.
 
 The near cells can be found in a finite list. The tabulated vertices belong to $K$ and to cells $H^s_k$ with $k\le2$ and $(a,b)$ with $a,b\le8$. Consider a cell without tabulated vertices. The centre of the smallest enclosing circle of a polygon lies in the polygon. The flat position of $H^1_k$ lies in the half plane
 $\operatorname{Re}z\ge\frac32+2k$, and that of $(a,b)$ lies within distance $1.1$ of $a+b\omega$, by Table~\ref{tab:strip} and because regular cells have circumradius $1/\sqrt3$. The flat position of $H^2_k$ is the mirror image of that of $H^1_k$ under $z\mapsto\omega\bar z$, which preserves absolute values. Moreover
@@ -1088,18 +1041,16 @@ The largest value belongs to the cell $(7,4)$ and to its mirror image. For the f
 $\eta\le0.00752$. (ii) can be read from \eqref{eq:nbrs}. (iii) and (iv) follow from Table~\ref{tab:corner}: the tabulated feet are at $1.609423544$, $3.445516426$ and $5.142721556$, the next one is at $P(7.5)=6.812\ldots$, and the corner vertex is $-0.368951471\,e^{54^\circ i}\approx(-0.21686,-0.29849)$.
 \end{proof}
 
-We do not need to know separately that the cells of the gadget do not overlap; this will follow from (ii) in Proposition~\ref{prop:tile}. (The second program mentioned in the introduction checks it directly for the near cells: their outer boundary is a simple closed polygon with $59$ edges, and its area agrees with the sum of the areas of the cells.)
-
 \subsection{The cone point}
 Consider the cone of angle $420^\circ$ with the lattice obtained by gluing seven sectors of angle $60^\circ$ of $\Z[\omega]$ around the apex. The Voronoi cells of the lattice points are regular hexagons, except that the cell of the apex has seven
 vertices, at distance $1/\sqrt3$ from it. The map $z\mapsto z^{6/7}$ takes the cone to the plane. The cone gadget consists of the polygons obtained from the Voronoi cells by applying this map to the vertices.
 
 \begin{lemma}[cone point]\label{lem:cone}
-The cell of the apex is a regular heptagon, with ratio $1/\cos(\pi/7)<1.10992$. The seven neighbouring cells have ratio at most $1.16182$ and all other cells at most $1.25336$. All cells are strictly convex.
+The cell of the apex is a regular heptagon, with ratio $1/\cos(\pi/7)<1.10992$. The seven neighbouring cells have ratio at most $1.16182$ and all other cells at most $1.25336$. All cells are strictly convex, and they are matched along edges, without boundary edges.
 \end{lemma}
 
 \begin{proof}
-The neighbours are congruent and are checked like the near cells above. The other lattice points have distance at least $\sqrt3$ from the apex, and we apply Lemma~\ref{lem:dist} with $e=\frac67$, $\rho\ge1.73$ to the regular cell.
+The Voronoi cells tile the cone edge to edge, and this gives the last statement. The neighbours of the apex are congruent and are checked like the near cells above. The other lattice points have distance at least $\sqrt3$ from the apex, and we apply Lemma~\ref{lem:dist} with $e=\frac67$, $\rho\ge1.73$ to the regular cell.
 \end{proof}
 
 \subsection{A uniform margin}
@@ -1109,194 +1060,618 @@ There is a constant $\mu>0$ with the following property. Let $T$ be a cell of on
 
 \begin{proof}
 All cells have ratio at most $1.28037$. For finitely many cells the claim is clear by continuity; this covers the strip (up to translation), the near cells of the corner, and the heptagon with its neighbours. Up to similarity, each of the remaining cells is obtained from one of finitely many polygons $T_0$ by moving the vertices by at most $\eta$, where by the monotonicity in Lemma~\ref{lem:dist} the number $\eta$ is the value at
-$\rho=12$, respectively $\rho=1.73$. For these values $(R_{T_0}+\eta)/(r-\eta)\le1.28037$ and $\Xi>4\eta L_{T_0}+4\eta^2$. Both inequalities, the first with $1.2886$ on the right side, remain true for the finitely many $T_0$ if $\eta$ is replaced by $\eta+\mu'$ with a small $\mu'>0$. So Lemma~\ref{lem:dist} applies to $T'$.
+$\rho=12$, respectively $\rho=1.73$. For these values $(R_{T_0}+\eta)/(r-\eta)\le1.28037$ and $\Xi>4\eta L_{T_0}+4\eta^2$. Both inequalities, the first with $1.2886$ on the right side, remain true for the finitely many $T_0$ if $\eta$ is replaced by $\eta+\mu'$ with a small $\mu'>0$. In the scale of $T_0$ the circumradius of $T$ is at most $R_{T_0}+\eta$. So if $\mu$ is small enough for the finitely many cells above and also $\mu(R_{T_0}+\eta)\le\mu'$ for the finitely many $T_0$, the vertices of $T'$ have distance at most $\eta+\mu'$ from those of $T_0$, and Lemma~\ref{lem:dist} applies to $T'$.
 \end{proof}
 
-\section{Flat surfaces tiled by equilateral triangles}\label{sec:flat}
+\section{Flat surfaces with a triangular lattice}\label{sec:flat}
 
-Let $\H$ be the open upper half plane and $\cH=\H\cup\R\cup\{\infty\}$. Let $\zeta=e^{\pi i/3}$; then $\Z[\zeta]=\Z[\omega]$ and $1-\zeta=\zeta^{-1}$ is a unit of this ring. A \emph{flat disk} is a closed topological disk with a flat metric which is smooth except for finitely many interior
-cone points, whose boundary consists of finitely many geodesic segments (\emph{walls}). It has a natural conformal structure.
+Let $\H$ be the open upper half plane and $\cH=\H\cup\R\cup\{\infty\}$. Let $\zeta=e^{\pi i/3}$; then $\Z[\zeta]=\Z[\omega]$, and $1-\zeta=\zeta^{-1}$ is a unit of this ring. We construct flat metrics on $\cH$ that have $m$ corners of angle $120^\circ$ and $m-6$ cone points of angle $420^\circ$ in
+nearly prescribed positions and that fit to a fine triangular lattice. This will be done with explicit functions and the inverse function theorem.
 
-\begin{proposition}\label{prop:flat}
-Let $m\ge7$, let $x_1<\dots<x_m$ be real numbers and let $a_1,\dots,a_{m-6}$ be distinct points of $\H$. For every $\kappa>0$ there are a flat disk $X'$, an integer $N\ge1$ and a homeomorphism $\psi'\colon X'\to\cH$, conformal in the interior, such that:
+\subsection{The metrics}\label{sub:metrics}
+Let $m\ge7$ and $M=m-6$. Let $\mathcal P$ be the set of all $p=(x,a,c)$ with real numbers $x_1<\dots<x_m$, complex numbers $a_1,\dots,a_M$ with $0<\operatorname{Im}a_1<\dots<\operatorname{Im}a_M$, and $c>0$. This is an open subset of $\R^m\times\C^M\times\R$. For
+$p\in\mathcal P$ let $X_p$ be the set $\cH$ with the metric $|f(z)|\,|dz|$, where
+\begin{equation}\label{eq:metric}
+|f(z)|=c\prod_{j=1}^m|z-x_j|^{-1/3}\prod_{l=1}^M|z-a_l|^{1/6}|z-\bar a_l|^{1/6} .
+\end{equation}
+It is flat, since locally $|f|$ is the absolute value of a holomorphic function; its behaviour at the points $x_j$, $a_l$ and $\infty$ is described in Lemma~\ref{lem:charts}. To compute lengths and displacements we need holomorphic functions with this absolute value. We cut the half plane into horizontal bands and
+choose one such function in each band (Figure~\ref{fig:bands}).
+
+Put $a_0=x_m$ and, for $0\le k\le M$,
+\[
+\Omega_k=\{z:\operatorname{Im}a_k<\operatorname{Im}z<\operatorname{Im}a_{k+1}\}\quad(k<M),\qquad \Omega_M=\{z:\operatorname{Im}z>\operatorname{Im}a_M\} .
+\]
+Let $\overline\Omega_k$ be the closure in $\C$. These sets are convex, and $\overline\Omega_0\cup\dots\cup\overline\Omega_M=\H\cup\R$. For real $\alpha$ let $z_+^\alpha=|z|^\alpha e^{i\alpha\arg z}$ with $0\le\arg z\le\pi$, for $\operatorname{Im}z\ge0$, and
+$z_-^\alpha=|z|^\alpha e^{i\alpha\arg z}$ with $-\pi\le\arg z\le0$, for $\operatorname{Im}z\le0$ ($z\ne0$ in both cases), and $0_\pm^\alpha=0$ for $\alpha>0$. For $z\in\overline\Omega_k$ we define
+\begin{equation}\label{eq:fk}
+f_k(z)=c\prod_{j=1}^m(z-x_j)_+^{-1/3}\ \prod_{l\le k}(z-a_l)_+^{1/6}\ \prod_{l>k}(z-a_l)_-^{1/6}\ \prod_{l=1}^M(z-\bar a_l)_+^{1/6} .
+\end{equation}
+This makes sense because $\operatorname{Im}(z-a_l)$ is $\ge0$ for $l\le k$ and $\le0$ for $l>k$. We call the points $x_j$ and $a_l$ \emph{singular}. The following properties can be read off from the definition.
 \begin{enumerate}
-\item[(1)] $X'$ has $m$ walls, $m$ corners $P'_1,\dots,P'_m$ (in counterclockwise order) with interior angle $120^\circ$, and $m-6$ cone points $A'_1,\dots,A'_{m-6}$, all of angle $420^\circ$;
-\item[(2)] $X'$ is tiled, edge to edge, by equilateral triangles of side $1/N$; the corners and cone points are vertices of triangles, and each wall is a union of an \emph{odd} number of sides of triangles;
-\item[(3)] $|\psi'(P'_j)-x_j|<\kappa$ and $|\psi'(A'_k)-a_k|<\kappa$ for all $j$ and $k$.
+\item[(F1)] $f_k$ is continuous on $\overline\Omega_k$ except at the $x_j$, holomorphic and without zeros in $\Omega_k$, and $|f_k|=|f|$. The sixth power $f_k^6=c^6\prod_j(z-x_j)^{-2}\prod_l(z-a_l)(z-\bar a_l)$ is a rational function that does not depend on $k$.
+\item[(F2)] On the line $\operatorname{Im}z=\operatorname{Im}a_k$, $1\le k\le M$, we have $f_k=f_{k-1}$ to the right of $a_k$ and $f_k=\zeta f_{k-1}$ to the left of $a_k$. (Only the factor with $l=k$ is different, and $z-a_k$ is real.)
+\item[(F3)] Let $x$ be real. Then $f_0(x)=\zeta^{-(m-j+1)}|f_0(x)|$ if $x_{j-1}<x<x_j$, $2\le j\le m$; moreover $f_0(x)=|f_0(x)|$ if $x>x_m$, and $f_0(x)=\zeta^{-m}|f_0(x)|$ if $x<x_1$. (Each negative $x-x_i$ contributes the factor $\zeta^{-1}$, and
+$(x-a_l)_-^{1/6}(x-\bar a_l)_+^{1/6}=|x-a_l|^{1/3}$.)
+\item[(F4)] $|z|^2|f_k(z)|\to c$ uniformly as $z\to\infty$ in $\overline\Omega_k$, since the exponents add up to $-\frac m3+\frac M3=-2$. Near a singular point $s\in\overline\Omega_k$ the quotient of $|f_k(z)|$ and $|z-s|^\alpha$ is bounded above and below, with $\alpha=-\frac13$ if $s=x_j$ and $\alpha=\frac16$ if $s=a_l$.
 \end{enumerate}
-\end{proposition}
 
-\begin{proof}
-\emph{Step 1: a flat disk $X$ with the right conformal shape.} On $\cH$ consider the metric $|f(z)|\,|dz|$ with
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.86]
+\fill[black!7] (-5.6,0) rectangle (5.6,1.1);\fill[black!14] (-5.6,1.1) rectangle (5.6,2.1);\fill[black!7] (-5.6,2.1) rectangle (5.6,3.3);
+\draw[thick] (-5.6,0)--(5.6,0);\draw[densely dashed] (-5.6,1.1)--(5.6,1.1);\draw[densely dashed] (-5.6,2.1)--(5.6,2.1);
+\foreach \x/\n in {-4.6/x_1,-3.5/x_2,-1.2/x_{m-1},0.6/{x_m=a_0}} {\fill (\x,0) circle (1.6pt);\node[below] at (\x,0) {$\scriptstyle\n$};}
+\node[below] at (-2.4,-0.05) {$\scriptstyle\cdots$};
+\draw[thick,->] (0.6,0)--(0.09,0.99);\draw[thick,->] (0,1.1)--(0.99,2.04);
+\fill (0,1.1) circle (1.6pt);\node[above left] at (0,1.1) {$\scriptstyle a_1$};\fill (1.1,2.1) circle (1.6pt);\node[above left] at (1.1,2.1) {$\scriptstyle a_2$};
+\node[right] at (0.42,0.62) {$\scriptstyle\sigma_0$};\node[right] at (0.78,1.52) {$\scriptstyle\sigma_1$};
+\node at (-4.9,0.55) {$\Omega_0$};\node at (-4.9,1.6) {$\Omega_1$};\node at (-4.9,2.7) {$\Omega_2$};
+\node at (3.7,1.32) {$\scriptstyle f_1=f_0$};\node at (-2.6,1.32) {$\scriptstyle f_1=\zeta f_0$};\node at (3.7,2.32) {$\scriptstyle f_2=f_1$};\node at (-2.6,2.32) {$\scriptstyle f_2=\zeta f_1$};
+\end{tikzpicture}
+\caption{The bands $\Omega_k$ and the path $x_m\to a_1\to a_2$, for $M=2$. The numbers $\sigma_k$ are the integrals of $f_k\,dz$ along the arrows.}\label{fig:bands}
+\end{figure}
+
+For $2\le j\le m$ let $\ell_j=\int_{x_{j-1}}^{x_j}|f_0(x)|\,dx$ be the length of the wall from $x_{j-1}$ to $x_j$, and let $\ell_1=\int_{x_m}^\infty|f_0|\,dx+\int_{-\infty}^{x_1}|f_0|\,dx$ be the length of the wall from $x_m$ through $\infty$ to $x_1$. These numbers are finite by (F4). For $0\le k<M$ let
 \[
-f(z)=\prod_{j=1}^m(z-x_j)^{-1/3}\prod_{k=1}^{m-6}\bigl((z-a_k)(z-\bar a_k)\bigr)^{1/6} .
+\sigma_k=\int_{[a_k,a_{k+1}]}f_k(z)\,dz ,
 \]
-Its absolute value is single-valued, and the metric is flat except at the points $x_j$ and $a_k$. On an interval of $\R\setminus\{x_1,\dots,x_m\}$ the product over $k$ is positive and the argument of $f$ is constant, so the interval is a geodesic. At $x_j$ the
-interior angle is $\pi(1-\frac13)=120^\circ$, and at $a_k$ the cone angle is $2\pi(1+\frac16)=420^\circ$. As $z\to\infty$, $|f(z)|\sim|z|^{-m/3+(m-6)/3}=|z|^{-2}$, and in the coordinate $-1/z$ the density is $|g|$ with $g$ analytic and nonzero near $0$ and of constant argument on the
-real axis; so $\infty$ is an ordinary point of the wall from $x_m$ to $x_1$. Thus $\cH$ with this metric is a flat disk $X$ with corners $P_j=x_j$ and cone points $a_k$.
+where $[a,b]$ denotes the segment from $a$ to $b$. The open segment lies in $\Omega_k$.
 
-\emph{Step 2: a geodesic triangulation.} We claim that $X$ has a finite triangulation $\mathcal T$ by flat triangles with geodesic edges in which the corners and cone points are vertices; other vertices are allowed. (Two edges of a triangle may be glued to each other.) Every point of $X$ has a neighbourhood that is a finite union of closed flat
-triangles embedded in $X$ with this point as a common vertex: take $6$ small triangles around an ordinary interior point, $7$ around a cone point, $3$ at an ordinary boundary point and $2$ at a corner. We take them so small that the neighbourhood contains no corner and no cone point, except possibly the given point itself. By compactness finitely many of these neighbourhoods, consisting of the triangles $T_1,\dots,T_K$, cover $X$. Let $G$ be the union of $\partial X$ and all sides of the $T_i$. Two geodesic
-segments meet, locally, in a point or in a segment, so $G$ is a finite graph with straight edges; all vertices of the $T_i$ are counted among its vertices. A component of $X\setminus G$ contains a point of some $T_i$ and does not meet $\partial T_i$, so it lies in $T_i$. It is therefore a plane region bounded by finitely many segments, and it can be cut into triangles by straight
-segments between vertices of $G$ on its boundary, all of these vertices being used. Each corner and each cone point lies in one of the chosen neighbourhoods, and by the choice of their size it is the common vertex of the triangles there; so it is a vertex of $G$. This gives $\mathcal T$.
+\subsection{Primitives, and the closing formula}
+We need two simple facts.
 
-\emph{Step 3: developing map and parameters.} Let $M=m-6$, and let $X^\circ$ be $X$ without the cone points. Choose simple arcs $c_1,\dots,c_M$ from $P_m$ to the cone points, disjoint except at $P_m$ and inside $X$ otherwise, and number them (and the cone points) in the counterclockwise order in which they leave $P_m$,
-beginning at the wall $P_mP_1$. Let $g_k$ be the loop that runs along $c_k$ almost to its end, once counterclockwise around the cone point, and back. The fundamental group of $X^\circ$ at $P_m$ is free on $g_1,\dots,g_M$, and because of the
-numbering the boundary $\partial X$, run through counterclockwise from $P_m$, is the product $g_1g_2\cdots g_M$ (first $g_1$).
-
-Let $\widehat X$ be the universal cover of $X^\circ$, with the preimages of the cone points added, and let $\widehat P$ be a preimage of $P_m$. Let $\operatorname{dev}\colon\widehat X\to\C$ be the developing map with $\operatorname{dev}(\widehat P)=0$ for which the first wall $P_mP_1$, lifted to $\widehat P$, has direction $1$. Then
-$\operatorname{dev}\circ g=\rho(g)\circ\operatorname{dev}$, where $\rho$ is the holonomy. Let $\ell_j$ be the length of the wall from $P_{j-1}$ to $P_j$ ($P_0=P_m$). Since the direction turns by $60^\circ$ at each corner, this wall has direction $\zeta^{j-1}$. Let $A_k=\operatorname{dev}(\widehat c_k)\in\C$ be the developed
-end point of the lift of $c_k$ to $\widehat P$; the letter $A_k$ stands for this complex number and $a_k$ for the point of $\H$. The loop $g_k$ goes around an angle of $420^\circ\equiv60^\circ$, so
-\[
-\rho(g_k)(z)=A_k+\zeta(z-A_k)=(1-\zeta)A_k+\zeta z .
-\]
-The lift of $\partial X$ from $\widehat P$ ends at $g_1\cdots g_M\widehat P$. Developing it along the walls and by the holonomy we get
-\begin{equation}\label{eq:closure}
-\sum_{j=1}^m\ell_j\zeta^{j-1}=\rho(g_1)\rho(g_2)\cdots\rho(g_M)(0)=(1-\zeta)\sum_{k=1}^M\zeta^{k-1}A_k .
-\end{equation}
-(For example, let $X$ consist of seven equilateral triangles of side $1$ around one point. Then $m=7$, $\ell_j=1$, $A_1=\zeta$, and both sides are $1$.)
-
-Conversely, suppose we are given real numbers $\ell_j'$, complex numbers $A_k'$ satisfying \eqref{eq:closure}, a complex number for a chosen lift of each vertex of $\mathcal T$ that is an ordinary interior point, and for each vertex that is an ordinary point of a wall its distance from the beginning of the wall, all close to the values for $X$. Let
-$\rho'(g_k)(z)=A_k'+\zeta(z-A_k')$. There is a unique map $\operatorname{dev}'$ from the preimages of the vertices of $\mathcal T$ to $\C$ with $\operatorname{dev}'\circ g=\rho'(g)\circ\operatorname{dev}'$ that takes the given values: at the end of $\widehat c_k$, whose stabilizer is generated by $g_k$, the value $A'_k$ is fixed by $\rho'(g_k)$;
-along the boundary the values are found from $\widehat P$ by adding up $\ell_j'\zeta^{j-1}$, and \eqref{eq:closure} says that they are consistent with $\rho'$. For each triangle of $\mathcal T$ choose a lift. Its three vertices have positions $\operatorname{dev}'$ close to $\operatorname{dev}$, so they span a counterclockwise triangle. Triangles that share an edge in $X$ have, by equivariance,
-congruent new edges. Gluing the new triangles in the pattern of $\mathcal T$ we get a flat disk $X'$. The angles at its vertices are close to those of $X$ and are determined modulo $360^\circ$ by $\rho'$ and by the directions $\zeta^{j-1}$ of the walls, so they are the same as in $X$: $120^\circ$ at the corners, $420^\circ$ at the cone points, and
-$180^\circ$ or $360^\circ$ at the other vertices. So $X'$ satisfies (1), with walls of lengths $\ell'_j$.
-
-\emph{Step 4: rounding.} Let $N$ be large. Choose $\ell_j'\in\frac1N(2\Z+1)$ closest to $\ell_j$, choose $A_k'\in\frac1N\Z[\zeta]$ closest to $A_k$ for $k\ge2$, and define $A_1'$ by \eqref{eq:closure}, that is,
-\[
-A_1'=\zeta\sum_{j=1}^m\ell_j'\zeta^{j-1}-\sum_{k=2}^M\zeta^{k-1}A_k' .
-\]
-Since $1-\zeta=\zeta^{-1}$ is a unit, $A_1'\in\frac1N\Z[\zeta]$, and $A'_1$ is close to $A_1$. Choose the remaining parameters in $\frac1N\Z[\zeta]$ and $\frac1N\Z$, close to the given ones. The maps $\rho'(g)$ preserve $\frac1N\Z[\zeta]$, so all values of $\operatorname{dev}'$ lie in this lattice. The tiling of $\C$ by equilateral triangles with vertex set $\frac1N\Z[\zeta]$ is
-invariant under the maps $\rho'(g)$, so the pull-backs of its lines to the triangles of $X'$ fit together. The corners and cone points of $X'$ correspond to lattice points, and the walls lie on lines of the tiling, since they contain lattice points and have directions $\zeta^{j-1}$.
-
-The pulled-back lines cut $X'$ into whole triangles. To see this, extend $\operatorname{dev}'$ affinely to the triangles of $\mathcal T$, so that it is the developing map of $X'$, and let $U$ be a component of the complement of the pulled-back lines in $X'$. It contains no corner, no cone point and no point of a wall. Let $\widehat U$ be a component of the
-preimage of $U$ in the universal cover. Then $\operatorname{dev}'$ maps $\widehat U$ by a local isometry into an open triangle $\Delta$ of the tiling. Every segment $\sigma\colon[0,1]\to\Delta$ that starts at the image of a point of $\widehat U$ can be lifted to $\widehat U$ from this point. Indeed, suppose that it has been lifted on $[0,s)$, $0<s\le1$, and let $\gamma(t)\in U$ be the projection of the lift. The image of $\sigma$ is compact, so it has a
-positive distance $d$ from the lines of the tiling. Then $\gamma(t)$ has distance at least $d$ from the pulled-back lines. Otherwise there is a path of length less than $d$ that starts at $\gamma(t)$ and ends at its first point on these lines. Before its end point it lies in $U$, so it can be lifted from the lift of $\gamma(t)$; and since $\operatorname{dev}'$ is continuous also at the preimages of the cone points, it takes the lift, including its end point, to a path of length less than $d$ from $\sigma(t)$ to a line of the tiling, a contradiction. As $X'$ is compact and $\gamma$ has finite length, $\gamma(t)$ converges to a point $x\in X'$ as $t\to s$.
-It has distance at least $d$ from the pulled-back lines, so $x\in U$. A small disk about $x$ lies in $U$ and is evenly covered by the universal cover, and for $t$ near $s$ the lift stays in one of the disks above it. So the lift extends to $s$, and beyond $s$ if $s<1$. Hence $\widehat U\to\Delta$ is a
-covering, and since $\Delta$ is simply connected it is an isometry. A deck transformation that maps $\widehat U$ to itself acts on it as an isometry of the triangle $\Delta$ that preserves orientation, so it has a fixed point in $\widehat U$ and is the identity. Hence $U$ is isometric to $\Delta$. The inverse isometry extends continuously to the closed triangle and takes its sides to the pulled-back lines. This proves (2).
-
-We do not need to know whether the closed triangles in (2) are embedded in $X'$; after a sufficiently fine subdivision they are. Indeed, by compactness there is a $\lambda>0$, depending on $X'$, such that every subset of $X'$ of diameter less than $\lambda$ lies in an open subset $W$ of $X'$ that is isometric to a disk, a half disk, a sector of angle
-$120^\circ$ with its vertex at a corner, or a disk about the apex of a cone of angle $420^\circ$. Subdivide the triangles into equilateral triangles of side less than $\lambda$; if each side is divided into an odd number of parts, (2) remains true. If $T$ is one of the closed small triangles and $W$ is of one of the first three kinds, then $W$ is a convex plane region and $T$ is a triangle in it. Let $W$ be a disk about the apex of a cone. If the apex is a vertex of $T$, then $T$
-fills a sector of angle $60^\circ$ up to the opposite side. Otherwise $T$ does not contain the apex, which is a vertex of the tiling; developed into the plane it is a triangle that does not contain the image of the apex, so it is seen from there under an angle less than $180^\circ<420^\circ$. In all cases $T$ is embedded.
-
-\emph{Step 5: the conformal shape.} Let $X'_N$ be the surface of Step 4, and let $\Theta_N\colon X\to X_N'$ be the homeomorphism which is affine on each triangle of $\mathcal T$. The finitely many affine maps tend to isometries as $N\to\infty$, so $\Theta_N$ is $K_N$-quasiconformal with
-$K_N\to1$ (the edges of the triangulation are removable). By the Riemann mapping theorem there is a homeomorphism $\psi'_N\colon X_N'\to\cH$, conformal in the interior, with $\psi_N'(P_j')=x_j$ for $j=1,2,3$. Then $\Psi_N=\psi'_N\circ\Theta_N\colon\cH\to\cH$ is $K_N$-quasiconformal and fixes $x_1,x_2,x_3$. Extend it to the Riemann sphere
-by reflection in the real axis, and conjugate it by the real M\"obius transformation that takes $x_1,x_2,x_3$ to $0,1,\infty$. The result $f_N$ is a $K_N$-quasiconformal map of the plane that fixes $0$ and $1$. By \cite[Lemma~6.4]{Bishop}, $f_N\to\mathrm{id}$ uniformly on bounded sets. The points $x_j$, $j\ne3$, and $a_k$ correspond to finite points here. Hence $\Psi_N(x_j)\to x_j$ and
-$\Psi_N(a_k)\to a_k$, that is, $\psi_N'(P'_j)\to x_j$ and $\psi'_N(A_k')\to a_k$. For large $N$ this is (3).
-\end{proof}
-
-\section{Proof of the upper bound}\label{sec:assembly}
-
-Let $Q$ be the domain of Section~\ref{sec:chain} and $\mu$ the constant of Corollary~\ref{cor:margin}.
-
-\subsection*{The map $\Phi$}
-Let $g\colon\cH\to\overline Q$ be a homeomorphism that is conformal in $\H$, with $g(\infty)$ not a valley point. Number the valley points $p_1,\dots,p_m$ (from now on this is a cyclic numbering of all $m$ of them) in counterclockwise order along $\partial Q$ so that $x_j=g^{-1}(p_j)$ satisfies $x_1<\dots<x_m$. Choose smooth functions
-$\chi_1,\dots,\chi_m\colon\C\to[0,1]$ with disjoint compact supports such that $\chi_j=1$ on a disk of radius $\varrho>0$ about $x_j$, and then choose distinct points $a_1,\dots,a_{m-6}\in\H$ outside these supports. The positions of the $a_k$ are otherwise arbitrary.
-
-For a small $\kappa>0$ take $X'$ and $\psi'$ from Proposition~\ref{prop:flat}, let $x_j'=\psi'(P_j')$, and define
-\[
-\Phi=g\circ \iota\circ\psi'\colon X'\to\overline Q,\qquad \iota(z)=z+\sum_{j=1}^m(x_j-x'_j)\chi_j(z),\quad \iota(\infty)=\infty .
-\]
-Since $x_j-x_j'$ is real, $\iota$ preserves imaginary parts, and it maps $\R$ to $\R$. For small $\kappa$ it is a diffeomorphism of $\cH$ with
-\begin{equation}\label{eq:Dh}
-\|D\iota-I\|\le C\kappa ,
-\end{equation}
-it is the translation by $x_j-x_j'$ near $x_j'$, and it is the identity near the points $\psi'(A'_k)$ and near $\infty$. Here and below $C$ denotes constants that depend only on $\mu$, the gadgets, $g$ and the $\chi_j$, but not on $\kappa$. So $\Phi$ is a homeomorphism that takes the corner $P'_j$ to $p_j$ and the walls to the heads. We use locally isometric coordinates $z$ on $X'$. It has the following properties.
-
-\smallskip
-(a) \emph{Away from the corners and cone points, $\Phi$ is $C^1$ up to the boundary, and} $D\Phi=\Lambda\,(I+E)$ \emph{with a nonzero complex number $\Lambda$, depending continuously on the point, and $\|E\|\le C\kappa$.} In the interior this is \eqref{eq:Dh} and the chain rule. Near a wall $\psi'$ extends analytically by reflection, with nonzero derivative. Away from the valley points $\partial Q$ is
-$C^{1,1}$, hence $C^{1,\alpha}$ for every $\alpha<1$, and then $g$ is $C^{1,\alpha}$ up to the boundary with $g'\ne0$. This is the local form of the theorem of Kellogg and Warschawski; it is contained in \cite[Theorem~7.2(ii)]{SS} (take $q=0$ there, and compose with a M\"obius transformation from the disk to $\H$). One point of $X'$ is mapped to $\infty$ by $\psi'$. Near it $\iota$ is the identity, and the same argument applies with the
-coordinate $-1/z$ on $\cH$: then $\psi'$ extends analytically and $g$ is $C^{1,\alpha}$ in this coordinate.
-
-(b) \emph{Near a corner.} Let $z$ be the coordinate with $P_j'=0$ in which $X'$ is the wedge $0\le\arg z\le120^\circ$. Then
-\[
-\Phi(z)=p_j+\Lambda_j\,z^{9/10}\bigl(1+E_j(z^{3/2})\bigr),\qquad \Lambda_j\ne0,
-\]
-where $E_j$ is analytic near $0$, real on the real axis, $E_j(0)=0$, and $\arg\Lambda_j$ is the direction in which $\partial Q$ leaves $p_j$ counterclockwise. Indeed $\psi'$ is a function of $z^{3/2}$ that is real on the real axis, so by reflection $\psi'(z)=x_j'+z^{3/2}e_1(z^{3/2})$ with $e_1$ real analytic, $e_1(0)>0$. The map $\iota$ is a translation near $x_j'$. Since $\partial Q$ consists of two segments near $p_j$, with angle
-$108^\circ=\frac35\cdot180^\circ$, reflection applied to $(g-p_j)^{5/3}$ gives $g(x)=p_j+\Lambda(x-x_j)^{3/5}e_2(x-x_j)$ with $e_2$ real analytic, $e_2(0)>0$. And $\frac32\cdot\frac35=\frac9{10}$.
-
-(c) \emph{Near a cone point.} In a coordinate $z$ on the cone, with $A'_k=0$, the function $z^{6/7}$ is a conformal coordinate, and $\iota$ is the identity. So $\Phi(z)=\Phi(0)+\Lambda_k'z^{6/7}(1+E_k'(z^{6/7}))$, with $\Lambda'_k\neq0$, $E_k'$ analytic near $0$ and $E'_k(0)=0$.
-
-\subsection*{The mesh}
-Let $q$ be an odd positive integer and $\delta=1/(Nq)$. Subdividing the triangles of $X'$ we get a tiling by triangles of side $\delta$. The corners and cone points are among its vertices, and the length of each wall is $\delta$ times an odd integer, since both $q$ and the numbers in Proposition~\ref{prop:flat}(2) are odd. Let $\mathcal M_q$ be the following arrangement. Its cells are the Voronoi cells of the
-vertices of the tiling (hexagons, and heptagons at the cone points), except that along each wall they are replaced by the strip gadget, scaled by $\delta$, and at each corner by the corner gadget in its flat position, scaled by $\delta$. This is consistent for large $q$: by Step~4 of the proof of Proposition~\ref{prop:flat} the closed triangles are then embedded, and each cell that has a position in $X'$ lies, together with the cells next to it, in a disk, a half disk, a sector or a cone as described there. The feet of the corner gadget have distances $\delta(\frac32+2k)$, $k\ge0$, from the corner. For a wall of length $\delta\ell$ the feet counted from the
-other end are at $\delta(\ell-\frac32-2k)$, and these are the same points because $\ell$ is odd; and by the reflection symmetry in Lemma~\ref{lem:strip} the strips defined from the two ends agree. The strips have width less than $6\delta$, so for large $q$ those of different walls interfere only near common corners, where the
-arrangement is described by \eqref{eq:nbrs}. Away from the corners, $\mathcal M_q$ is an actual tiling of $X'$. The vertices that are tabulated in the corner gadget have no position in $X'$; they are only names.
-
-So $\mathcal M_q$ is a finite set of cells with ordered lists of vertices. By Lemmas~\ref{lem:strip} and~\ref{lem:cornergadget}(ii) its cells are matched along edges, and its boundary edges, with their orientation, form one closed cycle, which visits the $m$ corner vertices in counterclockwise order and between two of them the feet of the wall.
-
-Define a point $V(v)\in\C$ for each vertex $v$ of $\mathcal M_q$. If $v$ is not tabulated, it is a point of $X'$, and $V(v)=\Phi(v)$. If $v$ is a tabulated vertex near the corner $P'_j$, with position $y_v$ in the corner gadget,
-\[
-V(v)=p_j+\Lambda_j\,\tfrac9{10}\,\delta^{9/10}\,y_v .
-\]
-For a cell $T$ let $V(T)$ be the polygon formed by the images of its vertices.
-
-\begin{proposition}\label{prop:cells}
-If $\kappa$ is small and $q$ is large (depending on $\kappa$ and $X'$), then every polygon $V(T)$, $T$ a cell of $\mathcal M_q$, is strictly convex and counterclockwise, and has ratio less than $1.2886$.
-\end{proposition}
-
-\begin{proof}
-By Corollary~\ref{cor:margin} it is enough to show that $V(T)$ is similar to a polygon obtained from a cell of a gadget, or a mirror image of one, by moving the vertices by at most $\mu$ times its circumradius. We say that the \emph{relative error} of $V(T)$ is at most $\mu$. First $\kappa$ is chosen, depending on $\mu$ and the constant in (a); then
-$X'$ and $\iota$ are fixed; then a radius $\tau>0$, depending on $X'$ and $\iota$; then $q$. Constants $C'$ may depend on $X'$ and $\iota$ but not on $\tau$ and $q$. The cells of $\mathcal M_q$ have diameter at most $C\delta$.
-
-\emph{Cells within distance $\tau$ of a corner.} Write $z=\delta y$, so $y$ is the flat position in the corner gadget. Then $z^{9/10}=\frac9{10}\delta^{9/10}P(y)$, and by (b), for vertices that are not tabulated,
-\[
-V(v)-p_j=\Lambda_j\tfrac9{10}\delta^{9/10}P(y)\bigl(1+E_j(z^{3/2})\bigr).
-\]
-Suppose first that $T$ has no tabulated vertex, and let $z_0$ be one of its vertices. Then $|z_0|\ge\delta$, and all vertices $z$ satisfy $|z|\le C|z_0|$. Up to the common factor $1+E_j(z_0^{3/2})$, which is close to $1$, the polygon $V(T)-p_j$ is a multiple of the cell of the corner gadget, with an error of at most
-\[
-C'|z|^{9/10}\bigl|E_j(z^{3/2})-E_j(z_0^{3/2})\bigr|\le C'|z_0|^{9/10}|z_0|^{1/2}\delta
-\]
-at each vertex. The circumradius of this multiple is at least $|z_0|^{-1/10}\delta/C'$. To see this, put $e=\frac9{10}$. Up to congruence and the factor $\delta$ there are finitely many possibilities for the flat position of $T$, so $T$ has two vertices $z_1,z_2$ with $|z_1-z_2|\ge\delta/C$. The points
-$w_i=z_i^e$ lie in the wedge $0\le\arg w\le108^\circ$, which is convex, and $|w|\le\max(|w_1|,|w_2|)\le(C|z_0|)^e$ on the segment $[w_1,w_2]$. There the inverse map $w\mapsto w^{1/e}$ has a derivative of absolute value $\frac1e|w|^{1/e-1}\le C|z_0|^{1-e}$. Integrating along the segment we get $|z_1-z_2|\le C|z_0|^{1-e}|w_1-w_2|$, that is,
-\begin{equation}\label{eq:diam}
-|z_1^e-z_2^e|\ \ge\ |z_0|^{e-1}\,\delta/C .
-\end{equation}
-The circumradius of a polygon is at least half the distance of two of its vertices, and the factor $\Lambda_j(1+E_j(z_0^{3/2}))$ is bounded below. So the relative error is at most $C'|z_0|^{3/2}\le C'\tau^{3/2}$. If $T$ has a tabulated vertex, then $|z|\le C\delta$ for all its vertices with a flat position, the factors $1+E_j(z^{3/2})$ are $1+O(\delta^{3/2})$, and the tabulated vertices are placed exactly as in the gadget. There are finitely many such cells in the gadget, so after multiplication by $\Lambda_j\frac9{10}\delta^{9/10}$ their circumradii are at least $\delta^{9/10}/C'$, and the relative error is $O(\delta^{3/2})$. Here we choose $\tau$, and then $q$ large, such that these errors are
-at most $\mu$.
-
-\emph{Cells within distance $\tau$ of a cone point.} The same argument, with (c) and the cone gadget, gives for the cells other than that of the cone point itself an error of at most $C'|z_0|^{6/7}\cdot|z_0|^{-1/7}\delta$ against a circumradius of at least $|z_0|^{-1/7}\delta/C'$. The latter follows as in \eqref{eq:diam} with $e=\frac67$: such a cell is seen from the cone point under an angle less than $180^\circ$, so its image under $z^{6/7}$ lies in a convex sector. So the relative error is at most $C'\tau^{6/7}$; and for the heptagon, whose circumradius is at least $\delta^{6/7}/C'$, it is $O(\delta^{6/7})$.
-
-\emph{All other cells.} Their vertices lie in the compact set $X'_\tau$ of points at distance at least $\tau/2$ from the corners and cone points. On $X'_\tau$ the derivative $D\Phi$ is uniformly continuous and $|\Lambda|$ is bounded below. A cell $T$ is, up to the factor $\delta$, a cell of the strip gadget or a regular cell, and it is contained in a convex flat region (a disk or half disk) of
-$X'$. With a vertex $z_0$ of $T$ we get
-\[
-\Phi(z)-\Phi(z_0)=\Lambda(z_0)(I+E)(z-z_0)+o(\delta)
-\]
-uniformly as $q\to\infty$. So $V(T)$ has relative error at most $C\kappa+o(1)$. We choose $\kappa$ at the beginning so that $C\kappa<\mu/2$.
-\end{proof}
-
-\subsection*{The new heads}
-The boundary cycle of $\mathcal M_q$ is mapped by $V$ to a closed polygon. Let $\tp_j$ be the image of the corner vertex at $P'_j$. It has distance $O(\delta^{9/10})$ from $p_j$. By Lemma~\ref{lem:cornergadget}(iii) and since $\partial Q$ consists of two segments near $p_j$, the images of the tabulated feet lie on these segments, if $q$ is large; and the
-images of all other feet lie on the heads because $\Phi$ maps walls to heads. On each head they are in the right order: $\Phi$ is a homeomorphism, and the first foot that is not tabulated comes after the tabulated ones by Lemma~\ref{lem:cornergadget}(iii) and (b). So the image of the boundary cycle consists of new heads as in Lemma~\ref{lem:poly}, with $\nu\to0$ as $q\to\infty$. Let $\tB$ be the corresponding polygons.
-
-\begin{lemma}\label{lem:convexB}
-For large $q$ the polygons $\tB$ are convex, with angles less than $180^\circ$ at the points $b$ and $\tp$.
+\begin{lemma}\label{lem:prim}
+Let $\varphi$ be continuous on $\overline\Omega_k\setminus\{x_1,\dots,x_m\}$ and holomorphic in $\Omega_k$, with $|\varphi(z)|\le C|z-x_j|^{-1/3}$ near each $x_j$. Then there is a continuous function $G$ on $\overline\Omega_k$, holomorphic in $\Omega_k$ with $G'=\varphi$, such that
+$G(z')-G(z)=\int_{[z,z']}\varphi(\xi)\,d\xi$ for all $z,z'\in\overline\Omega_k$. It is unique up to an additive constant.
 \end{lemma}
 
 \begin{proof}
-Go around $\tB$. At the points $b$ the angles differ by $o(1)$ from those of $\hB$. At the vertices on the head other than the first and the last one the polygon $\tB$ has angle at most $180^\circ$, because three consecutive vertices lie on the convex curve $h_i$. At the first and the last of them, which are images of first feet, Lemma~\ref{lem:cornergadget}(iv) says that $\partial\tQ$ bends towards $\tB$ by
-$9.28\ldots^\circ$: the angle on the side of $Q$ is greater than $180^\circ$, so that of $\tB$ is less than $180^\circ$. Finally, at $\tp$ the edge $[b,\tp]$ has changed its direction by $o(1)$, and the next edge has turned by $9.28\ldots^\circ$; so by Lemma~\ref{lem:piece}(iii) and \eqref{eq:ab} the angle of $\tB$ is at most
+On a segment $z(s)=z+s(z'-z)$, $0\le s\le1$, let $s_j$ be the parameter of the point closest to $x_j$. By orthogonal projection $|z(s)-x_j|\ge|z'-z||s-s_j|$. So $\varphi$ is integrable on segments, and the integral over a segment in a bounded region tends to $0$ with its length.
+
+We show that the integral over the boundary of a triangle $\Delta\subset\overline\Omega_k$ is $0$. Take $z^*\in\Omega_k$, and for $0<\epsilon\le\frac12$ let $\sigma_\epsilon(z)=(1-\epsilon)z+\epsilon z^*$. This map takes $\overline\Omega_k$ into $\Omega_k$, so
+$\int_{\partial\Delta}\varphi(\sigma_\epsilon(z))\,dz=0$ by Cauchy's theorem. As $\epsilon\to0$, the integrand converges to $\varphi(z)$, except at the $x_j$. It is dominated by an integrable function: let $\vartheta_j\in(0,\frac\pi2]$ be the smaller of $\arg(z^*-x_j)$ and $\pi-\arg(z^*-x_j)$. The vectors $z-x_j$ and $z^*-x_j$ form an angle of at most $\pi-\vartheta_j$, so
 \[
-180^\circ-2\cdot14^\circ+10^\circ+o(1)<180^\circ .
+|\sigma_\epsilon(z)-x_j|=|(1-\epsilon)(z-x_j)+\epsilon(z^*-x_j)|\ge(1-\epsilon)|z-x_j|\sin\vartheta_j\ge\tfrac12|z-x_j|\sin\vartheta_j ,
 \]
-So the closed polygon $\partial\tB$ turns to the left, or not at all, at each vertex. Its total turning is a multiple of $360^\circ$ and close to that of $\partial\hB$, hence $360^\circ$, and $\tB$ is convex.
+and $|\varphi(\sigma_\epsilon(z))|\le C'(1+\sum_j|z-x_j|^{-1/3})$ on $\partial\Delta$. By dominated convergence the claim follows.
+
+Now fix $z_0\in\overline\Omega_k$ and put $G(z)=\int_{[z_0,z]}\varphi$. Since $\overline\Omega_k$ is convex, the claim gives the formula for $G(z')-G(z)$, and the rest follows from it.
 \end{proof}
 
-\begin{proposition}\label{prop:tile}
-For large $q$ the polygons $V(T)$, $T$ a cell of $\mathcal M_q$, tile the closed interior of the polygon $\tJ$ formed by the new heads.
+\begin{lemma}\label{lem:cross}
+A continuous function on an open set $U\subset\C$ that is holomorphic outside of finitely many horizontal lines is holomorphic in $U$.
+\end{lemma}
+
+\begin{proof}
+A rectangle in $U$ with sides parallel to the axes is cut by the lines into finitely many rectangles. The function is continuous on each of them and holomorphic inside, so its integral over the boundary is $0$. Adding up, the integral over the boundary of the given rectangle is $0$. By Morera's theorem the function is holomorphic.
+\end{proof}
+
+\begin{proposition}[closing formula]\label{prop:closing}
+For all $p\in\mathcal P$,
+\begin{equation}\label{eq:closure}
+\sum_{j=1}^m\zeta^{j-1}\ell_j=\sum_{k=0}^{M-1}(1-\zeta^{M-k})\,\sigma_k .
+\end{equation}
 \end{proposition}
 
 \begin{proof}
-By Proposition~\ref{prop:cells} each $V(T)$ is a convex polygon with counterclockwise boundary, so its winding number function is $1_{V(T)}$ off the boundary. In the sum of all boundary cycles $\partial V(T)$ the interior edges cancel in pairs, because the cells are matched along edges with opposite orientations. What remains is the image of the boundary cycle of $\mathcal M_q$, that is, $\tJ$, which is a simple closed polygon by
-Lemma~\ref{lem:poly}, run through once counterclockwise. Hence
+For $0\le k\le M$ let
 \[
-\sum_T1_{V(T)}=1_{\operatorname{int}\tJ}
+u_k=\int_0^\infty f_k(a_k+s)\,ds,\qquad v_k=-\int_0^\infty f_k(a_k-s)\,ds ,
 \]
-off the edges. So the interiors of the $V(T)$ are disjoint, and their union is the closed interior of $\tJ$.
+the integrals of $f_k\,dz$ from $a_k$ to the right and to the left end of the horizontal line through $a_k$. They converge by (F4). Let $k<M$. Apply Lemma~\ref{lem:prim} to $f_k$ and the points $a_k,a_{k+1},a_{k+1}\pm s,a_k\pm s$. The segments $[a_k\pm s,a_{k+1}\pm s]$ have constant length, and
+$f_k=O(s^{-2})$ on them, so their contribution vanishes as $s\to\infty$. With (F2) on the line through $a_{k+1}$ we get
+\[
+u_k=\sigma_k+u_{k+1},\qquad v_k=\sigma_k+\zeta^{-1}v_{k+1} .
+\]
+For $k=M$ we have $u_M=v_M$, because the integral of $f_M$ over the path $a_M-s\to a_M+is\to a_M+s$, of length $2\sqrt2\,s$, tends to $0$. Hence $u_0=\sum_k\sigma_k+u_M$ and $v_0=\sum_k\zeta^{-k}\sigma_k+\zeta^{-M}u_M$, and therefore
+\[
+u_0-\zeta^Mv_0=\sum_{k=0}^{M-1}(1-\zeta^{M-k})\sigma_k .
+\]
+On the other hand (F3) gives
+\[
+u_0=\int_{x_m}^\infty|f_0|\,dx,\qquad v_0=-\sum_{j=2}^m\zeta^{-(m-j+1)}\ell_j-\zeta^{-m}\int_{-\infty}^{x_1}|f_0|\,dx .
+\]
+Since $\zeta^M=\zeta^m$, the left side is $\ell_1+\sum_{j\ge2}\zeta^{j-1}\ell_j$.
+\end{proof}
+
+For example, let $X$ consist of seven equilateral triangles of side $1$ around one point. Then $m=7$, $M=1$, $\ell_j=1$ and $\sigma_0=\zeta$, and both sides are $1$.
+
+\subsection{The derivative of the lengths and displacements}
+Let $\dot p=(\dot x,\dot a,\dot c)$ be a tangent vector of $\mathcal P$ at $p$, that is, any element of $\R^m\times\C^M\times\R$. Put
+\begin{gather*}
+A(z)=-\frac13\sum_j\frac1{z-x_j}+\frac16\sum_l\Bigl(\frac1{z-a_l}+\frac1{z-\bar a_l}\Bigr),\\
+\psi(z)=\frac{\dot c}c+\frac13\sum_j\frac{\dot x_j}{z-x_j}-\frac16\sum_l\Bigl(\frac{\dot a_l}{z-a_l}+\frac{\overline{\dot a_l}}{z-\bar a_l}\Bigr).
+\end{gather*}
+So $f_k'=Af_k$, and $\psi$ is the derivative of $\log f_k(z)$ in the direction $\dot p$ for fixed $z$. Let $w$ be the polynomial of degree less than $m+2M$ with
+\begin{equation}\label{eq:w}
+w(x_j)=-\dot x_j,\qquad w(a_l)=-\dot a_l,\qquad w(\bar a_l)=-\overline{\dot a_l} .
+\end{equation}
+By uniqueness its coefficients are real. The function
+\[
+\tilde \psi=\psi-w'-Aw
+\]
+is a polynomial with real coefficients, because its poles cancel: the residue at $x_j$ is $\frac13\dot x_j+\frac13w(x_j)=0$, the one at $a_l$ is $-\frac16\dot a_l-\frac16w(a_l)=0$, and similarly at $\bar a_l$.
+
+\begin{lemma}\label{lem:deriv}
+The functions $\ell_1,\dots,\ell_m$ and $\sigma_0,\dots,\sigma_{M-1}$ are continuously differentiable on $\mathcal P$. Their derivatives in the direction $\dot p$ are
+\[
+\dot\ell_j=\int_{x_{j-1}}^{x_j}|f_0|\,\tilde \psi\,dx\quad(2\le j\le m),\qquad \dot\sigma_k=\int_{[a_k,a_{k+1}]}f_k\,\tilde \psi\,dz\quad(0\le k<M).
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Differentiability.} Parametrize the edge $[s,s']$ (with $s=x_{j-1}$, $s'=x_j$, or $s=a_k$, $s'=a_{k+1}$) by $z(t)=s+t(s'-s)$, $0\le t\le1$. Then $z(t)-s=t(s'-s)$ and $z(t)-s'=-(1-t)(s'-s)$. So the two factors of $|f_0|$ or $f_k$ that belong to the end points are
+$t^\alpha$ and $(1-t)^\beta$ times numbers that do not depend on $t$. Here $\alpha,\beta\in\{-\frac13,\frac16\}$ are constants. All in all
+\[
+f_k(z(t))(s'-s)=t^\alpha(1-t)^\beta H(t,p),
+\]
+and similarly for $|f_0|$. For $p$ in a small compact neighbourhood of a given point and $t\in[0,1]$, the other factors $z(t)-x_i$, $z(t)-a_l$, $z(t)-\bar a_l$ are not $0$, and they stay in regions in which the powers used are smooth. (For $k\ge1$ their imaginary parts are nonzero and of the correct sign. For $k=0$
+the numbers $z(t)-x_j$, $j<m$, are positive for $t=0$ and have positive imaginary part for $t>0$. For a wall only absolute values of nonzero numbers occur.) So $H$ is smooth. Since the weight $t^\alpha(1-t)^\beta$ is integrable and does not depend on $p$, one may differentiate under the integral sign, and $\sigma_k$ and $\ell_j$, $j\ge2$, are continuously
+differentiable. By \eqref{eq:closure} the same is true of $\ell_1$.
+
+\emph{The formula.} Let $F$ be $f_k$ or, on a wall, $|f_0|$. In both cases $F'=AF$ along the edge, and $\psi$ is the derivative of $\log F$ at fixed $z$; on the real axis $A$ and $\psi$ are real. Let $v$ be the polynomial of degree $\le1$ with $v(s)=\dot s$, $v(s')=\dot s'$. When $p$ moves with velocity $\dot p$ and $t$ is fixed, $z(t)$ moves with
+velocity $v(z(t))$, and $s'-s$ has the derivative $v'\cdot(s'-s)$. So for $0<t<1$ the integrand $F(z(t))(s'-s)$ has the derivative
+\[
+\bigl(F\psi+F'v+Fv'\bigr)(s'-s)=F\tilde \psi\,(s'-s)+\frac{d}{dt}\Bigl[F\cdot(v+w)\Bigr](z(t)) ,
+\]
+because $(F(v+w))'=F(Av+Aw+v'+w')$. By \eqref{eq:w} the polynomial $v+w$ vanishes at $s$ and $s'$. Since $|F|\le C|z-s|^{-1/3}$ near $s$, and similarly at $s'$, the function in brackets tends to $0$ at both ends. Integrating over $[\epsilon,1-\epsilon]$ and letting $\epsilon\to0$ we get the formula.
+\end{proof}
+
+\begin{proposition}\label{prop:kernel}
+Let $\dot p$ be a tangent vector with $\dot x_1=\dot x_2=\dot x_3=0$, $\dot\ell_j=0$ for $2\le j\le m$ and $\dot\sigma_k=0$ for $0\le k<M$. Then $\dot p=0$.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1.} For $0\le k\le M$ let $G_k$ be the primitive of $f_k\tilde \psi$ on $\overline\Omega_k$ from Lemma~\ref{lem:prim}, with $G_k(a_k)=0$. It vanishes at all singular points of $\overline\Omega_k$. Indeed $G_k(a_{k+1})=\dot\sigma_k=0$ for $k<M$ by Lemma~\ref{lem:deriv}, and
+$G_0(x_j)-G_0(x_{j-1})=\zeta^{-(m-j+1)}\dot\ell_j=0$ by (F3), so $G_0(x_j)=0$ for all $j$, beginning with $x_m=a_0$. Define $U_k=G_k/f_k$ on $\overline\Omega_k$ without the singular points, and $U_k=0$ at the singular points. Near a singular point $s$ we have $G_k(z)=\int_{[s,z]}f_k\tilde \psi$, so by (F4)
+\[
+|U_k(z)|\le C|z-s|^{-\alpha}\cdot\int_{[s,z]}|\xi-s|^{\alpha}|d\xi|\le C'|z-s| .
+\]
+So $U_k$ is continuous on $\overline\Omega_k$ and holomorphic in $\Omega_k$, and $(U_kf_k)'=f_k\tilde \psi$ there.
+
+\emph{Step 2.} On the line $\operatorname{Im}z=\operatorname{Im}a_k$, $k\ge1$, the functions $G_{k-1}$ and $G_k$ both vanish at $a_k$. By (F2) they agree to the right of $a_k$, and to the left $G_k=\zeta G_{k-1}$, $f_k=\zeta f_{k-1}$. So $U_k=U_{k-1}$ on the line. Hence the $U_k$ together form a continuous function $U$ on $\H\cup\R$, which is holomorphic in $\H$
+outside of $M$ horizontal lines. On $[x_{j-1},x_j]$ we have $G_0(x)=\int_{x_{j-1}}^xf_0\tilde \psi$, where $\tilde \psi$ is real and $f_0$ has constant argument. So $U$ is real there, and in the same way it is real on $(-\infty,x_1]$ and $[x_m,\infty)$. Put $U(z)=\overline{U(\bar z)}$ for $\operatorname{Im}z<0$. Then $U$ is continuous on $\C$ and holomorphic outside
+of $2M+1$ horizontal lines. By Lemma~\ref{lem:cross} it is an entire function. So $W=w+U$ is an entire function.
+
+\emph{Step 3.} In $\Omega_k$ we have
+\begin{equation}\label{eq:psi}
+(W f_k)'=f_k(w'+Aw)+f_k\tilde \psi=f_k\psi .
+\end{equation}
+Let $\varrho$ be larger than the absolute values of all singular points. For $|z|\ge\varrho$ the function $\psi$ is bounded, and $|f_k\psi|\le C|z|^{-2}$ by (F4). We claim that $W f_k$ is bounded on $\overline\Omega_k\cap\{|z|\ge2\varrho\}$. For $k<M$, integrate \eqref{eq:psi} along the horizontal rays that begin on the compact set $\overline\Omega_k\cap\{|\operatorname{Re}z|=\varrho\}$; they cover this region, because $\operatorname{Im}z<\varrho$ in $\overline\Omega_k$. For $k=M$, integrate along the radial rays that begin on a half circle in $\overline\Omega_M$ about $a_M$ with a large radius; the rest of $\overline\Omega_M\cap\{|z|\ge2\varrho\}$ is compact and contains no singular points. (On the lines \eqref{eq:psi} is used in the integrated form, which extends to them by continuity.) Since $|f_k(z)|\ge C^{-1}|z|^{-2}$ for large $|z|$, it follows that $|W(z)|\le C|z|^2$ for large $|z|$, first in the upper half plane and then, by symmetry, in
+the lower one. So $W$ is a polynomial of degree at most $2$.
+
+\emph{Step 4.} We have $W(x_j)=w(x_j)+U(x_j)=-\dot x_j$ and $W(a_l)=-\dot a_l$. So $W$ has the three zeros $x_1,x_2,x_3$, and hence $W=0$. It follows that $\dot x=0$ and $\dot a=0$. Then $\psi=\dot c/c$, and $\psi=0$ by \eqref{eq:psi}. So $\dot c=0$.
+\end{proof}
+
+\begin{remark}
+The function $W f_k$ is the velocity of the developed point $\int f_k\,dz$, and $W$ is this vector field in the coordinate $z$. The proof says that a deformation that keeps all lengths and displacements is infinitesimally a M\"obius transformation of $\cH$.
+\end{remark}
+
+\begin{theorem}\label{thm:lattice}
+Let $p^0\in\mathcal P$ and $\kappa>0$. For every sufficiently large integer $N$ there is $p\in\mathcal P$ with $|p-p^0|<\kappa$ such that
+\begin{equation}\label{eq:lattice}
+\ell_j(p)\in\tfrac1N(2\Z+1)\quad(1\le j\le m),\qquad \sigma_k(p)\in\tfrac1N\Z[\zeta]\quad(0\le k<M).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Keep $x_1,x_2,x_3$ fixed, and consider on this part of $\mathcal P$, which has the dimension $(m-3)+2M+1=3m-14$, the map
+\[
+p\mapsto(\ell_1,\dots,\ell_m;\ \sigma_0,\dots,\sigma_{M-2})\in\R^m\times\C^{M-1} .
+\]
+The target has the same dimension $m+2(M-1)=3m-14$. The map is continuously differentiable by Lemma~\ref{lem:deriv}. Its derivative at $p^0$ is injective: if all $\dot\ell_j$ and $\dot\sigma_0,\dots,\dot\sigma_{M-2}$ are $0$, then so is $\dot\sigma_{M-1}$, because its coefficient in \eqref{eq:closure} is $1-\zeta\ne0$, and Proposition~\ref{prop:kernel} applies. By the inverse function
+theorem the image of the $\kappa$-neighbourhood of $p^0$ contains a neighbourhood of the image of $p^0$. If $N$ is large, this neighbourhood contains a point whose coordinates are odd multiples of $1/N$ and elements of $\frac1N\Z[\zeta]$, respectively. So there is a $p$ that satisfies \eqref{eq:lattice}, except possibly for $k=M-1$. For $k=M-1$ we solve
+\eqref{eq:closure} for $\sigma_{M-1}$. Since $1-\zeta$ is a unit of $\Z[\zeta]$, also $\sigma_{M-1}\in\frac1N\Z[\zeta]$.
+\end{proof}
+
+If \eqref{eq:lattice} holds for $N$, it also holds for $Nq$ in place of $N$, for every odd positive integer $q$, with the same $p$.
+
+\section{The conformal map to $Q$}\label{sec:map}
+
+Let $Q$, $J$ and $O$ be as in Lemma~\ref{lem:Q}, and let $\mathbb D$ be the open unit disk. Since $Q$ is bounded and star-shaped, the Riemann mapping theorem gives a holomorphic bijection $\varphi\colon Q\to\mathbb D$. We need its behaviour at the boundary. Since $\partial Q$ is a polygon, this can be
+found by reflection.
+
+\begin{lemma}[reflection]\label{lem:reflect}
+Let $G$ be holomorphic in the half disk $\{|z|<r,\ \operatorname{Im}z>0\}$ with $\operatorname{Im}G>0$, and suppose that $\operatorname{Im}G(z)\to0$ as $z$ approaches any point of $(-r,r)$. Then $G$ extends to a holomorphic function in the disk $\{|z|<r\}$, which is real and has a positive derivative on $(-r,r)$.
+\end{lemma}
+
+\begin{proof}
+Let $v=\operatorname{Im}G$ in the half disk, $v=0$ on $(-r,r)$ and $v(\bar z)=-v(z)$. This is a continuous function in the disk. It has the mean value property for all small circles around each point; for the points of $(-r,r)$ this holds because $v$ is odd. So $v$ is harmonic, and it is the imaginary part of a holomorphic function $G_1$ in the disk.
+In the half disk $G-G_1$ is holomorphic and real, hence a real constant. This gives the extension, and it is real on $(-r,r)$. Let $x_0\in(-r,r)$. Since $G$ is not constant, $G(z)=G(x_0)+\gamma(z-x_0)^k(1+o(1))$ near $x_0$ with $\gamma\ne0$, $k\ge1$. For $z=x_0+se^{i\phi}$, $0<\phi<\pi$, and small $s$ we have $\operatorname{Im}G(z)>0$, so
+$\operatorname{Im}(\gamma e^{ik\phi})\ge0$ for all $\phi\in(0,\pi)$. This is possible only for $k=1$, and then $\gamma>0$, because $\gamma$ is real.
+\end{proof}
+
+For $\operatorname{Im}z\ge0$ and $e>0$ let $z^e=z_+^e$ be the power with $0\le\arg z\le\pi$, and $0^e=0$.
+
+\begin{proposition}\label{prop:g}
+Let $w_\infty$ be a point in the interior of an edge of $J$. There is a homeomorphism $g\colon\cH\to\overline Q$ with $g(\infty)=w_\infty$ that is holomorphic in $\H$ and maps $\R\cup\{\infty\}$, in the direction of increasing real numbers, onto $J$ with its orientation. Let $x_0\in\R$, let $\pi e$ be the angle of $Q$ at $g(x_0)$ (so $e=1$ if $g(x_0)$ is not a vertex), and let $\lambda$, $|\lambda|=1$, be the direction
+in which $J$ leaves $g(x_0)$. Then
+\begin{equation}\label{eq:glocal}
+g(z)=g(x_0)+\Lambda\,(z-x_0)^e\bigl(1+E(z-x_0)\bigr)
+\end{equation}
+for $z\in\H\cup\R$ near $x_0$, where $\Lambda/\lambda>0$ and $E$ is holomorphic near $0$ with $E(0)=0$. In particular $g$ extends to a holomorphic function near $x_0$ with $g'(x_0)\ne0$ if $g(x_0)$ is not a vertex of $J$. The same is true at $\infty$ in the coordinate $-1/z$.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: $|\varphi(w)|\to1$ as $w$ approaches $\partial Q$.} For $r<1$ the set $\varphi^{-1}(\{|z|\le r\})$ is compact, since $\varphi^{-1}$ is continuous. So it has a positive distance from $\partial Q$.
+
+\emph{Step 2: local form.} Let $w_0\in J$, and let $\pi e$ and $\lambda$ be the angle and the direction at $w_0$ as above; $0<e<2$. By Lemma~\ref{lem:Q}(iii) the map $\sigma(z)=w_0+\lambda z^e$ is, for small $r$, a homeomorphism from $\{|z|<r,\operatorname{Im}z\ge0\}$ onto a neighbourhood of $w_0$ in $\overline Q$. It is holomorphic in the open half disk and maps $(-r,r)$ into $J$, in the
+direction of $J$, because $Q$ lies to the left of $J$. We take $r$ so small that $\varphi\circ\sigma$ has no zero. Then $\varphi\circ\sigma=e^{iG}$ with a holomorphic function $G$ in the open half disk, and $\operatorname{Im}G=-\log|\varphi\circ\sigma|$ is positive and tends to $0$ at $(-r,r)$ by Step~1. By Lemma~\ref{lem:reflect} $G$ extends holomorphically to $\{|z|<r\}$, is real on $(-r,r)$, and $G'>0$ there.
+
+\emph{Step 3: extension to the boundary.} By Step~2 $\varphi$ extends continuously to a neighbourhood of each point of $J$. We get a continuous map $\overline\varphi\colon\overline Q\to\overline{\mathbb D}$ that takes $J$ to the unit circle. Its image is compact and contains $\mathbb D$, so it is surjective. It is injective: suppose that $w_1\ne w_2$ in $J$ have the same image $e^{i\vartheta}$.
+In the notation of Step~2 for these two points, with the functions $G_1$, $G_2$, we may assume $G_1(0)=G_2(0)=\vartheta$. Since $G_1',G_2'>0$ at $0$, both functions are invertible near $0$, and the inverse functions map points of $\H$ close to $\vartheta$ to points of $\H$, because $\operatorname{Im}G_i$ has the sign of the imaginary part near $0$. So for small $s>0$ there are points $z_1,z_2\in\H$ near $0$ with
+$G_1(z_1)=G_2(z_2)=\vartheta+is$. They give two different points of $Q$, near $w_1$ and near $w_2$, with the same value of $\varphi$. This is a contradiction. So $\overline\varphi$ is a homeomorphism.
+
+\emph{Step 4: orientation.} Run through $J$ once in its direction. By Step~2 the argument of $\overline\varphi$ increases all the time. Since $\overline\varphi$ is a bijection from $J$ to the circle, it increases by $360^\circ$ in total.
+
+\emph{Step 5: the half plane.} Let $\overline\varphi(w_\infty)=e^{i\vartheta_\infty}$, and let $T$ be the M\"obius transformation that maps $\mathbb D$ to $\H$ and $e^{i\vartheta}$ to $-\cot\frac12(\vartheta-\vartheta_\infty)$. This is an increasing function of $\vartheta\in(\vartheta_\infty,\vartheta_\infty+2\pi)$, and $T(e^{i\vartheta_\infty})=\infty$. Put $g=(T\circ\overline\varphi)^{-1}$. Everything except \eqref{eq:glocal}
+is clear. In the notation of Step~2 with $w_0=g(x_0)$, the function $T(e^{iG(z)})$ is holomorphic near $z=0$, real on the real axis with a positive derivative, and takes the value $x_0$ at $0$. So its inverse function has the form $z=(\xi-x_0)k(\xi-x_0)$, where $k$ is holomorphic near $0$, real on the real axis, and $k(0)>0$. For $\xi\in\H\cup\R$ near $x_0$ both $z$ and $\xi-x_0$ have arguments in $[0,\pi]$, and
+$k(\xi-x_0)$ has an argument near $0$. So $z^e=(\xi-x_0)^ek(\xi-x_0)^e$ with the principal value of the last power, and
+\[
+g(\xi)=\sigma(z)=w_0+\lambda\,(\xi-x_0)^e\,k(\xi-x_0)^e .
+\]
+This is \eqref{eq:glocal} with $\Lambda=\lambda k(0)^e$. At $\infty$ the same argument applies to $-1/T(e^{iG})$; the function $-1/T(e^{i\vartheta})=\tan\frac12(\vartheta-\vartheta_\infty)$ is increasing near $\vartheta_\infty$.
+\end{proof}
+
+\section{The mesh}\label{sec:mesh}
+
+In this section $p=(x,a,c)\in\mathcal P$ and $N$ are such that \eqref{eq:lattice} holds, and $X=X_p$. Let $q$ be an odd positive integer and $\delta=1/(Nq)$, so that
+\[
+\ell_j\in\delta(2\Z+1),\qquad \sigma_k\in\delta\,\Z[\zeta] .
+\]
+We put the gadgets of Section~\ref{sec:gadgets}, scaled by $\delta$, on the surface $X$. The result is a finite set of cells whose vertices are points of $X$ or names of tabulated vertices of the corner gadget.
+
+\subsection{Charts}
+There are four \emph{models}: the plane $\C$, the closed half plane $\{\operatorname{Im}z\ge0\}$, the wedge $\{0\le\arg z\le120^\circ\}\cup\{0\}$, and the cone of angle $420^\circ$, whose points we write as $z=|z|e^{i\arg z}$ with $\arg z$ modulo $420^\circ$. We denote a model by $\mathbb M$ and the open ball of radius $r$ about
+$t\in\mathbb M$, in the path metric of $\mathbb M$, by $B(t,r)$. On the cone $z^{6/7}$ is a well-defined complex number, and $z\mapsto z^{6/7}$ is a homeomorphism from the cone to $\C$.
+
+\begin{lemma}[charts]\label{lem:charts}
+For each $o\in X$ there are a model $\mathbb M$, a number $r>0$ and a homeomorphism $\chi$ from the ball $B(0,r)\subset\mathbb M$ onto an open subset of $X$ with $\chi(0)=o$ that is orientation preserving, locally isometric (a \emph{chart} at $o$), and has the following form.
+\begin{enumerate}
+\item[(a)] If $o\in\H$ is not one of the $a_l$, then $\mathbb M=\C$ and $\chi$ is holomorphic with $\chi'\ne0$.
+\item[(b)] If $o\in\R\cup\{\infty\}$ is not one of the $x_j$, then $\mathbb M$ is the half plane. If $o\in\R$, then $\chi$ extends to a holomorphic function near $0$ that is real on the real axis, with $\chi'(0)>0$. If $o=\infty$, the same is true of $-1/\chi$.
+\item[(c)] If $o=x_j$, then $\mathbb M$ is the wedge and $\chi(z)=x_j+z^{3/2}e_1(z^{3/2})$, where $e_1$ is holomorphic near $0$, real on the real axis, and $e_1(0)>0$.
+\item[(d)] If $o=a_l$, then $\mathbb M$ is the cone and $\chi(z)=a_l+z^{6/7}e_2(z^{6/7})$, where $e_2$ is holomorphic near $0$ and $e_2(0)\ne0$.
+\end{enumerate}
+In the interior of $B(0,r)$, without the apex of the cone, $\chi$ is holomorphic and $|f(\chi(z))\,\chi'(z)|=1$. It maps the boundary of the model to $\R\cup\{\infty\}$, and no $x_j$ or $a_l$ other than $o$ is in its image. In \textup{(c)} the side $\arg z=0$ is mapped to the wall that begins at $x_j$, and the side $\arg z=120^\circ$ to the wall that ends there.
+\end{lemma}
+
+\begin{proof}
+A chart is the inverse of a function $\phi$ with $|\phi'|=|f|$. In case (a) let $\phi(\xi)=\int_o^\xi f$ with a holomorphic branch of $f$ near $o$; it has $\phi'(o)\ne0$. In case (b) with $o\in\R$ we multiply $f_0$ by the number of absolute value $1$ that makes it positive on the wall near $o$, see (F3). This function extends holomorphically to a neighbourhood of $o$. Its primitive $\phi$ is real on the
+real axis, with positive derivative, so $\phi$ maps a neighbourhood of $o$ in $\H\cup\R$ to a neighbourhood of $0$ in the closed half plane.
+
+In case (c) a number of absolute value $1$ times $f_0$ has the form $(\xi-x_j)^{-1/3}E(\xi)$, where $E$ is holomorphic near $x_j$, real on the real axis, and $E(x_j)>0$. Integrating the power series term by term, we get the primitive $\phi(\xi)=(\xi-x_j)^{2/3}E_1(\xi)$ with $E_1$ of the same kind. So $\phi^{3/2}=(\xi-x_j)E_1(\xi)^{3/2}$ is a holomorphic coordinate near $x_j$, real and increasing on the real axis.
+It maps a neighbourhood of $x_j$ in $\H\cup\R$ to a neighbourhood of $0$ in the half plane, and $\phi$ maps it to a neighbourhood of $0$ in the wedge. The inverse function has the stated form.
+
+Case (d) is the same with $f=(\xi-a_l)^{1/6}E(\xi)$, $\phi=(\xi-a_l)^{7/6}E_1(\xi)$, and the holomorphic coordinate $\phi^{6/7}$. When $\arg(\xi-a_l)$ increases by $360^\circ$, $\arg\phi$ increases by $420^\circ$.
+
+Let finally $o=\infty$. In the coordinate $\xi'=-1/\xi$ we have $f(\xi)\,d\xi=f(-1/\xi')\,\xi'^{-2}\,d\xi'$. By \eqref{eq:metric} and because the exponents add up to $-2$,
+\[
+|f(-1/\xi')|\,|\xi'|^{-2}=c\prod_j|1+x_j\xi'|^{-1/3}\prod_l|1+a_l\xi'|^{1/6}|1+\bar a_l\xi'|^{1/6} .
+\]
+This is, for $\xi'$ near $0$, the absolute value of a holomorphic function without zeros that is positive on the real axis, and we conclude as in case (b); $\xi'$ increases with $\xi$ on both sides of $\infty$. The remaining statements are clear if $r$ is small.
+\end{proof}
+
+So $X$ is a disk with $m$ corners of angle $120^\circ$ and $M$ cone points of angle $420^\circ$, and its boundary consists of $m$ geodesic walls. Paths can be lifted to charts: if $\chi$ is a chart on $B(0,r)$, $t\in B(0,r)$, and $\gamma$ is a path in $X$ of length less than $r-|t|$ that begins at $\chi(t)$, then there is a path in $B(0,r)$ that begins at $t$ and is mapped to $\gamma$ by $\chi$. Indeed the lift exists as long as it stays in $B(0,r)$, and
+it stays in a compact ball around $t$ because $\chi$ preserves the lengths of paths.
+
+\subsection{Lattice points and feet on $X$}
+For $0\le k\le M$ let $\Gamma_k$ be the primitive of $f_k$ on $\overline\Omega_k$ (Lemma~\ref{lem:prim}) with $\Gamma_k(a_k)=0$. By (F2), on the line $\operatorname{Im}z=\operatorname{Im}a_k$, $1\le k\le M$,
+\begin{equation}\label{eq:Gamma}
+\Gamma_{k-1}=\sigma_{k-1}+\Gamma_k\ \text{ to the right of }a_k,\qquad \Gamma_{k-1}=\sigma_{k-1}+\zeta^{-1}\Gamma_k\ \text{ to the left of }a_k .
+\end{equation}
+Since $\sigma_{k-1}\in\delta\Z[\zeta]$, the condition $\Gamma_k(z)\in\delta\Z[\zeta]$ does not depend on the choice of $k$ with $z\in\overline\Omega_k$. We call the points $z\in\H\cup\R$ with this property \emph{lattice points} of $X$, and we call $\infty$ a lattice point if $\lim_{z\to\infty}\Gamma_M(z)\in\delta\Z[\zeta]$. All $a_l$ are lattice points. So are all $x_j$, because
+$\Gamma_0(x_{j-1})=\Gamma_0(x_j)-\zeta^{-(m-j+1)}\ell_j$ and $\Gamma_0(x_m)=0$.
+
+A \emph{foot} of $X$ is a point of a wall, say of length $\ell$, whose distance from the beginning of the wall is $\delta(\frac32+2i)$ with an integer $i$, $0\le i\le\frac12(\ell/\delta-3)$. Since $\ell/\delta$ is odd, the distances of the feet from the end of the wall are the same numbers. We assume that $q$ is so large that $\ell_j\ge100\delta$ for all $j$.
+
+In the models we use the lattice $\delta\Z[\zeta]$ (on the cone: the points $\delta z$, $|z|e^{i\arg z}\in\Z[\zeta]$ in each of the seven sectors of angle $60^\circ$ that begin at $\arg z=0$) and the following feet: on the boundary of the half plane the points $\delta(\frac32+2i)$, $i\in\Z$; on both sides of the wedge the points at distance $\delta(\frac32+2i)$, $i\ge0$, from the vertex.
+
+\begin{lemma}[adapted charts]\label{lem:adapted}
+Let $\chi$ be a chart on $B(0,r)\subset\mathbb M$. There is an orientation preserving isometry $\iota_\chi$ of $\mathbb M$ (a rotation and a translation if $\mathbb M=\C$, a real translation for the half plane, the identity for the wedge, a rotation for the cone) such that $z\in B(0,r)$ is mapped by $\chi$ to a lattice point or to a foot of $X$ if and only if $\iota_\chi(z)$ is a lattice point or a foot of the model, respectively.
+\end{lemma}
+
+\begin{proof}
+Let first $\mathbb M$ be the plane, the half plane or the wedge, and let $B$ be the interior of $B(0,r)$. It is convex, and $\chi$ maps it to $\H\setminus\{a_1,\dots,a_M\}$. If $\chi(z)\in\overline\Omega_k$, put $v_k(z)=f_k(\chi(z))\chi'(z)$. We have $|v_k|=1$, and $v_k^6$ is independent of $k$ and holomorphic in $B$ by (F1). So $v_k^6$ is constant. After a rotation of the plane we may assume $v_k^6=1$. For the half plane and the wedge
+this holds without a rotation: near a boundary point $z$ with $\chi(z)\in\R$ the function $v_0$ is continuous, on the real axis (on the side $\arg z=0$ of the wedge) $\chi'>0$, and $f_0$ is $|f_0|$ times a power of $\zeta$. Now
+\[
+\Theta(z)=z-v_k(z)^{-1}\Gamma_k(\chi(z))\in\C/\delta\Z[\zeta]
+\]
+does not depend on the choice of $k$: let $\chi(z)$ be on the line through $a_k$. To the right of $a_k$ we have $v_{k-1}=v_k$ and $\Gamma_{k-1}=\sigma_{k-1}+\Gamma_k$. To the left $v_{k-1}=\zeta^{-1}v_k$ and $v_{k-1}^{-1}\Gamma_{k-1}=v_{k-1}^{-1}\sigma_{k-1}+v_k^{-1}\Gamma_k$. In both cases the difference is in $\delta\Z[\zeta]$, since $v_{k-1}$ is a power of $\zeta$. So $\Theta$
+is a continuous function on $B$. It is locally constant outside of the preimages of the lines $\operatorname{Im}\xi=\operatorname{Im}a_k$, since $(\Gamma_k\circ\chi)'=v_k$ and $v_k$ is locally constant there. These preimages are locally smooth arcs, so by continuity $\Theta$ is locally constant everywhere, and it is a constant $\Theta_0$. By continuity
+$z-\Theta_0\in\delta\Z[\zeta]$ if and only if $\chi(z)$ is a lattice point, for all $z\in B(0,r)$.
+
+For the plane the translation by $-\Theta_0$ is what we need. For the wedge $\chi(0)=x_j$ is a lattice point, so $\Theta_0=0$; and the statement on the feet is clear, because the distances from $x_j$ are measured along the wall that begins there and the wall that ends there. Let $\mathbb M$ be the half plane. Its boundary points $z\in B(0,r)$ are mapped to one wall, and the distance $s$ of
+$\chi(z)$ from the beginning of this wall satisfies $s=z+s_0$ with a real constant $s_0$. We claim that $s_0\equiv-\Theta_0$; then the translation by $s_0$ has the required properties. If $\chi(z)$ is on the wall from $x_{j-1}$ to $x_j$, or on the part $(x_m,\infty)$ of the wall that begins at $x_m$, then $\Gamma_0(\chi(z))-v_0s$ is the lattice point $\Gamma_0(x_{j-1})$ or $0$. If $\chi(z)<x_1$, then
+$\Gamma_0(\chi(z))=\Gamma_0(x_1)-v_0(\ell_1-s)$. In all cases $v_0^{-1}\Gamma_0(\chi(z))\equiv s$ modulo $\delta\Z[\zeta]$, that is, $z-\Theta_0\equiv s$.
+
+For the cone apply the first part to $\chi$ on an open sector of angle $180^\circ$, considered as a subset of $\C$, after a rotation with $v_k^6=1$. At the apex, a lattice point, we find $\Theta_0=0$. The same holds for the sectors turned by multiples of $60^\circ$, with the same rotation.
+\end{proof}
+
+\subsection{Patterns}
+The \emph{pattern} $\mathcal G(\mathbb M)$ of a model is the following set of cells, a cell being a cyclic list of vertices. All lengths are multiplied by $\delta$.
+\begin{itemize}
+\item On $\C$ and on the cone: the Voronoi cells of the lattice points (hexagons, and a heptagon at the apex).
+\item On the half plane: the strip gadget, shifted by $\frac32$ to the right.
+\item On the wedge: the cells of the corner gadget. The vertices that are not tabulated are in their flat positions. The tabulated vertices have no position here; they are names. We call the other vertices \emph{flat}.
+\end{itemize}
+The cells of a pattern are matched along edges (Lemmas~\ref{lem:strip}, \ref{lem:cornergadget}(ii) and~\ref{lem:cone}): each edge is a boundary edge, or it occurs with the opposite orientation in exactly one other cell; and no oriented edge occurs in two cells. We collect some simple facts. The constants are not optimal.
+
+\begin{lemma}\label{lem:patterns}
+\textup{(i)} The pattern of $\C$ is invariant under translations by lattice points and rotations by $60^\circ$ about lattice points, that of the half plane under translations by $2\delta i$, $i\in\Z$, and that of the cone under rotations by $60^\circ$.
+\textup{(ii)} A cell without tabulated vertices has diameter at most $3\delta$. The flat vertices of a cell with a tabulated vertex have distance at most $10\delta$ from the vertex of the wedge.
+\textup{(iii)} In the half plane, the cells with a given vertex of height at least $5\delta$ are the regular cells of $\delta\Z[\zeta]$ with this vertex.
+\textup{(iv)} Let $t$ be a flat vertex in the wedge with $|t|>10\delta$, and suppose that $t$ has distance at least $5\delta$ from the line that contains the side $\arg z=120^\circ$. Then the cells of the pattern of the wedge with the vertex $t$ are the cells of the pattern of the half plane $\operatorname{Im}z\ge0$ with this vertex. The same holds with the two sides exchanged, where the
+half plane is moved to the other side by an orientation preserving isometry that takes feet to feet.
+\textup{(v)} Different flat vertices of a pattern have different positions.
+\end{lemma}
+
+\begin{proof}
+We put $\delta=1$, and as in Section~\ref{sec:gadgets} we write $h=\sqrt3/2$. (i) is clear.
+
+(ii) For the strip this follows from Table~\ref{tab:strip}, and regular cells have diameter $2/\sqrt3$. A cell of the wedge without tabulated vertices is a regular cell or, up to a reflection, a cell of the strip, as we saw in Section~\ref{sec:gadgets} where the far cells were introduced. The tabulated vertices belong to $K$ and to cells $H^s_k$, $k\le2$, and $(a,b)$, $a,b\le8$. The flat vertices of $(a,b)$ are within distance $1.1$ of $a+b\omega$, and $|a+b\omega|\le\max(a,b)$; those of the houses $H^s_k$, $k\le2$, have absolute value less than $8$. So the distances are at most $9.1$.
+
+(iii) The cells of the strip in the rows $3,4,5$ and the houses have height at most $5h+1/\sqrt3<4.91$, and the cells in the rows $j\ge6$ are regular. A regular cell of a lattice point of height $jh$ with a vertex of height at least $5$ has $jh\ge5-1/\sqrt3$, so $j\ge6$.
+
+(iv) Consider a cell $T$ of the corner gadget with the vertex $t$. By (ii) it has no tabulated vertex. The distance of $a+b\omega$ from the line of wall $2$ is $ah$. If $T=(a,b)$ with $a\ge6$, then $T$ is, as we saw in Section~\ref{sec:gadgets},
+the cell of the strip along wall $1$ that belongs to the point $a+b\omega$. If $T=H^1_k$, all vertices are in the positions of the strip, too. The other cells do not occur: for $T=(a,b)$ with $a\le5$, $b\ge6$, and for $T=H^2_k$, the reflected argument shows that $T$ is a cell of the strip along wall $2$ in one of the rows up to $5$, so its distance from wall $2$ is less than $4.91$; and if $a,b\le5$, the flat vertices have absolute value at most $6.1$. Conversely, let $T$ be a cell of the
+strip along wall $1$ with the vertex $t$. If it belongs to a point $a+b\omega$, then $ah\ge5-1.1$, so $a\ge5$. If $a=5$, then $b\ge6$ because of $|t|>10$, so $T$ is regular, and its vertices have distance at most $5h+1/\sqrt3<5$ from the line of wall $2$, contrary to the assumption on $t$. So $a\ge6$, and $T$ is the cell $(a,b)$ as before. If $T$ is a house, then $|t|>10$ shows that it is one of the $H^1_k$. The pattern of the wedge is symmetric under
+$z\mapsto\omega\bar z$, and the strip is symmetric under a reflection that maps feet to feet (Lemma~\ref{lem:strip}); this gives the last statement.
+
+(v) For $\C$ and the cone the vertices are the centres of the lattice triangles. For the half plane, the vertices of different heights are different; vertices of the strip with the same height are $v_1$, or $v_2$ and $\bar v_2$, and so on, or points $w_x$, together with their translates by multiples of $2$, or common vertices of three regular cells, and with Table~\ref{tab:strip} one sees that they are different. In the wedge there are three kinds of flat vertices: those with the position of a vertex $v_1,\dots,v_8$, or of a
+foot, of the strip along wall $1$, those obtained from them by reflection, and the common vertices of three regular cells $(a,b)$ with $a,b\ge5$. Within one kind the positions are different by what was said. Vertices of the third kind have distance at least $5h+1/(2\sqrt3)>4.6$ from the lines of both walls, those of the first kind have height at most $3.8904$. We show that those of the first kind have distance greater than $4.6$ from the line of wall $2$; then (v)
+follows. If such a vertex is formed with a cell $(a,b)$ with $a\ge7$, the distance is at least $7h-1.1>4.9$. If it is formed with a house $H^1_k$, $k\ge3$, it has abscissa at least $7.5$ and distance at least $\frac{\sqrt3}2\cdot7.5>6$. The remaining vertices are formed with the cells $K$, $(a,b)$, $a\le6$, $H^1_k$, $k\le2$, and walls; they are all in Table~\ref{tab:corner}, so they are not flat.
+\end{proof}
+
+\subsection{The mesh}
+Choose finitely many charts $\chi_i$ on $B(0,r_i)\subset\mathbb M_i$, $1\le i\le I$, such that the images of the balls $B(0,r_i/2)$ cover $X$. (We shall specify them further in Section~\ref{sec:assembly}.) The charts do not depend on $q$. A corner or a cone point is only in the image of a chart at this point, so there is a chart at each of them. From now on $q$ is so large that
+\begin{equation}\label{eq:delta}
+200\,\delta\le r_i\qquad(1\le i\le I).
+\end{equation}
+Let $\mathcal G_i$ be the preimage of the pattern $\mathcal G(\mathbb M_i)$ under the isometry of Lemma~\ref{lem:adapted} for $\chi_i$. For a cell $T\in\mathcal G_i$ whose flat vertices are in $B(0,r_i)$ let $\chi_i(T)$ be the cyclic list that has instead of a flat vertex $t$ the point $\chi_i(t)$ and instead of a tabulated vertex $v$ the pair $(j,v)$, where $x_j=\chi_i(0)$ is the corner. The \emph{mesh} $\mathcal M=\mathcal M_q$ is the set of all $\chi_i(T)$ where
+$T\in\mathcal G_i$ has a flat vertex in $B(0,r_i/2)$ or has only tabulated vertices. By Lemma~\ref{lem:patterns}(ii) and \eqref{eq:delta} all flat vertices of these $T$ are in $B(0,r_i)$.
+
+\begin{lemma}\label{lem:view}
+Let $T\in\mathcal G_i$ be a cell with a flat vertex $t$, $|t|\le r_i-50\delta$, and suppose that $\chi_i(t)=\chi_{i'}(t')$, where $|t'|\le r_{i'}-50\delta$. Then $t'$ is a flat vertex of a cell $T'\in\mathcal G_{i'}$ with $\chi_{i'}(T')=\chi_i(T)$.
+\end{lemma}
+
+\begin{proof}
+A point $s\in B(t,50\delta)$ is joined to $t$ by a path of length less than $50\delta$ in this ball. Its image under $\chi_i$ can be lifted to a path in $B(0,r_{i'})$ that begins at $t'$. So $\chi_i(s)\in\chi_{i'}(B(t',50\delta))$. The same holds with $i$ and $i'$ exchanged. Hence $\varsigma=\chi_{i'}^{-1}\circ\chi_i$ is a homeomorphism from $B(t,50\delta)$ to $B(t',50\delta)$. It is locally isometric and orientation preserving, and it
+respects lattice points, feet, boundary points and vertices (or apices) of the models, since these are determined by the corresponding points of $X$.
+
+\emph{Case 1: $B(t,50\delta)$ contains the vertex of a wedge or a cone.} Then $B(t',50\delta)$ contains the vertex of a model of the same kind. Near the vertex, and hence everywhere, $\varsigma$ is the restriction of an isometry of the model: of the identity for the wedge, since the orientation is preserved, and of a rotation that respects the lattice for the cone, that is, by a multiple of $60^\circ$. By Lemma~\ref{lem:patterns}(i) it maps $\mathcal G_i$ to $\mathcal G_{i'}$, and we take
+$T'=\varsigma(T)$. If there are tabulated vertices, they belong to the same corner.
+
+\emph{Case 2: otherwise.} If $\mathbb M_i$ is a wedge, the distance of $t$ from its vertex is at least $50\delta$, so $t$ has distance at least $50\delta\sin60^\circ>43\delta$ from one of the two lines that contain its sides. So in the ball $B(t,10\delta)$ there are points of at most one straight boundary line. Suppose that there are such points. Then by Lemma~\ref{lem:patterns}(iv) the cells of $\mathcal G_i$ with the vertex $t$ are cells of the pattern of a half plane with this boundary line. The same is true for
+$t'$ and $\mathcal G_{i'}$. The ball $B(t,50\delta)$ does not contain the vertex of the model, so it is a convex plane region, and on it $\varsigma$ is the restriction of an orientation preserving isometry of the plane. This isometry maps the boundary line to the boundary line and feet to feet. The boundary line has distance at most $10\delta$ from $t$, so the ball contains a piece of it of length greater than $90\delta$, and this piece contains feet. So the isometry is a translation by a multiple of $2\delta$ along the boundary, and by Lemma~\ref{lem:patterns}(i) it maps the cells with the vertex $t$ to those with the vertex $t'$. If there are no boundary points in $B(t,10\delta)$, then by (iii) and (iv) of the lemma, and
+clearly in the case of the cone, the cells with the vertex $t$ are regular cells of the lattice. The same is true for $t'$. Now $\varsigma$ is on $B(t,50\delta)$, which in the case of the cone is also isometric to a convex plane region, the restriction of an orientation preserving isometry of the plane that respects the lattice, and it maps these cells to each other.
+\end{proof}
+
+\begin{proposition}\label{prop:mesh}
+\textup{(i)} The mesh $\mathcal M$ is finite.
+\textup{(ii)} No oriented edge occurs in two different cells of $\mathcal M$. Each oriented edge $(u,w)$ of a cell of $\mathcal M$ either occurs with the opposite orientation in exactly one other cell, or it is a \emph{boundary edge}, and $(w,u)$ does not occur.
+\textup{(iii)} The boundary edges form one closed cycle. It runs through the corners $j=1,\dots,m$ in this order. Between the corner vertex at $x_{j}$ and the corner vertex at the next corner it runs through the feet of the wall between them, in the direction in which this wall leaves $x_j$. Here the first three and the last three feet are the tabulated feet of the wedges at the two corners, and the others are points of $X$.
+\end{proposition}
+
+\begin{proof}
+If a cell $\chi_{i'}(T')$ of $\mathcal M$, $T'\in\mathcal G_{i'}$, has the vertex $o=\chi_{i'}(t')\in X$, then $|t'|\le\frac12r_{i'}+10\delta\le r_{i'}-50\delta$ by Lemma~\ref{lem:patterns}(ii) and \eqref{eq:delta}. So Lemma~\ref{lem:view} can be applied to it, with any chart $\chi_i$ such that $o\in\chi_i(B(0,r_i/2))$.
+
+(i) By Lemma~\ref{lem:view} each cell with a flat vertex $o$ has the form $\chi_i(T)$ for a chart with $o\in\chi_i(B(0,r_i/2))$, and for each $i$ only finitely many cells $T$ have a vertex in this ball. The number of cells without flat vertices is finite, too.
+
+(ii) Suppose first that one of $u$, $w$ is a point $o$ of $X$. Let $o=\chi_i(t)$ with $t\in B(0,r_i/2)$. By Lemma~\ref{lem:view} the cells of $\mathcal M$ with the vertex $o$ are exactly the $\chi_i(T)$, where $T\in\mathcal G_i$ has the vertex $t$. The map $\chi_i$ is injective, and by Lemma~\ref{lem:patterns}(v) different flat vertices have different positions. So (ii) for the edges at $o$ follows from the corresponding statement for the pattern $\mathcal G_i$. Suppose now that $u$ and $w$ are
+both tabulated, at the corner $x_j$. By Lemma~\ref{lem:view} (Case~1) and Lemma~\ref{lem:patterns}(ii) all cells with tabulated vertices at this corner are the images of those of the pattern of the wedge under one chart at $x_j$. Again (ii) follows from the statement for the pattern.
+
+(iii) By the proof of (ii) the boundary edges of $\mathcal M$ are the images of the boundary edges of the patterns. In the half plane these are the edges between consecutive feet, in the direction of the positive real axis. In the wedge they are described in Lemma~\ref{lem:cornergadget}(ii): coming from the side $\arg z=120^\circ$ one runs through the feet towards the vertex, then through the corner vertex and the feet on $\arg z=0$. Lemma~\ref{lem:adapted} says that the
+feet of the models are the feet of $X$. Exactly the first three feet from the vertex of the wedge on each side are tabulated. So at each foot and at each corner vertex exactly one boundary edge arrives and exactly one leaves, and following them from corner to corner one obtains one closed cycle.
+\end{proof}
+
+For a map $V$ from the vertices of the mesh to $\C$ and a cell $T\in\mathcal M$ let $V(T)$ be the closed polygon with the images of the vertices of $T$. We regard closed polygons as $1$-cycles, that is, as sums of oriented segments, where $[a,b]+[b,a]=0$, and $[a,b]+[b,c]=[a,c]$ if $b\in[a,c]$. Proposition~\ref{prop:mesh} gives, for every map $V$,
+\begin{equation}\label{eq:sum}
+\sum_{T\in\mathcal M}V(T)=V(\partial\mathcal M),
+\end{equation}
+where $\partial\mathcal M$ is the cycle of the boundary edges.
+
+\section{Proof of the upper bound}\label{sec:assembly}
+
+We combine the chain, the map $g$ and the mesh. Let $\mu\in(0,1]$ be a constant as in Corollary~\ref{cor:margin}. It depends only on the gadgets.
+
+\subsection{The choices}\label{sub:choices}
+We choose in this order:
+\begin{enumerate}
+\item[1.] $\eps\in(0,10^{-3})$; then $\tau>0$ with \eqref{eq:tau} and $\tau\le\mu/2$ (in radians); then the chain of Section~\ref{sec:chain}, and with it $J$, $Q$, and the map $g$ of Proposition~\ref{prop:g} for some point $w_\infty$ in the interior of an edge of $J$.
+\item[2.] Let $x^0_1<\dots<x^0_m$ be the preimages under $g$ of the valley points, and number the valley points (from now on this is a cyclic numbering of all $m$ of them) such that $p_j=g(x^0_j)$. Let $y_1,y_2,\dots$ be the finitely many preimages of the bends. Choose $\varrho>0$ such that the disks of radius $3\varrho$ about the $x^0_j$ are disjoint and contain no $y_i$, and choose points
+$a^0_1,\dots,a^0_M$ on the imaginary axis, $0<\operatorname{Im}a^0_1<\dots<\operatorname{Im}a^0_M$, that are not in these disks. Put $p^0=(x^0,a^0,1)\in\mathcal P$.
+\item[3.] $\kappa=\mu\varrho/16$, and then $N$ and $p=(x,a,c)$ with $|p-p^0|<\kappa$ according to Theorem~\ref{thm:lattice}. Let $X=X_p$.
+\item[4.] The charts $\chi_i$ of Section~\ref{sec:mesh}, as described below. They depend on everything above.
+\item[5.] A large odd number $q$.
+\end{enumerate}
+
+\subsection{The map $\Phi$}
+The corners $x_j$ of $X$ are close to the points $x^0_j$, but in general not equal to them. We correct this by a map that is almost the identity. Let
+\[
+\iota(z)=z+\sum_{j=1}^m(x^0_j-x_j)\,\vartheta_j(z),\qquad \vartheta_j(z)=\max\bigl(0,\min(1,\,2-|z-x^0_j|/\varrho)\bigr),\qquad \iota(\infty)=\infty .
+\]
+The function $\vartheta_j$ is $1$ on the disk of radius $\varrho$ about $x^0_j$ and $0$ outside of the disk of radius $2\varrho$, and it has the Lipschitz constant $1/\varrho$. These disks are disjoint, so for given $z,z'$ at most two of the numbers $\vartheta_j(z)-\vartheta_j(z')$ are different from $0$, and
+\begin{equation}\label{eq:iota}
+|(\iota(z)-z)-(\iota(z')-z')|\le\frac{2\kappa}\varrho|z-z'|=\frac\mu8|z-z'| .
+\end{equation}
+The map $\iota$ does not change imaginary parts, it is increasing on $\R$, and it is a homeomorphism of $\cH$. Since $\kappa<\varrho/2$, it is the translation by $x^0_j-x_j$ near $x_j$; in particular $\iota(x_j)=x_j^0$. It is the identity near the $y_i$, near the $a_l$ and near $\infty$.
+
+Let $\Phi=g\circ\iota\colon X\to\overline Q$. This is a homeomorphism that maps the corner $x_j$ to the valley point $p_j$, and the walls to the heads, preserving the directions of $\R\cup\{\infty\}$ and of $J$.
+
+\begin{lemma}[local forms of $\Phi$]\label{lem:local}
+Let $\chi$ be a chart at $o\in X$ as in Lemma~\ref{lem:charts}.
+\begin{enumerate}
+\item[(A)] Let $o$ be neither an $x_j$ nor an $a_l$ nor a $y_i$. Then there are $B\ne0$ and $\rho>0$ such that for all $z,z'$ in the model with $|z|,|z'|<\rho$
+\begin{equation}\label{eq:almostaffine}
+|\Phi(\chi(z))-\Phi(\chi(z'))-B\,(z-z')|\le\frac\mu4|B|\,|z-z'| .
+\end{equation}
+\item[(B)] If $o=y_i$ is the preimage of a bend, where $Q$ has the angle $\pi(1+b)$, then $0<\pi b\le\tau$, the model is the half plane, and near $0$
+\[
+\Phi(\chi(z))=\Phi(o)+\Lambda z^{1+b}(1+E(z)),\qquad\Lambda\ne0 .
+\]
+\item[(C)] If $o=x_j$, then near $0$ in the wedge
+\[
+\Phi(\chi(z))=p_j+\Lambda_jz^{9/10}(1+E(z^{3/2})),
+\]
+where $\Lambda_j$ is a positive multiple of the direction in which $J$ leaves $p_j$.
+\item[(D)] If $o=a_l$, then near $0$ in the cone $\Phi(\chi(z))$ is a holomorphic function of $z^{6/7}$ with a nonzero derivative at $0$.
+\end{enumerate}
+Here $E$ denotes different holomorphic functions near $0$ with $E(0)=0$.
+\end{lemma}
+
+\begin{proof}
+(D) $\iota$ is the identity near $a_l$, $g$ is holomorphic with $g'\ne0$, and $\chi$ has the form (d).
+
+(C) By (c) $\iota(\chi(z))-x_j^0=\chi(z)-x_j=z^{3/2}e_1(z^{3/2})$. The angle of $Q$ at $p_j$ is $108^\circ=\frac35\cdot180^\circ$. Insert this into \eqref{eq:glocal} with $e=\frac35$. Since $z^{3/2}$ has an argument in $[0,\pi]$ and $e_1$ has an argument near $0$, the power of the product is the product of the powers, and $\frac32\cdot\frac35=\frac9{10}$.
+
+(B) Again $\iota$ is the identity near $o$, and by (b) $\chi(z)=o+z\,k(z)$ with $k$ holomorphic, real on the real axis, $k(0)>0$. Insert this into \eqref{eq:glocal} with $e=1+b$; by Lemma~\ref{lem:Q}(iii) $\pi b$ is one of the numbers $\eta_i\le\tau$.
+
+(A) Let $o\ne\infty$. Then $\iota(o)$ is not one of the $x_j^0$ or $y_i$: $\iota$ is injective, $\iota(x_j)=x_j^0$ and $\iota(y_i)=y_i$. So $g$ is holomorphic in a neighbourhood of $\iota(o)$ in $\C$ (after an extension across $\R$ if $o\in\R$) with $g'(\iota(o))\ne0$, by Proposition~\ref{prop:g}. Also $\chi$ is holomorphic near $0$ (after an extension) with $\chi'(0)\ne0$. For a
+holomorphic function $u$ near $\xi_0$ we have $u(\xi)-u(\xi')=(u'(\xi_0)+o(1))(\xi-\xi')$ as $\xi,\xi'\to\xi_0$. With \eqref{eq:iota} we get, for $B=g'(\iota(o))\chi'(0)$,
+\[
+\Phi(\chi(z))-\Phi(\chi(z'))=B\,(1+o(1))\bigl((z-z')+\epsilon\bigr),\qquad|\epsilon|\le\bigl(\tfrac\mu8+o(1)\bigr)|z-z'| .
+\]
+If $\rho$ is small, \eqref{eq:almostaffine} follows. For $o=\infty$ we have $\iota(\xi)=\xi$ near $\infty$, and the same argument applies in the coordinate $-1/\xi$.
+\end{proof}
+
+\subsection{Images of cells near a bend and near a corner}
+Near the points $y_i$ and $x_j$ the map $\Phi\circ\chi$ is not close to an affine map, not even at a small scale. We need three elementary inequalities.
+
+\begin{lemma}\label{lem:power}
+Let $x=re^{i\phi}$ with $0<r\le1$, $|\phi|\le\pi$, and put $x^s=r^se^{is\phi}$.
+\textup{(i)} If $b\ge0$, then $|x|\,|x^b-1|\le\frac\pi2\,b\,|x-1|$.
+\textup{(ii)} If $0<e\le1$, then $|1-x^e|\ge e\,|1-x|$.
+\textup{(iii)} If $|\phi|\le\frac{2\pi}3$, then $|1-x^{3/2}|\le\frac32|1-x|$.
+\end{lemma}
+
+\begin{proof}
+We use $|1-re^{i\phi}|^2=(1-r)^2+4r\sin^2(\phi/2)$.
+(i) Let $l=\log r+i\phi$. Then $x^b-1=e^{bl}-1$ and $\operatorname{Re}(bl)\le0$, so $|x^b-1|\le b|l|$. Hence it is enough to show $r^2(\log^2r+\phi^2)\le\frac{\pi^2}4|1-x|^2$. We have $r\log(1/r)\le1-r$. By $\sin s\ge2s/\pi$ for $0\le s\le\frac\pi2$ we have $\phi^2\le\pi^2\sin^2(\phi/2)$, so $r^2\phi^2\le\frac{\pi^2}4\cdot4r\sin^2(\phi/2)$. Add the two estimates.
+
+(ii) By Bernoulli's inequality $r^e\le1-e(1-r)$, so $1-r^e\ge e(1-r)$. Further $r^e\ge r$, and $|\sin(e\phi/2)|\ge e|\sin(\phi/2)|$, since the sine is concave on $[0,\frac\pi2]$. So $|1-x^e|^2\ge e^2|1-x|^2$.
+
+(iii) By Bernoulli's inequality $1-r^{3/2}\le\frac32(1-r)$. Further $r^{3/2}\le r$, and with $s=\frac34|\phi|\le\frac\pi2$ concavity gives $\sin(\frac23s)\ge\frac23\sin s$, that is, $|\sin(\frac34\phi)|\le\frac32|\sin(\frac12\phi)|$. So $|1-x^{3/2}|^2\le\frac94|1-x|^2$.
+\end{proof}
+
+We say that a polygon $T'$ is \emph{$\mu$-close} to a cell $T$ of a gadget if there is a similarity $z\mapsto Bz+B'$, $B\ne0$, such that each vertex of $T'$ has distance at most $\mu|B|R_T$ from the image of the corresponding vertex of $T$, where $R_T$ is the circumradius of $T$. By Corollary~\ref{cor:margin} $T'$ is then strictly convex and counterclockwise, and has ratio less than $1.2886$.
+
+\begin{lemma}[bend]\label{lem:bend}
+Let $\Psi(z)=w_0+\Lambda z^{1+b}(1+E(z))$ for $|z|<r$, $\operatorname{Im}z\ge0$, where $0<\pi b\le\mu/2$, $\Lambda\ne0$, and $E$ is holomorphic near $0$ with $E(0)=0$. There is $\rho>0$ such that for every $\delta>0$ and every real $s$ the following holds. If $T$ is a cell of the strip gadget (or a regular cell) in the closed upper half plane, and if the vertices of $\delta(T+s)$ are in the disk $|z|<\rho$, then the polygon with
+the vertices $\Psi(\delta(y+s))$, $y$ a vertex of $T$, is $\mu$-close to $T$.
+\end{lemma}
+
+\begin{proof}
+Choose $\rho$ and $K$ such that $|E'|\le K$ and $|E|\le\frac12$ for $|z|\le\rho$, and $4K\rho\le\mu/2$. Let $z$ run through the vertices of $\delta(T+s)$, and let $o$ be one of them with the largest absolute value; $o\ne0$. For $z\ne0$ apply Lemma~\ref{lem:power}(i) to $x=z/o$, with $\phi=\arg z-\arg o\in[-\pi,\pi]$. This gives
+\[
+|z^{1+b}-o^bz|=|o^b||o|\cdot|x||x^b-1|\le\tfrac\pi2\,b\,|o^b|\,|z-o| ,
+\]
+and this is also true for $z=0$. Let $B=\Lambda o^b(1+E(o))$. Then
+\[
+\Psi(z)-w_0-Bz=\Lambda\bigl(z^{1+b}-o^bz\bigr)(1+E(o))+\Lambda z^{1+b}\bigl(E(z)-E(o)\bigr) .
+\]
+Since $|z-o|\le2\delta R_T$, the first term is at most $\pi b\,|B|\,\delta R_T$. The second term is at most $|\Lambda||o|^{1+b}K|z-o|\le2|B|\cdot K\rho\cdot2\delta R_T$, because $|1+E(o)|\ge\frac12$. So the sum is at most $(\pi b+4K\rho)|B|\delta R_T\le\mu|B|\delta R_T$.
+\end{proof}
+
+\begin{lemma}[corner]\label{lem:cornerimage}
+Let $\Psi(z)=p_j+\Lambda z^{9/10}(1+E(z^{3/2}))$ for $z$ in the wedge, $|z|<r$, where $\Lambda\ne0$ and $E$ is holomorphic near $0$ with $E(0)=0$. There is $\rho>0$ such that for every $\delta>0$ the following holds. Let $T$ be a cell of the corner gadget such that all flat positions $z^\circ$ of vertices of $T$ that are not tabulated satisfy $|\delta z^\circ|<\rho$. Replace a vertex of $T$ with flat position $z^\circ$ by $\Psi(\delta z^\circ)$, and a tabulated vertex with position $y$ by
+\begin{equation}\label{eq:Vtab}
+p_j+\Lambda\,\tfrac9{10}\,\delta^{9/10}\,y .
+\end{equation}
+The resulting polygon is $\mu$-close to $T$.
+\end{lemma}
+
+\begin{proof}
+Let $B=\Lambda\frac9{10}\delta^{9/10}$. A vertex with flat position $z^\circ$ has in the gadget the position $P(z^\circ)=\frac{10}9(z^\circ)^{9/10}$, and $\Psi(\delta z^\circ)=p_j+B\,P(z^\circ)\,(1+E((\delta z^\circ)^{3/2}))$.
+
+There are only finitely many cells with a tabulated vertex. Let $C$ be the maximum of $|P(z^\circ)|/R_T$ for their vertices that are not tabulated. If $|E(z^{3/2})|\le\mu/C$ for $|z|<\rho$, the polygon is $\mu$-close to $T$ with the similarity $y\mapsto p_j+By$. (If all vertices are tabulated, the polygon is similar to $T$ for all $\delta$.)
+
+Let now $T$ have no tabulated vertices, and let $z=\delta z^\circ$ run through its vertices in the wedge. Let $o$ be one of them with the largest absolute value, and let $B'=B(1+E(o^{3/2}))$. The error with respect to the similarity $y\mapsto p_j+B'y$ is
+\[
+|\Lambda||z|^{9/10}\,|E(z^{3/2})-E(o^{3/2})|\le|\Lambda||o|^{9/10}K|o|^{3/2}\,|1-(z/o)^{3/2}|\le\tfrac32K\rho^{3/2}\,|\Lambda||o|^{9/10}\,|1-z/o|
+\]
+by Lemma~\ref{lem:power}(iii), if $|E'|\le K$ for arguments of absolute value at most $\rho^{3/2}$; the arguments of $z$ and $o$ differ by at most $120^\circ$. On the other hand, the image of $T$ under the similarity has the two vertices $p_j+\Lambda(1+E(o^{3/2}))z^{9/10}$ and the same with $o$, so by Lemma~\ref{lem:power}(ii) its circumradius is at least
+\[
+\tfrac12|\Lambda|\,|1+E(o^{3/2})|\,|o|^{9/10}\,\bigl|1-(z/o)^{9/10}\bigr|\ge\tfrac12\cdot\tfrac12\cdot\tfrac9{10}\,|\Lambda|\,|o|^{9/10}\,|1-z/o| ,
+\]
+if $|E|\le\frac12$. So the relative error is at most $\frac{20}3K\rho^{3/2}$. It is at most $\mu$ if $\rho$ is small.
+\end{proof}
+
+\subsection{Images of all cells}
+Let $V$ be the following map from the vertices of the mesh to $\C$. If $v$ is a point of $X$, then $V(v)=\Phi(v)$. If $v$ is a tabulated vertex at the corner $x_j$ with position $y$ in the corner gadget, then $V(v)$ is given by \eqref{eq:Vtab} with $\Lambda=\Lambda_j$ from Lemma~\ref{lem:local}(C).
+
+For each $o\in X$ take a chart $\chi$ at $o$, and let $\rho_o$ be the radius $\rho$ from Lemma~\ref{lem:local}(A), from Lemma~\ref{lem:bend} or Lemma~\ref{lem:cornerimage} for $\Psi=\Phi\circ\chi$, or, if $o=a_l$, a radius for which $\Phi(\chi(z))$ as a function of $z^{6/7}$ satisfies the inequality corresponding to \eqref{eq:almostaffine} for $|z|<\rho_o$. We may assume that $\chi$ is defined on $B(0,\rho_o)$. These radii do not depend on
+$q$. The images of the balls $B(0,\rho_o/2)$ are neighbourhoods of the points $o$ in the compact space $X$, so finitely many of them cover $X$. We take these charts, restricted to the balls of radius $r_i=\rho_{o_i}$, as the charts $\chi_i$ of Section~\ref{sec:mesh}. Then $q$ is chosen large enough for \eqref{eq:delta}, and the mesh $\mathcal M=\mathcal M_q$ is defined.
+
+\begin{proposition}\label{prop:cells}
+For all cells $T$ of $\mathcal M$ the polygon $V(T)$ is strictly convex and counterclockwise, and it has ratio less than $1.2886$.
+\end{proposition}
+
+\begin{proof}
+Let the cell be $\chi_i(T)$ with $T\in\mathcal G_i$. All its flat vertices are in $B(0,r_i)$. We show that $V(\chi_i(T))$ is $\mu$-close to a cell of a gadget. The isometry of Lemma~\ref{lem:adapted} is a similarity, in the case of the half plane a real translation.
+
+If $o_i$ is an ordinary point as in Lemma~\ref{lem:local}(A), $T$ is similar to a cell of the strip gadget or a regular cell. Let $z'$ be one of its vertices. By \eqref{eq:almostaffine} each vertex $z$ is mapped to a point at distance at most $\frac\mu4|B||z-z'|\le\frac\mu2|B|R_T$ from $\Phi(\chi_i(z'))+B(z-z')$. If $o_i=a_l$, the same argument applies to the images of the vertices under $z\mapsto z^{6/7}$, which form a polygon similar to a cell of the cone gadget. If $o_i$
+is a point $y$ or $x_j$, we use Lemma~\ref{lem:bend} (here $\pi b\le\tau\le\mu/2$) or Lemma~\ref{lem:cornerimage}.
+\end{proof}
+
+\subsection{The new heads}
+Let $\tp_j=V(j,\cdot)$ be the image of the corner vertex at $x_j$. The image $V(\partial\mathcal M)$ of the boundary cycle runs through $\tp_1,\dots,\tp_m$, and between $\tp_j$ and $\tp_{j+1}$ through the images of the feet of the wall from $x_j$ to $x_{j+1}$.
+
+\begin{lemma}\label{lem:feet}
+Let $q$ be large. Then the images of the feet of the wall from $x_j$ to $x_{j+1}$ lie on the head from $p_j$ to $p_{j+1}$, in their order. The first three of them lie on the edge of $J$ that leaves $p_j$, the last three on the edge that arrives at $p_{j+1}$. The directions of the first and the last edge of $V(\partial\mathcal M)$ between $\tp_j$ and $\tp_{j+1}$ differ from the directions of these two edges of $J$ by the angle
+\[
+\kappa_0=9.2823\ldots^\circ ,
+\]
+and $V(\partial\mathcal M)$ turns to the right by $\kappa_0$ at the first and at the last foot. As $q\to\infty$, the numbers $|\tp_j-p_j|$ and the diameters of the parts of $J$ between the images of consecutive feet, and between $p_j$ and the images of the first foot after and the last foot before the corner, tend to $0$.
+\end{lemma}
+
+\begin{proof}
+The feet that are points of $X$ are mapped by $\Phi$ into the head in their order. By Lemma~\ref{lem:cornergadget}(iii) the first three feet are mapped to the points at the distances $\frac9{10}\delta^{9/10}|\Lambda_j|\cdot1.609\ldots,\ 3.445\ldots,\ 5.142\ldots$ from $p_j$ in the direction in which $J$ leaves $p_j$, and for large $q$ these points are on the first edge. The fourth foot has in the chart at $x_j$ the coordinate $7.5\,\delta$. By Lemma~\ref{lem:local}(C) its image has the
+distance $\frac9{10}\delta^{9/10}|\Lambda_j|\cdot P(7.5)(1+o(1))$ from $p_j$, and $P(7.5)=6.812\ldots$. So it comes after the third one. At the other end the argument is the same: the tabulated feet of wall $2$ lie on the ray $\arg z=108^\circ$, and since $Q$ has the angle $108^\circ$ at $p_{j+1}$, they are mapped to the edge that arrives there. The statement on the angles is Lemma~\ref{lem:cornergadget}(iv) and its mirror image. The
+tabulated vertices and the fourth foot have images at distance $O(\delta^{9/10})$ from $p_j$, and consecutive feet of $X$ have distance $2\delta$ in $X$. Since $\Phi$ is uniformly continuous on the compact space $X$, the last statement follows.
+\end{proof}
+
+Let $\tB$ be the polygon obtained from one of the $m$ boundary pieces $\hB$ of Section~\ref{sec:chain} by replacing its head by the part of $V(\partial\mathcal M)$ between the corresponding points $\tp$, run through in the opposite direction. The points $b$ remain. Note that the bends are in general no vertices of $\tB$; the edge of $\tB$ between two consecutive feet on different sides of a bend is also an edge of a cell $V(T)$.
+
+\begin{lemma}\label{lem:convexB}
+For large $q$ the polygons $\tB$ are weakly convex and counterclockwise. As $q\to\infty$, the upper limit of their largest ratio is at most $R$.
+\end{lemma}
+
+\begin{proof}
+It is enough to consider the pieces $\hB_i$, $0\le i\le n$. For their images under reflections the argument is the mirror image; we only use the properties in Lemma~\ref{lem:feet}, which are symmetric.
+
+\emph{Convexity.} Let $i\ge1$. The vertices of $\tB$ are $b_i$, $b_{i+1}$, the point $\tp$ near $p_{i+1}$, points $z_1,\dots,z_l$ on the head $h_i$ in the order in which $h_i$ is run through on $\hB_i$, and the point $\tp'$ near $p_i$. Compare the directions of the edges with \eqref{eq:dirs}. The first one is $0$. The edges from $b_{i+1}$ to $\tp$ and from $\tp'$ to $b_i$ have the directions $\theta_i+o(1)$ and $\theta_{i-1}+180^\circ+o(1)$. By Lemma~\ref{lem:feet} the edges next to them have the directions
+$\theta_i+2\alpha_i-\kappa_0$ and $\theta_{i-1}+180^\circ-2\beta_{i-1}+\kappa_0$. The chords $z_kz_{k+1}$ connect points in their order on a convex polygonal line that turns by less than $180^\circ$. So the direction of a chord is between the smallest and the largest direction of the edges of $h_i$ that it spans, and the next chord spans edges with directions at least as large as this largest one. Hence the directions of the chords do not decrease. The first and the last one are $\theta_i+2\alpha_i$ and
+$\theta_{i-1}+180^\circ-2\beta_{i-1}$. By \eqref{eq:ab} $2\alpha_i,2\beta_{i-1}\ge28^\circ>\kappa_0$, so for large $q$
+\begin{multline*}
+0<\theta_i+o(1)<\theta_i+2\alpha_i-\kappa_0<\theta_i+2\alpha_i\le\dots\\
+\le\theta_{i-1}+180^\circ-2\beta_{i-1}<\theta_{i-1}+180^\circ-2\beta_{i-1}+\kappa_0<\theta_{i-1}+180^\circ+o(1)<360^\circ .
+\end{multline*}
+By Lemma~\ref{lem:turn} $\tB$ is weakly convex. For $i=0$ we use \eqref{eq:dirs0} in the same way; there the last direction is $270^\circ$. The first two edges are not parallel.
+
+\emph{Ratio.} Let $\eps_q$ be the maximum of the numbers in the last statement of Lemma~\ref{lem:feet}. The vertices of $\tB$ are points of $\hB_i$ or have distance at most $\eps_q$ from such a point, so by Lemma~\ref{lem:piece}(i) $\tB$ is contained in a disk of radius $Rr_i+\eps_q$. On the other hand each vertex of $\hB_i$ has distance at most $\eps_q$ from a point of $\tB$. So for each unit vector $e$ the maximum of $e\cdot z$ on the convex set
+$\tB$ is at least the maximum on $\hB_i$ minus $\eps_q$. Since $\hB_i$ contains the disk $D_i$, it follows that $\tB$ contains the disk of radius $r_i-\eps_q$ about $d_i$. The ratio is at most $(Rr_i+\eps_q)/(r_i-\eps_q)$, which tends to $R$. There are finitely many pieces.
+\end{proof}
+
+\subsection{The partition}
+It remains to show that the polygons $V(T)$ and $\tB$ form a partition of the square. For this we only need to know how their edges cancel.
+
+\begin{lemma}[cancelling edges]\label{lem:tiling}
+Let $S$ be a convex polygon, and let $v^1,\dots,v^k$ be weakly convex closed polygons with the convex hulls $P_1,\dots,P_k$. Suppose that as $1$-cycles $\sum_iv^i=\partial S$, where $\partial S$ is run through once counterclockwise. Then $P_1,\dots,P_k$ is a convex partition of $S$.
+\end{lemma}
+
+\begin{proof}
+For a point $x$ that is not on any of the edges let $w_i(x)$ be the winding number of $v^i$ about $x$. If $x\notin P_i$, then $w_i(x)=0$. If $x$ is in the interior of $P_i$, then $x$ lies strictly to the left of each edge of positive length of $v^i$. So the direction from $x$ increases along $v^i$, and $w_i(x)\ge1$. A point $x\in\partial P_i$ lies on an edge of $v^i$; otherwise $w_i$ would be constant near $x$, but it is $0$ outside of $P_i$ and at least $1$ in its interior. Winding numbers are additive on $1$-cycles, so $\sum_iw_i(x)$ is $1$ if $x$ is in the interior of $S$, and $0$ if $x\notin S$. Hence every
+point $x$ in the interior of $S$ that is not on an edge is in exactly one $P_i$, and a point outside of $S$ that is not on an edge is in none. The points that are not on an edge are dense, and the $P_i$ are closed and are the closures of their interiors. So the interiors of the $P_i$ are disjoint, $P_i\subset S$, and the union of the $P_i$ is $S$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(ii)}]
-Take $q$ large. By Lemmas~\ref{lem:convexB} and~\ref{lem:poly} and Proposition~\ref{prop:tile} the $m$ polygons $\tB$ and the finitely many polygons $V(T)$ form a convex partition of the square $S$. The $V(T)$ have ratio less than $1.2886<\gs$. By Lemma~\ref{lem:poly} the $\tB$ have ratio less than $R+\eps/2=\gs+\eps$ if $q$ is large enough.
+We may assume $\eps<10^{-3}$. Make the choices of Section~\ref{sub:choices}, with $q$ large. The polygons $V(T)$, $T\in\mathcal M$, are strictly convex and counterclockwise by Proposition~\ref{prop:cells}, and the $m$ polygons $\tB$ are weakly convex by Lemma~\ref{lem:convexB}. We compute the sum of all these cycles. By \eqref{eq:sum} the $V(T)$ add up to $V(\partial\mathcal M)$. In the sum of the
+polygons $\tB$ the common edges $[b,\tp]$ of consecutive pieces cancel. The bases add up to $\partial S$, where $S=[0,2L]^2$. The new heads are the parts of $V(\partial\mathcal M)$ with the opposite orientation, so they add up to $-V(\partial\mathcal M)$. Hence
+\[
+\sum_{T\in\mathcal M}V(T)+\sum\tB=\partial S .
+\]
+By Lemma~\ref{lem:tiling} the convex hulls of all these polygons, which are finitely many, form a convex partition of $S$. The $V(T)$ have ratio less than $1.2886<\gs$. By Lemma~\ref{lem:convexB} the $\tB$ have ratio less than $R+\eps/2=\gs+\eps$ if $q$ is large. All squares are similar, so the theorem is proved.
 \end{proof}
 
 \section{Explicit partitions}\label{sec:explicit}
@@ -1315,18 +1690,98 @@ The partitions were found by a numerical search: simulated annealing over the co
 pieces touch the boundary of the square.
 
 \begin{remark}
-The construction in Section~\ref{sec:chain} is far from economical. In a numerical test with a step $\eta$ that is small enough for Lemma~\ref{lem:piece}, there are $n=96$, $970$ and $9709$ side pieces on each half side for $\eps=10^{-2},10^{-3},10^{-4}$, and the smallest one has inradius about $10^{-10.4}$, $10^{-106.3}$ and $10^{-1064.7}$ times that of the corner piece. The angles $\theta_i$ do not have to be equally spaced, and the explicit partitions use far fewer pieces. We have not tried
+The construction in Section~\ref{sec:chain} is far from economical. With $n=2.4/\eps$ there are $n=240$, $2400$ and $24000$ side pieces on each half side for $\eps=10^{-2},10^{-3},10^{-4}$ (the recursion makes sense for the first two values, too), and the smallest one has inradius about $10^{-36.4}$, $10^{-363.5}$ and $10^{-3634.3}$ times that of the corner piece. The numbers $t_i$ do not have to be equally spaced, and the explicit partitions use far fewer pieces. We have not tried
 to find the order of magnitude of the smallest number of pieces with ratio less than $\gs+\eps$; the quantitative statement of \cite{Kr} quoted in the introduction would give a lower bound of the form $c\log(1/\eps)$.
 \end{remark}
+
+\section{Formalization}\label{sec:lean}
+
+Theorems~\ref{thm:main} and~\ref{thm:explicit} are formalized in Lean~4 with Mathlib, for the unit square. The final statement about Theorem~\ref{thm:main} is the theorem \lean{main} in the file \texttt{Main.lean}. It has no hypotheses and is the conjunction of the following three statements, in which $n$ is a natural number and $P$ is a family of $n$ subsets of the plane (the maxima are written as suprema):
+\begin{enumerate}
+\item[(1)] for all $n$ and $P$ with \texttt{IsConvexPartition P unitSquare} we have $\gs<\max_i\texttt{aspect}(P_i)$;
+\item[(2)] for every real $\eps>0$ there are $n$ and $P$ with \texttt{IsConvexPartition P unitSquare} and $\max_i\texttt{aspect}(P_i)<\gs+\eps$;
+\item[(3)] $\texttt{bestRatio}=\gs$.
+\end{enumerate}
+
+Theorem~\ref{thm:main} is also proved for squares of any size, position and direction, as the theorem \lean{main_every_square} in the file \texttt{Complements.lean}: the number $\gs$ is the greatest lower bound of the largest ratios of the finite convex partitions of the square, and it is not one of these ratios.
+
+Theorem~\ref{thm:explicit} is stated in Lean as follows: there is a family $P$ of $1169$ sets with \texttt{IsConvexPartition P unitSquare} and $\texttt{aspect}(P_i)\le1289093509/10^9$ for all $i$; and in the same way for $92$ and $68$ sets with the bounds $1295724179/10^9$ and $1299329217/10^9$.
+
+\subsection*{What a reader has to check}
+Lean checks the proofs. It does not check that the definitions used in the statements agree with those of this paper; this has to be done by reading. The statement of \lean{main} and all definitions that it needs are in the one file \texttt{Statement.lean}, which imports only Mathlib. The definitions are the following. The plane is Mathlib's $\C$ with its usual distance.
+\begin{itemize}
+\item \texttt{IsConvexPiece}: a set is a convex piece if it is the convex hull of finitely many points and has an interior point.
+\item \texttt{outRadius}, \texttt{inRadius}: the infimum of the radii of the closed disks that contain the set, and the supremum of the radii of the closed disks contained in it. It is proved that for convex pieces both are attained and the second one is positive (\lean{radii} in \texttt{Complements.lean}).
+\item \texttt{aspect}: the quotient \texttt{outRadius}$/$\texttt{inRadius}.
+\item \texttt{IsConvexPartition P S}: each $P_i$ is a convex piece, the interiors of $P_i$ and $P_j$ are disjoint for $i\ne j$, and the union of the $P_i$ is $S$. Finiteness is not part of this definition; in the theorems the number $n$ of pieces is finite.
+\item \texttt{unitSquare}: the set $[0,1]\times[0,1]$.
+\item \texttt{thetaStar}, \texttt{gammaStar}: the angle $\ts\in(0,\frac\pi2]$ defined by \eqref{eq:gs}, whose existence and uniqueness is proved, and $\gs=\frac14+\csc^2\ts$. It is proved that $1.28868<\gs<1.28869$ (\lean{gammaStar_digits} in \texttt{Complements.lean}).
+\item \texttt{bestRatio}: the infimum of $\max_i\texttt{aspect}(P_i)$ over all $n$ and all convex partitions $P$ of the unit square into $n$ pieces.
+\end{itemize}
+The theorem \lean{main_every_square} needs two more short definitions, \texttt{ratios} and \texttt{square}, in \texttt{Complements.lean}.
+
+\subsection*{How the proofs were checked}
+The Lean proofs use no axioms other than the standard ones \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In particular the certificates of Theorem~\ref{thm:explicit} and those of the gadgets are evaluated in the Lean kernel. The theorem \lean{main}, with everything on which it depends (\leandecls\ declarations, including those of Mathlib), was also checked by
+\texttt{nanoda} (version \nanodaversion), a different implementation of the Lean kernel by a different author. The tool \texttt{comparator}, which comes with Lean, was given a file with nothing but the statement of \lean{main}; in a run without the sandbox of this tool, the six kernels that it uses (the default and the paranoid kernel of Lean, \texttt{lean4lean}, \texttt{nanoda}, \texttt{con-leche} and \texttt{con-ron}) accepted the proof of exactly this statement.
+
+\subsection*{Comparison with this paper}
+The Lean proof of Theorem~\ref{thm:main} has the structure of the proof given here. Table~\ref{tab:lean} lists for each statement the theorems that take its place. They are not always literally the same: Lemma~\ref{lem:angle} is proved only in the numerical form that is used; the numbers of Lemma~\ref{lem:sizes} are replaced by weaker ones inside the proof of \lean{Chain.headRing}; the
+bend in Lemma~\ref{lem:cornergadget}(iv) is only shown to be between $0^\circ$ and $10^\circ$; Lemma~\ref{lem:cross} is proved for one line at a time; and the mesh is defined there by means of the vertices that are not on a wall and the tabulated vertices, and Lemma~\ref{lem:view} is proved only for vertices that are not on a wall. The main differences in the proofs are these. Slopes and tangents of half angles are used in place of angles. The constants $\mu$ and $\tau$ of Section~\ref{sec:assembly} are $\frac1{1000}$ and $\frac1{2000}$. The surface $X$ is the closed unit disk, by a
+M\"obius transformation, so that $\infty$ is no special point. The charts are constructed from the rational function $f_k^6$ without choosing a branch. The passage from one chart to another in Lemma~\ref{lem:view} is found with the identity theorem and not by lifting paths. Lemma~\ref{lem:reflect} is proved with Morera's theorem after one integration, without harmonic functions, and
+the Riemann mapping theorem is proved for the regions $Q$. In Lemma~\ref{lem:tiling} edges are counted along a ray, in place of winding numbers.
+
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{Statements of this paper and the theorems of the formalization that take their place. All names are in the namespace \texttt{RoundLean}; the third column gives the file.}\label{tab:lean}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.325\textwidth}@{}}
+\toprule
+this paper & Lean & file\\
+\midrule
+%LEANTABLE-BEGIN
+Theorem~\ref{thm:main} & \lean{main} & \lean{Main}\\
+Theorem~\ref{thm:main}(i) & \lean{lower_bound} & \lean{LowerBound/LowerBound}\\
+Theorem~\ref{thm:explicit} & \lean{exists_partition_1169}, \lean{exists_partition_92}, \lean{exists_partition_68} & \lean{Explicit/Partition1169}, \lean{Explicit/Partition92}, \lean{Explicit/Partition68}\\
+\eqref{eq:gs}, $1.2886<\gs<1.2887$ & \lean{existsUnique_thetaStar}, \lean{gammaStar_mem} & \lean{Statement}, \lean{LowerBound/Constant}\\
+Lemmas~\ref{lem:angle}, \ref{lem:corner}, \ref{lem:side} & \lean{angle_core}, \lean{corner_piece}, \lean{side_piece} & \lean{LowerBound/Inequalities}, \lean{LowerBound/Sides}\\
+Lemmas~\ref{lem:circles}, \ref{lem:valley}, \ref{lem:tube} & \lean{Chain.betaT_spec}, \lean{Chain.tubeStmt} & \lean{BoundaryPieces/Inequalities}, \lean{BoundaryPieces/Ring}\\
+Lemma~\ref{lem:turn} & \lean{Turning.weakPoly} & \lean{Polygon/Turning}\\
+Lemmas~\ref{lem:piece}, \ref{lem:sizes}, \ref{lem:Q}(i) & \lean{Chain.headRing} & \lean{BoundaryPieces/Ring}\\
+Lemma~\ref{lem:Q}(ii), (iii) & \lean{Assembly.regionStmt} & \lean{Polygon/StarShaped}\\
+Lemma~\ref{lem:strip} & \lean{strip_ratio}, \lean{strip_matched}, \lean{strip_symmetric} & \lean{Gadgets/StripMargin}, \lean{Gadgets/Strip}\\
+Lemma~\ref{lem:dist} & \lean{distortion}, \lean{robust}, \lean{distortion_antitone} & \lean{Gadgets/Distortion}, \lean{Polygon/Cells}, \lean{Gadgets/Margin}\\
+Lemma~\ref{lem:cornergadget}(i), (ii) & \lean{near_ratio}, \lean{corner_ratio}, \lean{CC.corner_matched} & \lean{Gadgets/CornerFar}, \lean{Gadgets/Corner}\\
+Lemma~\ref{lem:cornergadget}(iii), (iv) & \lean{corner_feet}, \lean{corner_bend}, \lean{corner_bend_two} & \lean{Gadgets/CornerFeet}, \lean{Gadgets/CornerBendWallTwo}\\
+Lemma~\ref{lem:cone} & \lean{cone_ratio}, \lean{NC.cone_matched} & \lean{Gadgets/Cone}\\
+Corollary~\ref{cor:margin} & \lean{gadget_margin_similar} & \lean{Gadgets/Margin}\\
+Lemmas~\ref{lem:prim}, \ref{lem:cross} & \lean{Surface.exists_prim}, \lean{Surface.differentiableOn_of_off_line} & \lean{FlatSurface/StripPrimitive}, \lean{FlatSurface/StripGluing}\\
+Proposition~\ref{prop:closing} & \lean{Surface.closing} & \lean{FlatSurface/ClosingRelation}\\
+Lemma~\ref{lem:deriv} & \lean{Surface.stepJ0_deriv}, \lean{Surface.stepJ_deriv}, \lean{Surface.wallLen_deriv} & \lean{FlatSurface/Kernel}\\
+Proposition~\ref{prop:kernel} & \lean{Surface.kernel} & \lean{FlatSurface/Kernel}\\
+Theorem~\ref{thm:lattice} & \lean{Surface.exists_lattice_param} & \lean{FlatSurface/LatticePoint}\\
+Riemann mapping theorem for $Q$ & \lean{riemann_starConvex} & \lean{ConformalMap/RiemannMapping}\\
+Lemma~\ref{lem:reflect}, Proposition~\ref{prop:g} & \lean{boundary_reflection}, \lean{Assembly.bdryMapStmt}, \lean{power_form} & \lean{ConformalMap/BoundaryReflection}, \lean{Polygon/StarShaped}, \lean{ConformalMap/BoundaryForm}\\
+Lemmas~\ref{lem:charts}, \ref{lem:adapted} & \lean{Assembly.chartStmt}, \lean{Assembly.alignStmt} & \lean{FlatSurface/ChartExists}, \lean{FlatSurface/Alignment}\\
+Lemma~\ref{lem:patterns} & \lean{Assembly.patFacts}, \lean{Assembly.patMatched} & \lean{Mesh/PatternFacts}\\
+Lemma~\ref{lem:view} & \lean{Assembly.meshView} & \lean{Mesh/CommonCells}\\
+Proposition~\ref{prop:mesh}, \eqref{eq:sum} & \lean{Assembly.mesh_finite}, \lean{Assembly.mesh_matched}, \lean{Assembly.Walls.meshStmt} & \lean{Mesh/Finite}, \lean{Mesh/EdgeMatching}, \lean{Mesh/MeshExists}\\
+Lemmas~\ref{lem:power}, \ref{lem:bend} & \lean{K1}, \lean{K2}, \lean{K3}, \lean{bend_gadget_exists} & \lean{Gadgets/BendInequalities}, \lean{Gadgets/Bend}\\
+Lemmas~\ref{lem:local}, \ref{lem:cornerimage}, Proposition~\ref{prop:cells} & \lean{Assembly.cellGood} & \lean{CellImages/GoodCells}\\
+Lemmas~\ref{lem:feet}, \ref{lem:convexB} & \lean{Assembly.headsStmt} & \lean{BoundaryPieces/NewHeads}\\
+Lemma~\ref{lem:tiling} & \lean{tiling_of_edges_cancel'} & \lean{Polygon/TilingWeak}\\
+Theorem~\ref{thm:main}(ii) from the above & \lean{Assembly.upper_of} & \lean{Assembly/UpperBound}\\
+%LEANTABLE-END
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection*{Acknowledgments}
 This work was carried out with the AI system Claude (Anthropic), which produced the construction, the proofs, the
 computations, the Lean code and most of the text. The author takes full responsibility for the content.
-The author thanks Erik Demaine for an independent check of the three partition certificates of Theorem~\ref{thm:explicit} and for the notes of a review of Theorem~\ref{thm:main} and of the checkers of the gadgets and the chain by an AI system (GPT-6.3 Astra), which led to several clarifications in Sections~\ref{sec:lower} and~\ref{sec:gadgets}--\ref{sec:assembly} and in the two checkers of the gadgets.
+The author thanks Erik Demaine for an independent check of the three partition certificates of Theorem~\ref{thm:explicit} and for the notes of a review, by an AI system (GPT-6.3 Astra), of Theorem~\ref{thm:main} and of the checkers of the gadgets and the chain in the first version of this paper. These notes led to several clarifications in the text and in the two checkers of the gadgets. The review does not cover the present Sections~\ref{sec:chain} and \ref{sec:flat}--\ref{sec:assembly} or the Lean code.
 
 \subsection*{Software Declaration}
-The computations on which the theorems rest use only programs written for this work: in Python~3 with its standard library (exact rational arithmetic by the module \texttt{fractions}), the two checkers of the gadgets, a test that both checkers reject damaged certificates, the program for the inequalities of Sections~\ref{sec:lower} and~\ref{sec:chain}, and the first checker of the
-partitions; and in JavaScript (Node.js, integers of the built-in type \texttt{BigInt}), the second checker of the partitions. All of them were written by the AI system named above. The formalization described in the introduction is written for Lean~4 (version 4.37.0-rc1) and Mathlib (tag \texttt{v4.37.0-rc1}), by the same AI system. No computer algebra system was used. The coordinates in Tables~\ref{tab:strip} and~\ref{tab:corner} and the explicit partitions were found by numerical programs in Python with NumPy and SciPy (including its linear-programming solver) and in C++; their output is used only through the certificates, and nothing depends on their correctness. The
+The computations on which the theorems rest use only programs written for this work: in Python~3 with its standard library (exact rational arithmetic by the module \texttt{fractions}), the two checkers of the gadgets, a test that both checkers reject damaged certificates, the program for the inequalities of Sections~\ref{sec:lower}, \ref{sec:chain} and~\ref{sec:mesh}, and the first checker of the
+partitions; and in JavaScript (Node.js, integers of the built-in type \texttt{BigInt}), the second checker of the partitions. The formalization described in Section~\ref{sec:lean} is written for Lean~4 (version 4.37.0-rc1) and Mathlib (tag \texttt{v4.37.0-rc1}). No computer algebra system was used. The coordinates in Tables~\ref{tab:strip} and~\ref{tab:corner} and the explicit partitions were found by numerical programs in Python with NumPy and SciPy (including its linear-programming solver) and in C++; their output is used only through the certificates. The
 checking programs, the certificates, their outputs, the commands that produce them and the Lean code are in \codeurl.
 
 \clearpage
@@ -1974,8 +2429,6 @@ $(5,3), (5,4), (6,4)$ & $3.481679022$ & $2.544996444$ & $(7,5), (8,5), (8,6)$ & 
 \end{figure}
 
 \begin{thebibliography}{9}
-\bibitem{Bishop} C.~J.~Bishop, \emph{Quasiconformal mappings}, lecture notes, Stony Brook University,
-  \url{https://www.math.stonybrook.edu/~bishop/classes/math627.S18/QC.pdf} (accessed December 23, 2026).
 \bibitem{DO} M.~Damian and J.~O'Rourke, \emph{Partitioning regular polygons into circular pieces I: Convex partitions},
   arXiv:cs/0304023v2, 2026 (version~1: 2003); first version in: Proc.\ 15th Canadian Conference on Computational Geometry, 2003, 43--46.
 \bibitem{Kr} A.~Kriebel, \emph{5500059: audited circular-square bounds and finite-complexity results; unresolved}, draft pull request no.~1325 in the
@@ -1984,10 +2437,7 @@ $(5,3), (5,4), (6,4)$ & $3.481679022$ & $2.544996444$ & $(7,5), (8,5), (8,6)$ & 
   2009 IEEE Congress on Evolutionary Computation, 2009, 1463--1469,
   \href{https://doi.org/10.1109/CEC.2009.4983115}{doi:10.1109/CEC.2009.4983115}.
 \bibitem{TOPP} \emph{Problem 59: Most circular partition of a square}, in: E.~D.~Demaine, J.~S.~B.~Mitchell, and J.~O'Rourke (eds.), The Open Problems Project,
-  \url{https://topp.openproblem.net/p59} (accessed December 23, 2026, listed as open, last revision December 17, 2026; accessed again December 29, 2026, listed as solved, last revision December 28, 2026).
-\bibitem{SS} E.~Shargorodsky and A.~V.~Sobolev, \emph{Quasiconformal mappings and periodic spectral problems in dimension two},
-  J.\ Anal.\ Math.\ \textbf{91} (2003), 67--103, \href{https://doi.org/10.1007/BF02788782}{doi:10.1007/BF02788782};
-  theorem numbers refer to arXiv:math/0109216v1.
+  \url{https://topp.openproblem.net/p59} (accessed December 29, 2026).
 \end{thebibliography}
 
 \end{document}
