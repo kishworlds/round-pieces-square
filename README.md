@@ -24,7 +24,8 @@ definitions that it needs are in one short file, [`lean/RoundLean/Statement.lean
 that its definitions say what the paper says has to be checked by reading them. No human expert has checked the written proof.
 
 - Author: Kish.
-- Hexagon record of the first version: [hexagon:2612.06099v1](https://hexagonmath.org/2612.06099v1)
+- Hexagon record of this version: [hexagon:2612.06099v2](https://hexagonmath.org/2612.06099v2); first version:
+  [hexagon:2612.06099v1](https://hexagonmath.org/2612.06099v1)
 - Paper: [`paper/optimal-aspect-ratio-square.pdf`](paper/optimal-aspect-ratio-square.pdf) (TeX source:
   [`paper/optimal-aspect-ratio-square.tex`](paper/optimal-aspect-ratio-square.tex))
 - Which program gives which number of the paper: [`numbers.md`](numbers.md)
