@@ -4,6 +4,8 @@ __pycache__/
 ._*
 # outputs of make check
 out/
+# Lean build and downloaded packages
+lean/.lake/
 # LaTeX by-products
 paper/*.aux
 paper/*.log

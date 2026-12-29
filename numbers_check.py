@@ -16,6 +16,8 @@ def fail(*a):
 ROWS = [
     ('gamma', [r'\gs=1.2886844618\ldots', r'\tan(\ts/2)=0.822475043\ldots', r'\ts=78.8728\ldots^\circ', r'1.2886<\gs<1.2887'], CH,
      ['ok   gamma* = 1.2886844618...', 'ok   t* = 0.822475043...', 'ok   theta* = 78.8728... deg', 'ok   1.2886 < gamma* < 1.2887']),
+    ('two-points', [r'At $\tan(\theta/2)=0.8224$ one has', r'at $\tan(\theta/2)=0.82248$ the opposite', r'$0.8224<\tan(\ts/2)<0.82248$'], CH,
+     ['ok   0.8224 < t* < 0.82248', 'ok   (1 + t)/sqrt(2) > 1.2886 at t = 0.8224 and < 1.2887 at t = 0.82248']),
     ('one-angle', [r'If $\tan(\theta_{i+1}/2)<0.8196$', r'greater than $1.2887>\gs$'], CH, ['ok   one-angle bound > 1.2887 when tan(theta/2) <= 0.8196']),
     ('weights', [r'\frac12<Y<1$ and $\lambda_2>0$'], CH, ['ok   1/2 < Y < 1 for 0.8196 <= tan(theta/2) <= t*', 'ok   lambda_2 > 0 on the same interval']),
     ('valley', [r'f>1.3764>\tan54^\circ', r'108.62\ldots^\circ', r'<1.626$', r'<0.63<\tan33^\circ', r'<0.81<\tan40^\circ'], CH,
@@ -46,8 +48,12 @@ ROWS = [
      ['OK pieces=92 vertices=185 gamma=649161/500000=1.298322', 'OK pieces=100 vertices=201 gamma=648023/500000=1.296046',
       'OK pieces=121 vertices=240 gamma=161983/125000=1.295864', 'OK pieces=121 vertices=240 gamma=323879/250000=1.295516']),
 ]
+AX = "' depends on axioms: [propext, Classical.choice, Quot.sound]"
+ROWS.append(('lean', ['are formalized in Lean~4', 'is not formalized'], 'lean/results/axioms.txt',
+    ["'RoundLean." + t + AX for t in ('exists_partition_1169', 'exists_partition_92', 'exists_partition_68', 'lower_bound', 'gammaStar_mem', 'existsUnique_thetaStar')]))
 for n, v, g in ((1169, 2324, 1289093509), (92, 185, 1295724179), (68, 137, 1299329217)):
     s = f'OK pieces={n} vertices={v} gamma={g}/1000000000'
+    ROWS.append((f'lean-{n}', [], f'lean/RoundLean/Main{n}.lean', [f'theorem exists_partition_{n} : ∃ P : Fin {n} → Set ℂ,', f'aspect (P i) ≤ {g} / 10 ^ 9 :=']))
     for k in ('first', 'second'): ROWS.append((f'partition-{n}', [f'{g / 10**9:.9f}', f'${n}$', f'${v}$'], f'partitions/results/{k}_{n}.txt', [s]))
 for row, inpaper, f, inoutput in ROWS:
     text = read(f)

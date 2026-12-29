@@ -1,0 +1,35 @@
+Messages of the commands #check and #print axioms in RoundLean/Main.lean and RoundLean/Stage2.lean, printed by `lake build`
+(Lean 4.37.0-rc1, December 29, 2026; the warnings of the build are left out).
+
+RoundLean/Main.lean:9:0: RoundLean.exists_partition_68 : ∃ P,
+  RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ∀ (i : Fin 68), RoundLean.aspect (P i) ≤ 1299329217 / 10 ^ 9
+RoundLean/Main.lean:10:0: RoundLean.exists_partition_92 : ∃ P,
+  RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ∀ (i : Fin 92), RoundLean.aspect (P i) ≤ 1295724179 / 10 ^ 9
+RoundLean/Main.lean:11:0: RoundLean.exists_partition_1169 : ∃ P,
+  RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ∀ (i : Fin 1169), RoundLean.aspect (P i) ≤ 1289093509 / 10 ^ 9
+RoundLean/Main.lean:12:0: 'RoundLean.exists_partition_68' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Main.lean:13:0: 'RoundLean.exists_partition_92' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Main.lean:14:0: 'RoundLean.exists_partition_1169' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Main.lean:15:0: 'RoundLean.cert_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Main.lean:16:0: 'RoundLean.partition_of_cnt' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Main.lean:17:0: 'RoundLean.ConvPoly.hull_eq_halfplanes' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Main.lean:18:0: 'RoundLean.aspect_le_of_circles' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Main.lean:19:0: 'RoundLean.IsConvexPiece.inRadius_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Main.lean:20:0: 'RoundLean.IsConvexPiece.one_le_aspect' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Main.lean:21:0: 'RoundLean.Control.broken_edge' depends on axioms: [propext, Classical.choice]
+RoundLean/Main.lean:22:0: 'RoundLean.Control.double_piece' depends on axioms: [propext, Classical.choice]
+RoundLean/Stage2.lean:39:0: RoundLean.existsUnique_thetaStar : ∃! θ, θ ∈ Ioc 0 (Real.pi / 2) ∧ (1 + Real.tan (θ / 2)) / √2 = RoundLean.F θ
+RoundLean/Stage2.lean:40:0: RoundLean.gammaStar_mem : RoundLean.gammaStar ∈ Ioo 1.2886 1.2887
+RoundLean/Stage2.lean:41:0: @RoundLean.lower_bound : ∀ {ι : Type u_1} [Finite ι] {P : ι → Set ℂ},
+  RoundLean.IsConvexPartition P RoundLean.unitSquare → ∃ i, RoundLean.gammaStar < RoundLean.aspect (P i)
+RoundLean/Stage2.lean:42:0: RoundLean.lower_and_upper : (∀ (n : ℕ) (P : Fin n → Set ℂ),
+    RoundLean.IsConvexPartition P RoundLean.unitSquare → RoundLean.gammaStar < ⨆ i, RoundLean.aspect (P i)) ∧
+  ∃ P, RoundLean.IsConvexPartition P RoundLean.unitSquare ∧ ⨆ i, RoundLean.aspect (P i) ≤ 1289093509 / 10 ^ 9
+RoundLean/Stage2.lean:43:0: RoundLean.bestRatio_mem : RoundLean.bestRatio ∈ Icc RoundLean.gammaStar (1289093509 / 10 ^ 9)
+RoundLean/Stage2.lean:44:0: 'RoundLean.existsUnique_thetaStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Stage2.lean:45:0: 'RoundLean.gammaStar_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Stage2.lean:46:0: 'RoundLean.side_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Stage2.lean:47:0: 'RoundLean.corner_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Stage2.lean:48:0: 'RoundLean.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Stage2.lean:49:0: 'RoundLean.lower_and_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundLean/Stage2.lean:50:0: 'RoundLean.bestRatio_mem' depends on axioms: [propext, Classical.choice, Quot.sound]

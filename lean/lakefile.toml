@@ -1,0 +1,21 @@
+name = "roundlean"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["RoundLean"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "RoundLean"
+# Memory limit of 14000 MB per Lean process: a safeguard that stops a process that runs out of control. It has no
+# influence on what is accepted. The largest file, Data1169.lean, needs about 5.3 GB.
+weakLeanArgs = ["-M14000"]

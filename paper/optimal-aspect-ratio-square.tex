@@ -1,6 +1,6 @@
 \documentclass[11pt]{amsart}
-% Version 5 (2026-12-29).
-% Programs, certificates and outputs: the repository \codeurl.
+% Version 6 (2026-12-29).
+% Programs, certificates, outputs and Lean code: the repository \codeurl.
 % Every number in this paper that comes from a computation is traced to the program that prints it in the file
 % numbers.md of the repository. Compile with tectonic or pdfLaTeX.
 \usepackage[T1]{fontenc}
@@ -235,7 +235,7 @@ of the gadgets have ratio at most $1.28037<1.2886<\gs$, so in the limit of a fin
 less than $1.2886$. The pieces are put together in Section~\ref{sec:assembly}.
 
 \subsection*{How this proof was found}
-The construction, the proofs, the programs and most of the text were produced by the AI system Claude (Anthropic),
+The construction, the proofs, the programs, the Lean code and most of the text were produced by the AI system Claude (Anthropic),
 working under the author's direction. The proofs have not been checked by a human expert.
 
 \subsection*{Computations}
@@ -249,6 +249,14 @@ Theorem~\ref{thm:explicit} rests on three certificates with rational coordinates
 (Section~\ref{sec:explicit}). All these programs were written by the same AI system, so their agreement is not an independent confirmation. Programs, certificates, outputs, and a table giving for each number of this paper the
 program that prints it: \codeurl. The software used is listed in the Software Declaration at the end.
 
+\subsection*{Formalization}
+Theorem~\ref{thm:explicit}, Theorem~\ref{thm:main}(i) and the bounds $1.2886<\gs<1.2887$ are formalized in Lean~4 with Mathlib, for the unit square. The
+Lean proofs are complete and use no axioms other than the standard ones \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In them the three
+certificates are checked by evaluation in the Lean kernel, and the proof of (i) follows Section~\ref{sec:lower} with small changes, for example slopes in place of angles.
+Theorem~\ref{thm:main}(ii), and with it Conjecture~2 of \cite{DO}, is not formalized; it rests on the written proof in
+Sections~\ref{sec:chain}--\ref{sec:assembly} and on the computations described above. Lean does not check that its definitions of a convex piece, the aspect ratio, a partition and
+$\gs$ agree with those of this paper; these definitions are short and are listed in the file \texttt{lean/README.md} of the repository.
+
 \section{The lower bound}\label{sec:lower}
 
 In this section we prove Theorem~\ref{thm:main}(i). We write $s=\sin\theta$, $c=\cos\theta$ and $t=\tan(\theta/2)$, and
@@ -258,7 +266,8 @@ use
 \end{equation}
 In this section the vertices of a polygon are its extreme points. So points of its boundary with angle $180^\circ$, for instance points in the interior of a side at which other pieces have a vertex,
 are removed from the list of its vertices before we speak of sides and of neighbouring vertices, and all interior angles are less than $180^\circ$.
-From \eqref{eq:gs}, evaluated at two rational points, one gets $0.8224<\tan(\ts/2)<0.8225$ and $1.2886<\gs<1.2887$.
+At $\tan(\theta/2)=0.8224$ one has $(1+\tan(\theta/2))/\sqrt2<F(\theta)$, and at $\tan(\theta/2)=0.82248$ the opposite inequality holds. So
+$0.8224<\tan(\ts/2)<0.82248$, and the values of $(1+\tan(\theta/2))/\sqrt2$ at these two points give $1.2886<\gs<1.2887$.
 
 \begin{lemma}[one angle]\label{lem:angle}
 If a convex polygon $P$ has an interior angle $\alpha$, then $\gamma_1(P)\ge\frac12(1+\csc(\alpha/2))$.
@@ -1312,13 +1321,13 @@ to find the order of magnitude of the smallest number of pieces with ratio less 
 
 \subsection*{Acknowledgments}
 This work was carried out with the AI system Claude (Anthropic), which produced the construction, the proofs, the
-computations and most of the text. The author takes full responsibility for the content.
-The author thanks Erik Demaine for an independent check of the three partition certificates of Theorem~\ref{thm:explicit} and for the notes of a review of the paper by an AI system (GPT-6.3 Astra), which led to several clarifications in Sections~\ref{sec:lower} and~\ref{sec:gadgets}--\ref{sec:assembly} and in the two checkers of the gadgets.
+computations, the Lean code and most of the text. The author takes full responsibility for the content.
+The author thanks Erik Demaine for an independent check of the three partition certificates of Theorem~\ref{thm:explicit} and for the notes of a review of Theorem~\ref{thm:main} and of the checkers of the gadgets and the chain by an AI system (GPT-6.3 Astra), which led to several clarifications in Sections~\ref{sec:lower} and~\ref{sec:gadgets}--\ref{sec:assembly} and in the two checkers of the gadgets.
 
 \subsection*{Software Declaration}
 The computations on which the theorems rest use only programs written for this work: in Python~3 with its standard library (exact rational arithmetic by the module \texttt{fractions}), the two checkers of the gadgets, a test that both checkers reject damaged certificates, the program for the inequalities of Sections~\ref{sec:lower} and~\ref{sec:chain}, and the first checker of the
-partitions; and in JavaScript (Node.js, integers of the built-in type \texttt{BigInt}), the second checker of the partitions. All of them were written by the AI system named above. No computer algebra system was used. The coordinates in Tables~\ref{tab:strip} and~\ref{tab:corner} and the explicit partitions were found by numerical programs in Python with NumPy and SciPy (including its linear-programming solver) and in C++; their output is used only through the certificates, and nothing depends on their correctness. The
-checking programs, the certificates, their outputs and the commands that produce them are in \codeurl.
+partitions; and in JavaScript (Node.js, integers of the built-in type \texttt{BigInt}), the second checker of the partitions. All of them were written by the AI system named above. The formalization described in the introduction is written for Lean~4 (version 4.37.0-rc1) and Mathlib (tag \texttt{v4.37.0-rc1}), by the same AI system. No computer algebra system was used. The coordinates in Tables~\ref{tab:strip} and~\ref{tab:corner} and the explicit partitions were found by numerical programs in Python with NumPy and SciPy (including its linear-programming solver) and in C++; their output is used only through the certificates, and nothing depends on their correctness. The
+checking programs, the certificates, their outputs, the commands that produce them and the Lean code are in \codeurl.
 
 \clearpage
 \appendix

@@ -10,6 +10,7 @@ outputs with the saved ones.
 | row | number in the paper | program (command) | saved output | target |
 |---|---|---|---|---|
 | gamma | γ\* = 1.2886844618…, tan(θ\*/2) = 0.822475043…, θ\* = 78.8728…°; 1.2886 < γ\* < 1.2887 (Sections 1, 2) | `python3 gadget/check_chain.py` | `gadget/results/check_chain.txt` | `chain` |
+| two-points | 0.8224 < tan(θ\*/2) < 0.82248, and the bounds for γ\* that follow from the values of (1 + tan(θ/2))/√2 at these two points (Section 2) | same | same | `chain` |
 | one-angle | ratio > 1.2887 if tan(θ/2) < 0.8196 (proof of Theorem 1(i)) | same | same | `chain` |
 | weights | ½ < Y < 1 and λ₂ > 0 (Lemma 5) | same | same | `chain` |
 | valley | 1.3764, 108.62…°, 1.626, 0.63 < tan 33°, 0.81 < tan 40° (Lemma 7) | same | same | `chain` |
@@ -39,6 +40,10 @@ by the same AI system.
 | partition-1169 | 1169 pieces, 2324 vertices, 1.289093509 | `python3 partitions/check_first.py partitions/cert_1169.json`, `node partitions/check_second.js partitions/cert_1169.json` | `partitions/results/first_1169.txt`, `second_1169.txt` | `part1169` |
 | partition-92 | 92 pieces, 185 vertices, 1.295724179 | the same with `cert_92.json` | `first_92.txt`, `second_92.txt` | `part92` |
 | partition-68 | 68 pieces, 137 vertices, 1.299329217 | the same with `cert_68.json` | `first_68.txt`, `second_68.txt` | `part68` |
+
+The bounds of these three partitions, the lower bound of Theorem 1(i) and 1.2886 < γ\* < 1.2887 are also proved in Lean, in `lean/`
+(row `lean`; `make lean`, saved output `lean/results/axioms.txt`). `make lean-data` compares the data in the Lean files with the
+certificates. The numbers of Sections 3 to 6 do not occur in the Lean files.
 
 ## Numbers of other authors
 
